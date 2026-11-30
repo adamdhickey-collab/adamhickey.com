@@ -101,7 +101,11 @@
  * with the 40+ SAP apps, RBA opens on that work with the SAP order review
  * directly after it, and Independent is about Agent Review and working out the
  * designer's role once coding agents build the screens; Door County Found
- * is a supporting line, at Adam's word the same day. It was Lora and Figtree until 2026-09-05 -- a document nobody had
+ * is a supporting line, at Adam's word the same day. From 2026-11-30 the
+ * independent entry carries a title a recruiter recognizes, Independent
+ * Product Designer, a sentence on the practice, and two pieces told as what
+ * was done: Agent Review and Door County Found, which is live and has an
+ * editor. The summaries match the homepage's second sentence. It was Lora and Figtree until 2026-09-05 -- a document nobody had
  * reconciled with TYPOGRAPHY.md, and the only one of the practice's artifacts
  * that actually reaches people.
  *
@@ -233,17 +237,17 @@ const html = String.raw`<!doctype html>
 
 <section>
   <h2>Professional summary</h2>
-  <p>I lead design for complex enterprise software, from observing people at work to setting the standards teams use at release. I led UX across more than forty SAP apps and now prototype new workflows in code. Twenty years across visual design, interaction, and enterprise software, for organizations including Cargill, Intel, CBRE, and Toro.</p>
+  <p>I lead design for complex enterprise software, from observing people at work to setting the standards teams use at release. I led UX across 40+ SAP apps, and I bring the same judgment and visual craft to working prototypes built with AI coding tools. Twenty years across visual design, interaction, and enterprise software, for organizations including Cargill, Intel, CBRE, and Toro.</p>
 </section>
 
 <section>
   <h2>Experience</h2>
-  <div class="job"><span><b>Selected Independent Work</b> — The product designer&rsquo;s role as AI agents join the team</span><span class="dates">2026 – Present</span></div>
+  <div class="job"><span><b>Independent Product Designer</b> — Self-directed products and prototypes</span><span class="dates">2026 – Present</span></div>
+  <p>Design and build products and working prototypes, combining product direction, visual design, and AI-assisted development.</p>
   <ul>
-    <li><b><a href="https://adamhickey.com/lab/agent-review.html">Agent Review</a></b> — A working prototype of how I direct and review coding agents: I wrote the design rules they build from, compared three working fixes, and decided when the product stops for a person. Built in React with Claude Code; public repo and Storybook. Simulated, not yet tested.</li>
-    <li><b><a href="https://adamhickey.com/lab/after-send.html">After Send</a></b> — An accounts payable concept on simulated data: what a specialist needs to see first when the invoice says paid and the supplier calls anyway. First working version built with AI in a day.</li>
-    <li><b><a href="https://adamhickey.com/lab/inspiration-to-aisle.html">The Shortlist</a></b> — A service map and working prototype carrying one shopping trip from a phone into a store, on sample data.</li>
-    <li><b><a href="https://adamhickey.com/case-study/this-site.html">adamhickey.com</a></b> — plain HTML held to twelve automated checks of the rendered page on every change; <b>essays</b> on enterprise design as AI moves from answering to acting; <b><a href="https://adamhickey.com/case-study/door-county-found.html">Door County Found</a></b>, a live guide my sister keeps current, and <b>Lucy Learns</b>, a dog-training app in use.</li>
+    <li><b><a href="https://adamhickey.com/lab/agent-review.html">Agent Review</a></b> — A working prototype of how I direct and review coding agents. Defined the design rules, compared three agent-built ways to archive customers, and designed when the product stops for a person&rsquo;s review. Built in React with Claude Code; public repo and Storybook. Simulated, not yet tested.</li>
+    <li><b><a href="https://adamhickey.com/case-study/door-county-found.html">Door County Found</a></b> — Designed and launched a live travel guide with a publishing workflow its editor runs without editing code or resizing photos.</li>
+    <li>Also <b><a href="https://adamhickey.com/lab/after-send.html">After Send</a></b>, an accounts payable concept on simulated data; <b><a href="https://adamhickey.com/lab/inspiration-to-aisle.html">The Shortlist</a></b>, a service map and prototype on sample data; <b><a href="https://adamhickey.com/case-study/this-site.html">adamhickey.com</a></b>, held to twelve automated checks on every change; <b>essays</b> on enterprise design as AI moves from answering to acting; and <b>Lucy Learns</b>, a dog-training app in use.</li>
   </ul>
   <div class="job"><span><b>RBA Inc</b> — Lead UX Product Designer</span><span class="dates">2013 – 2026</span></div>
   <ul>
@@ -424,14 +428,14 @@ const reading = String.raw`<!doctype html>
     <h1><span class="name-text">Adam Hickey</span><img class="wordmark" src="${logo}" alt=""></h1>
     <p class="title">Senior Product Designer</p>
   </header>
-  <p class="intro">I lead design for complex enterprise software, from observing people at work to setting the standards teams use at release. I led UX across more than forty SAP apps and now prototype new workflows in code.</p>
+  <p class="intro">I lead design for complex enterprise software, from observing people at work to setting the standards teams use at release. I led UX across 40+ SAP apps and now build working prototypes with AI coding tools.</p>
 
   <section>
     <h2>Independent</h2>
     <div class="role">
-      <h3>Product design as AI agents join the team</h3>
+      <h3>Product Designer</h3>
       <p class="dates">2026 – Present</p>
-      <p class="did"><a href="https://adamhickey.com/lab/agent-review.html">Agent Review</a>, a working prototype of how I direct and review coding agents: I write the design rules, compare what they build, and decide what ships. Also <a href="https://adamhickey.com/lab/after-send.html">After Send</a>, <a href="https://adamhickey.com/lab/inspiration-to-aisle.html">The Shortlist</a>, and <a href="https://adamhickey.com/case-study/door-county-found.html">Door County Found</a>.</p>
+      <p class="did">I design and build products and working prototypes with AI coding tools. In <a href="https://adamhickey.com/lab/agent-review.html">Agent Review</a> I defined the design rules, compared three agent-built fixes, and designed the final behavior. Also <a href="https://adamhickey.com/lab/after-send.html">After Send</a>, <a href="https://adamhickey.com/lab/inspiration-to-aisle.html">The Shortlist</a>, and <a href="https://adamhickey.com/case-study/door-county-found.html">Door County Found</a>, a live guide.</p>
     </div>
   </section>
 
@@ -440,7 +444,7 @@ const reading = String.raw`<!doctype html>
     <div class="role">
       <h3>Lead UX Product Designer</h3>
       <p class="dates">2013 – 2026</p>
-      <p class="did">Led UX and visual design for complex B2B web applications across logistics, manufacturing, healthcare, finance, and the public sector. Built and governed design systems on SAP, Microsoft, Umbraco, and Sitecore, and led the accessibility practice.</p>
+      <p class="did">Led UX and visual design for complex B2B web applications across logistics, manufacturing, healthcare, finance, and the public sector. Built and governed design systems on SAP, Microsoft, Umbraco, and Sitecore, and led accessibility.</p>
     </div>
   </section>
 

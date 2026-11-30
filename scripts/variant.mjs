@@ -96,7 +96,7 @@ const BASE = {
      share the work.", with no <strong>: the twenty years, then the question
      the SAP order review answers. Since 2026-11-23 it is the page's dek
      under "I make complex software feel like one product.". */
-  dek: 'I led UX across 40+ SAP apps, from field research to the design and accessibility standards teams used at release. Today I also build working prototypes in code.',
+  dek: 'I led UX across 40+ SAP apps, from field research to the design and accessibility standards teams used at release. I bring the same judgment and visual craft to prototypes I build with AI coding tools.',
   /* Since 2026-10-29 each card opens its section of how-i-work.html, and a
      variant names it by that address; the private variants named the four
      engagement/ pages until then. */
