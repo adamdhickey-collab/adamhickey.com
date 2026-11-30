@@ -614,8 +614,9 @@ sage over the kind that goes through, the caution ink over the two that
 stop, `--text-3xl` from 64rem, where it brackets the row.
 
 **One exception, by name: the homepage's two group heads in Selected
-work**, "Established enterprise work" and "Experimental lab work"
-(`.case-group-title`). Since 2026-10-29 (Adam: "use the standard kicker
+work**, "Established enterprise work" and "Selected prototypes"
+(`.case-group-title`; the second read "Experimental lab work" until
+2026-11-30). Since 2026-10-29 (Adam: "use the standard kicker
 text style and ... remove the icon") they are kickers, `.case-kicker`'s
 treatment exactly, with no icon, `--space-3xl` over the cards. They were
 Montserrat semibold at `--text-xl` to `--text-2xl` with a drawn line icon
