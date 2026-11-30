@@ -910,21 +910,36 @@ export const SITE = {
     });
     return k.svg(480, 480);
   },
-  /* SAP solution: one system, the same layout in every app, each with its
-     score. Drawn to the heap's width and the hub's weight: rows run margin
-     to margin and every icon is as large as the hub's. */
+  /* SAP, the third overview tile: the hardest meeting. The UX lead on the
+     left, in the hub's outline; a product owner on the right with his
+     question; and between them the audit of his own app, read screen by
+     screen until every line is one he can check himself. Until 2026-11-30
+     this tile drew the shared library over three apps, each with its score,
+     for a card that told the library decision; the card tells the meeting
+     now, and steps 1 and 3 keep the library and the checks. The id stays
+     "solution": it is the third of the overview's three on every case
+     study. */
   'sap/overview-solution': () => {
     const k = tile();
-    k.card(120, 24, 240, 88, { r: 22, stroke: k.c.fill, sw: 2.5 });
-    k.chip('layers', 140, 36, 64);
-    k.bars(224, 62, [104], { h: 12, fill: N.rule });
-    [154, 256, 358].forEach((y) => {
-      k.card(24, y, 432, 92, { r: 20, sw: 2 });
-      k.raw(k.glyph('layout', 50, y + 18, 56, k.c.ink, 2));
-      k.bars(134, y + 27, [170, 118], { h: 12, gap: 14, fill: N.rule });
-      k.done(404, y + 46, 22);
+    const lead = { x: 40, y: 24, w: 160, h: 132 }, owner = { x: 280, y: 24, w: 160, h: 132 };
+    k.card(lead.x, lead.y, lead.w, lead.h, { r: 28, stroke: k.c.fill, sw: 2.5 });
+    k.chip('person', lead.x + (lead.w - 84) / 2, lead.y + (lead.h - 84) / 2, 84);
+    k.card(owner.x, owner.y, owner.w, owner.h, { r: 28, sw: 2 });
+    k.raw(k.glyph('person', owner.x + (owner.w - 64) / 2, owner.y + (owner.h - 64) / 2, 64, k.c.ink, 2));
+    /* His question, on the corner of his tile. */
+    k.raw(`<circle cx="${owner.x + owner.w - 10}" cy="${owner.y + 12}" r="26" fill="${N.card}"/>`);
+    k.raw(k.glyph('question', owner.x + owner.w - 34, owner.y - 12, 48, k.c.ink, 2));
+    /* The audit of his app: the app on the left, three screens read off it. */
+    k.card(24, 204, 432, 252, { r: 22, sw: 2 });
+    /* 84px at a 1.4 stroke draws the app at the weight the two people are
+       drawn at; a glyph's stroke scales with its size. */
+    k.raw(k.glyph('layout', 52, 288, 84, k.c.ink, 1.4));
+    [258, 330, 402].forEach((y) => {
+      k.bars(172, y - 6, [180], { h: 12, fill: N.rule });
+      k.done(408, y, 22);
     });
-    k.line('M240 112V146', { accent: true, w: 3 });
+    k.line(`M${lead.x + lead.w / 2} ${lead.y + lead.h}V198`, { accent: true, w: 3 });
+    k.line(`M${owner.x + owner.w / 2} 204V${owner.y + owner.h + 6}`, { accent: true, w: 3 });
     return k.svg(480, 480);
   },
   /* SAP part: the UX lead at the middle of testing, interviews, audits,
