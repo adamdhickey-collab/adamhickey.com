@@ -1123,7 +1123,10 @@ export const SITE = {
       k.card(x - S / 2, y - S / 2, S, S, { r: 24, sw: 2 });
       k.raw(k.glyph('person', x - 27, y - 27, 54, i % 2 ? N.muted : k.c.ink, 2));
       const mx = x + S / 2 - 6, my = y - S / 2 - 8;
-      k.raw(`<g transform="translate(${mx - 16} ${my - 14})">${k.glyph('message', 0, 0, 32, k.c.fill, 2.2)}</g>`);
+      /* The bubble's outline is filled with the card's white, so the
+         connector behind it stops at its edge instead of showing through. */
+      const bubble = k.glyph('message', 0, 0, 32, k.c.fill, 2.2).replace('<path d="M5 4', `<path fill="${N.card}" d="M5 4`);
+      k.raw(`<g transform="translate(${mx - 16} ${my - 14})">${bubble}</g>`);
     });
     return k.svg(480, 480);
   },
