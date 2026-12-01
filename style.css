@@ -7577,30 +7577,25 @@ p.try-live {
 /* Side by side from 1024, each figure a subgrid of two rows, so the three
    photographs sit on one line however long each quote runs.
 
-   A vertical rule stands between the columns, and the quotes are a step
-   smaller, since 2026-11-23 (Adam: "this text is feeling a little crowded
-   ... a vertical line separator maybe to the left and ... the text a little
-   bit smaller"): 24 side by side to 1280 and 28 from there, where they were
-   28 and 34. The rule is the second and third figure's ::before, centered in
-   a column gap twice --space-2xl, so the three columns stay equal and each
-   quote has 32px of air on either side of its line. --rule-on-dark-strong,
-   decorative: a divider, never an ink. Stacked, under 1024, the quotes keep
-   28 and carry no rule. */
+   The quotes are a step smaller side by side, since 2026-11-23 (Adam: "this
+   text is feeling a little crowded ... the text a little bit smaller"): 24
+   to 1280 and 28 from there, where they were 28 and 34. Stacked, under 1024,
+   they keep 28.
+
+   Space alone stands between the columns, since 2026-12-01 (Adam: "remove
+   the vertical line separators and then just make the gutters a little bit
+   wider"). The vertical rule that stood in a 64px gap from 2026-11-23 is
+   gone, and the gap is the grid's own --space-block, which this query no
+   longer overrides: 65 at 1024 and 72 from 1280. 72 is as wide as it goes
+   without costing a line. Measured in Chrome, WebKit, and Firefox, every
+   attribution holds two lines beside its photograph at 72, so the three
+   names sit on one line, and at 80 the longest takes a third. */
 @media (min-width: 1024px) {
   .endorse-band-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: calc(var(--space-2xl) * 2);
     row-gap: var(--space-xl);
   }
-  .endorse-band .endorse { position: relative; grid-row: span 2; grid-template-rows: subgrid; }
-  .endorse-band .endorse + .endorse::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(var(--space-2xl) * -1);
-    border-left: 1px solid var(--rule-on-dark-strong);
-  }
+  .endorse-band .endorse { grid-row: span 2; grid-template-rows: subgrid; }
 }
 .endorse-band .endorse blockquote p {
   font-size: var(--text-3xl);
