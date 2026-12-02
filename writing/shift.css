@@ -1186,6 +1186,10 @@ a.shift-card:focus-visible { outline: 2px solid var(--color-focus-ring); outline
 .course-col { display: flex; flex-direction: column; }
 .course-art { margin: 0 0 var(--space-lg); }
 .course-art img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+/* The drawing links to its course, as the button under it does (owner,
+   2026-12-02). Out of the tab order: the button is the keyboard's way in,
+   so a keyboard reader meets one stop per course, not two. */
+.course-art a { display: block; }
 .course-title {
   margin: 0;
   font-family: var(--font-serif);
@@ -1242,8 +1246,8 @@ a.shift-card:focus-visible { outline: 2px solid var(--color-focus-ring); outline
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-lg);
-  /* From the top, so the two names share a line when one subtitle wraps. */
-  align-items: start;
+  /* The name and subtitle sit centered on the drawing (owner, 2026-12-02). */
+  align-items: center;
 }
 .course-pair--compact .course-art {
   margin: 0;
@@ -1253,7 +1257,6 @@ a.shift-card:focus-visible { outline: 2px solid var(--color-focus-ring); outline
   border: 1px solid var(--rule-card);
   border-radius: var(--radius-xl);
 }
-.course-pair--compact .course-head { padding-top: var(--space-sm); }
 .course-pair--compact .course-desc { margin-top: var(--space-lg); }
 .course-pair--compact .course-cta { margin-top: var(--space-lg); }
 @media (min-width: 48rem) {
