@@ -105,7 +105,7 @@ const CARDS = {
   'the-shift': { kicker: 'Adam Hickey', title: 'The Shift: Product Design After the Interface', sub: 'Twelve short lessons on designing products with AI agents', image: 'img/writing/shift/product-systems/social/chapter-1.webp' },
   /* UX Training (2026-12-02), in writing/ux-training/: the slug is the
      page's own, prefixed, because img/og/ is one folder for the site. */
-  'ux-training': { kicker: 'Adam Hickey', title: 'UX Training: Designing for the AI Era', sub: 'Twelve practical lessons, each with a ten-minute exercise', image: 'img/writing/ux-training/social/chapter-1.webp' },
+  'ux-training': { kicker: 'Adam Hickey', title: 'UX Training: Designing for the AI Era', sub: 'Twelve practical lessons, each with a ten-minute exercise', image: 'img/writing/ux-training/ux-training-cover.webp' },
   'ux-training-sources': { kicker: 'UX Training', title: 'Sources and course approach', sub: 'An annotated reading guide to the twelve lessons', image: 'img/writing/ux-training/social/chapter-3.webp' },
   'ux-training-decide-whether-ai-belongs': { kicker: 'UX Training · lesson 1 of 12', title: 'Decide whether AI belongs in the product', image: 'img/writing/ux-training/social/chapter-1.webp' },
   'ux-training-use-ai-in-research': { kicker: 'UX Training · lesson 2 of 12', title: 'Use AI in research without inventing users', image: 'img/writing/ux-training/social/chapter-1.webp' },
