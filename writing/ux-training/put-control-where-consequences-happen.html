@@ -295,14 +295,14 @@
 
           <h2 id="authorize-actions-at-the-right-level">Authorize actions at the right level</h2>
           <p>In the fictional supplier-order workflow, “Handle this delay” contains several actions: find the latest message, interpret the proposed date, update the order, notify the customer, and possibly accept extra cost. A single broad instruction leaves too much unresolved.</p>
-          <p>Decide what the system may do for each action and make that scope legible.</p>
+          <p><strong>Decide what the system may do for each action and make that scope legible</strong>.</p>
           <p>For this exercise, use three possible modes: suggest a next step, prepare a change for review, or execute within an agreed policy. These are design options, not a universal maturity ladder.</p>
           <p>The appropriate choice depends on the consequences, available evidence, permissions, and recovery path.</p>
           <p>If the instruction is ambiguous, ask the smallest question that resolves the consequential ambiguity. Microsoft HAX recommends <a href="https://www.microsoft.com/en-us/haxtoolkit/guideline/scope-services-when-in-doubt/" target="_blank" rel="noopener noreferrer">narrowing or clarifying services when uncertain</a>.</p>
           <p>“Accept the date or ask for alternatives?” is more useful here than asking the user to re-explain the entire task.</p>
 
           <h2 id="make-approval-an-informed-decision">Make approval an informed decision</h2>
-          <p>An “Approve” button is useful only when the reviewer can tell what they are approving. Put the current value and proposed value together. Show the affected order, the source of the proposal, unresolved assumptions, and any downstream action.</p>
+          <p>An “Approve” button is useful only when the reviewer can tell what they are approving. <strong>Put the current value and proposed value together</strong>. Show the affected order, the source of the proposal, unresolved assumptions, and any downstream action.</p>
           <p>Make the recipient and actual message available before approval if sending a customer message is included.</p>
           <p>Imagine the assistant proposes moving delivery from 14 June to 18 June. The review should reveal that this misses the customer commitment. The coordinator can then change the date, request alternatives, or approve an exception if their role allows it.</p>
           <p>They should not need to reconstruct the proposal from a long conversation.</p>
@@ -332,7 +332,7 @@
           <h2 id="design-what-happens-after-the-click">Design what happens after the click</h2>
           <p>The action can finish in more than one state. The order might update while the supplier message remains unsent. Preserve both results and give the coordinator a specific recovery action.</p>
           <p>Do not encourage a complete retry when part of the operation already succeeded.</p>
-          <p>Undo must correspond to an actual reversal. A draft can be discarded. A message already delivered cannot be made unread. For the latter, design cancellation before sending where available and correction afterward. Describe those limits before the consequential step.</p>
+          <p><strong>Undo must correspond to an actual reversal</strong>. A draft can be discarded. A message already delivered cannot be made unread. For the latter, design cancellation before sending where available and correction afterward. Describe those limits before the consequential step.</p>
           <p><a href="https://www.nngroup.com/articles/designing-for-waits-and-interruptions/" target="_blank" rel="noopener noreferrer">NN/g’s guidance on waits and interruptions</a> recommends helping people pick up where they left off, with recent items and a summary of what happened while they were away. Add an activity record that distinguishes proposed, approved, completed, and failed actions.</p>
           <p>Also provide persistent settings for the automation’s scope; <a href="https://www.microsoft.com/en-us/haxtoolkit/guideline/provide-global-controls/" target="_blank" rel="noopener noreferrer">HAX’s global-controls guideline</a> treats system-wide preferences as part of human control.</p>
 
