@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BLY8X4YCNK"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", "G-BLY8X4YCNK");
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UX Training Sources and Course Approach: An Annotated Reading Guide | Adam Hickey</title>
+  <meta name="description" content="The annotated reading guide for UX Training: every study, standard, and piece of guidance the twelve lessons draw on, with the lessons that use each one, and how the course was written." />
+
+  <link rel="canonical" href="https://adamhickey.com/writing/ux-training/sources.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://adamhickey.com/writing/ux-training/sources.html" />
+  <meta property="og:title" content="UX Training Sources and Course Approach: An Annotated Reading Guide | Adam Hickey" />
+  <meta property="og:description" content="The annotated reading guide for UX Training: every study, standard, and piece of guidance the twelve lessons draw on, with the lessons that use each one, and how the course was written." />
+  <meta property="og:image" content="https://adamhickey.com/img/og/ux-training-sources.jpg?v=1" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- UX Training (2026-12-02): an independent course in twelve lessons.
+       The author and publisher point at the homepage's Person by @id, as
+       every article's do. -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "@id": "https://adamhickey.com/writing/ux-training/sources.html#page",
+          "name": "UX Training sources and course approach",
+          "description": "The annotated reading guide for UX Training: every study, standard, and piece of guidance the twelve lessons draw on, with the lessons that use each one, and how the course was written.",
+          "url": "https://adamhickey.com/writing/ux-training/sources.html",
+          "isPartOf": {
+            "@id": "https://adamhickey.com/#website"
+          },
+          "author": {
+            "@id": "https://adamhickey.com/#adam"
+          },
+          "inLanguage": "en"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "https://adamhickey.com/writing/ux-training/sources.html#breadcrumb",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://adamhickey.com/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Writing",
+              "item": "https://adamhickey.com/writing/index.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "UX Training",
+              "item": "https://adamhickey.com/writing/ux-training/index.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "name": "Sources and course approach",
+              "item": "https://adamhickey.com/writing/ux-training/sources.html"
+            }
+          ]
+        }
+      ]
+    }
+  </script>
+  <link rel="icon" href="../../img/favicon-32.png?v=5" sizes="32x32" type="image/png" />
+  <link rel="icon" href="../../img/icon-192.png?v=5" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="../../img/apple-touch-icon.png?v=5" />
+  <meta name="color-scheme" content="light" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;1,400&family=Montserrat:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="../../color.css?v=17" />
+  <link rel="stylesheet" href="../../shell.css?v=7" />
+  <link rel="stylesheet" href="../../type.css?v=9" />
+  <link rel="stylesheet" href="../../style.css?v=20261201a" />
+  <link rel="stylesheet" href="../../site-nav.css?v=20261030b" />
+  <link rel="stylesheet" href="../shift.css?v=60" />
+  <link rel="stylesheet" href="course.css?v=1" />
+  <script src="../../site-nav.js?v=20260906a" defer></script>
+  <script src="../shift.js?v=3" defer></script>
+  <!-- The header logo plays a one-shot reveal clip on load and fades out
+       over the static mark as it finishes. The class is set here, before
+       first paint, so the static mark never flashes ahead of the animation;
+       anything that stops the clip from running puts the static mark
+       straight back. The 1.2s deadline is the slow-fetch case: rather than
+       leave the header empty while the clip arrives, or pop it in half a
+       second late, this load simply keeps the static mark and skips the
+       animation. -->
+  <script>
+    (function () {
+      var el = document.documentElement;
+      try {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var probe = document.createElement('video');
+        if (!probe.canPlayType || !probe.canPlayType('video/mp4')) return;
+      } catch (e) { return; }
+      el.classList.add('logo-reveal');
+      document.addEventListener('DOMContentLoaded', function () {
+        var v = document.querySelector('.logo-video');
+        if (!v) { el.classList.remove('logo-reveal'); return; }
+        /* Hand the header back to the static mark, hard: the clip goes and
+           the mark is standing. This is the whole story for a clip that
+           never ran, and the last step of one that did. Removing the clip
+           rather than leaving it paused is what keeps the logo on screen: a
+           backgrounded page can have its paused video's decoded frame
+           dropped, and the element would come back empty. */
+        var done = false;
+        var finish = function () {
+          done = true;
+          el.classList.remove('logo-reveal', 'logo-playing', 'logo-settled');
+          try { v.pause(); } catch (e) {}
+        };
+        /* The soft landing. The mark has been painted under the clip since
+           its first frame, so this fades the clip out over it, then removes
+           it. It begins a tenth of a second before the clip ends, on the
+           last frames, which is where the clip has finished moving: the
+           letters are still sliding into place at 1.6s, and a fade that
+           started there would ghost two positions. Beginning just ahead of
+           the end also gets in front of the blank some browsers paint at
+           end of stream; ended is the fallback trigger. */
+        var LEAD = 0.1;
+        var settle = function () {
+          if (done || el.classList.contains('logo-settled')) return;
+          el.classList.add('logo-settled');
+          v.addEventListener('transitionend', finish);
+          setTimeout(finish, 400);
+        };
+        var armed = true;
+        var giveUp = function () { if (armed) { armed = false; finish(); } };
+        /* Once a frame is actually on screen the animation is committed and
+           the start deadline stops applying. The mark goes on under the clip
+           at the same moment; the clip is opaque and fills the same box, so
+           nothing visible changes, and a dropped frame from here on shows
+           the mark rather than a hole. requestVideoFrameCallback fires when
+           a frame has been presented, which is the guarantee that matters;
+           without it, playing plus a paint is the closest approximation. */
+        var onFrame = function (now, meta) {
+          if (done) return;
+          armed = false;
+          el.classList.add('logo-playing');
+          if (meta && v.duration && meta.mediaTime >= v.duration - LEAD) { settle(); return; }
+          if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(onFrame);
+        };
+        if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(onFrame);
+        else v.addEventListener('playing', function () { requestAnimationFrame(onFrame); });
+        v.addEventListener('error', giveUp);
+        v.addEventListener('ended', settle);
+        /* Backgrounded mid-clip the animation is already missed, so finish
+           rather than leave a half-played video holding the header. */
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) finish();
+        });
+        var p = v.play();
+        if (p && p.catch) p.catch(giveUp);
+        setTimeout(giveUp, 1200);
+        /* Backstop for a clip that starts and then stalls without ever
+           firing ended: the clip runs two seconds, so by three it is over
+           one way or another. */
+        setTimeout(finish, 3000);
+      });
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <nav class="site-nav" aria-label="Site">
+    <div class="nav-inner">
+      <a href="../../index.html" class="logo-btn" aria-label="Adam Hickey, back to the homepage">
+        <span class="logo-mark">
+          <img src="../../img/site/adam-logo.svg" alt="Adam Hickey" class="logo-img" width="408" height="131" />
+          <video class="logo-video" tabindex="-1" src="../../img/site/logo-reveal.mp4?v=3"
+                 width="896" height="288" autoplay muted playsinline
+                 preload="auto" aria-hidden="true"></video>
+        </span>
+      </a>
+      <ul class="nav-links" id="nav-links" aria-label="Site sections">
+        <li><a href="../../index.html#case-studies">Work</a></li>
+        <li><a href="../../how-i-work.html">How I Work</a></li>
+        <li><a href="../index.html" aria-current="true">Writing</a></li>
+        <li><a href="../../lab/index.html">Lab</a></li>
+        <li><a href="../../index.html#about">About</a></li>
+        <li><a href="../../index.html#contact">Contact</a></li>
+        <li class="nav-links-social"><a href="https://www.linkedin.com/in/adamdhickey/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="mailto:adam@adamhickey.com" class="icon-link" aria-label="Email Adam Hickey">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span class="icon-link-label">Email</span>
+        </a>
+        <a href="https://www.linkedin.com/in/adamdhickey/" target="_blank" rel="noopener noreferrer" class="icon-link nav-social" aria-label="Visit Adam Hickey's LinkedIn profile">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+          <span class="icon-link-label">LinkedIn</span>
+        </a>
+        <button type="button" class="icon-link nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open the site sections menu">
+          <svg class="nav-toggle-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          <svg class="nav-toggle-close" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <span class="icon-link-label">Menu</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+
+  <main id="main" class="shift-lesson shift-ch-1 uxt-lesson uxt-sources-page">
+    <!-- UX TRAINING, SOURCES AND APPROACH (2026-12-02). The one place the
+         course says what it is and is not, so the lessons do not repeat
+         it. Every source here appears in at least one lesson's list. -->
+    <header class="case-hero">
+      <div class="container case-narrow">
+        <p class="shift-series-label"><a href="index.html">UX Training, a 12-lesson course</a></p>
+        <h1 class="case-title">Sources and course approach</h1>
+        <p class="build-dek"><mark>Every lesson rests on public research and guidance.</mark> This page lists all 67 sources, what kind of evidence each one is, and the lessons that use it. It also says how the course was written.</p>
+      </div>
+    </header>
+
+    <section class="case-section case-overview">
+      <div class="container case-narrow">
+        <div class="writing-measure">
+          <h2 id="course-approach">Course approach</h2>
+          <p>UX Training is an independent course, written for this site. It is not affiliated with, endorsed by, or accredited by Nielsen Norman Group or any other training provider, and it offers no certificate.</p>
+          <p>Its topics were chosen by reading public course descriptions, including Nielsen Norman Group&rsquo;s <a href="https://www.nngroup.com/training/december/" target="_blank" rel="noopener noreferrer">December 2026 virtual training agenda</a>, which lists seven AI-tagged courses. No paid course materials were used.</p>
+          <p>The teaching is original. It paraphrases its sources, links each one near the claim it supports, and keeps quotation to a minimum.</p>
+          <p>Every scenario is fictional: the purchasing coordinator, the late supplier order, and every name and number in the worked examples. None of it describes a real company or a real project.</p>
+
+          <h2 id="six-distinctions">Six distinctions the course keeps</h2>
+          <ul>
+            <li>Synthetic responses are not observed evidence about people.</li>
+            <li>A model&rsquo;s stated confidence is not a calibrated probability.</li>
+            <li>An acceptance rate is not appropriate reliance.</li>
+            <li>Faster drafting is not time saved on the whole job.</li>
+            <li>Released capacity is not a cash saving.</li>
+            <li>A working prototype is not proof of production reliability.</li>
+          </ul>
+
+          <h2 id="reading-the-sources">How to read a source</h2>
+          <p>Each entry names its kind. A study measured something, for particular people, tasks, and models, at a particular time. Guidance recommends a practice. A course outline only shows what a topic covers.</p>
+          <p>Studies of AI models age quickly. Where a note gives a date or a model, the result belongs to that setting. Check whether newer work has replaced it before relying on it.</p>
+          <p class="uxt-reviewed">Links and notes reviewed December 2, 2026.</p>
+
+          <h2 id="all-sources">All sources, by kind</h2>
+          <h3 id="research-study">Research study</h3>
+          <p class="uxt-group-intro">Experiments and measured studies. Each note gives the setting and size, because a result holds for the people, tasks, and models it tested.</p>
+          <ul class="uxt-source-list">
+            <li><a href="https://arxiv.org/abs/2402.01908" target="_blank" rel="noopener noreferrer">Large language models that replace human participants can harmfully misportray and flatten identity groups</a><span class="uxt-source-meta">Wang, Morgenstern, and Dickerson, Nature Machine Intelligence, 2025 &middot; <a href="use-ai-in-research.html">Lesson 2</a></span><span class="uxt-source-note">About 3,200 participants across 16 identities and four models: answers misportrayed and flattened the groups they stood in for.</span></li>
+            <li><a href="https://doi.org/10.1017/pan.2024.5" target="_blank" rel="noopener noreferrer">Synthetic Replacements for Human Survey Data? The Perils of Large Language Models</a><span class="uxt-source-meta">Bisbee et al., Political Analysis, 2024 &middot; <a href="use-ai-in-research.html">Lesson 2</a></span><span class="uxt-source-note">Means close to real survey averages; variance much lower; relationships between variables unstable. One model, US political attitudes.</span></li>
+            <li><a href="https://www.nngroup.com/articles/synthetic-users-vs-human-respondents/" target="_blank" rel="noopener noreferrer">Synthetic Users vs. Human Respondents: Same Conclusion, Less Variation</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="use-ai-in-research.html">Lesson 2</a></span><span class="uxt-source-note">October 2026 primary comparison; its findings are limited to the studied survey question.</span></li>
+            <li><a href="https://arxiv.org/abs/2304.09848" target="_blank" rel="noopener noreferrer">Evaluating Verifiability in Generative Search Engines</a><span class="uxt-source-meta">Liu, Zhang, and Liang, Findings of EMNLP, 2023 &middot; <a href="make-knowledge-usable-for-people-and-ai.html">Lesson 4</a></span><span class="uxt-source-note">Human evaluation of four products as they were in early 2023: 51.5% of sentences fully supported by their citations, 74.5% of citations supporting their sentence.</span></li>
+            <li><a href="https://doi.org/10.1177/0018720810376055" target="_blank" rel="noopener noreferrer">Complacency and Bias in Human Use of Automation: An Attentional Integration</a><span class="uxt-source-meta">Parasuraman and Manzey, Human Factors, 2010 &middot; <a href="put-control-where-consequences-happen.html">Lesson 5</a></span><span class="uxt-source-note">A review of experiments, mostly pre-2010 decision aids: complacency and automation bias are attention effects that training does not remove.</span></li>
+            <li><a href="https://arxiv.org/abs/2405.00623" target="_blank" rel="noopener noreferrer">“I’m Not Sure, But...”: Examining the Impact of Large Language Models’ Uncertainty Expression on User Reliance and Trust</a><span class="uxt-source-meta">Kim et al., ACM FAccT, 2024 &middot; <a href="explain-uncertainty-and-failure-clearly.html">Lesson 6</a></span><span class="uxt-source-note">Pre-registered, N = 404: first-person hedging lowered over-reliance on wrong answers; general wording had a weaker, non-significant effect.</span></li>
+            <li><a href="https://arxiv.org/abs/2306.13063" target="_blank" rel="noopener noreferrer">Can LLMs Express Their Uncertainty? An Empirical Evaluation of Confidence Elicitation in LLMs</a><span class="uxt-source-meta">Xiong et al., ICLR, 2024 &middot; <a href="explain-uncertainty-and-failure-clearly.html">Lesson 6</a></span><span class="uxt-source-note">Five models and five task types, 2023: verbalized confidence was mostly too high, and no elicitation method fixed it everywhere.</span></li>
+            <li><a href="https://www.microsoft.com/en-us/research/publication/does-the-whole-exceed-its-parts-the-effect-of-ai-explanations-on-complementary-team-performance/" target="_blank" rel="noopener noreferrer">Does the Whole Exceed its Parts? The Effect of AI Explanations on Complementary Team Performance</a><span class="uxt-source-meta">Microsoft Research / CHI 2021 &middot; <a href="measure-the-whole-job.html">Lesson 8</a></span><span class="uxt-source-note">Primary research on three datasets. Its findings support testing appropriate reliance; they do not establish how every explanation or modern model performs.</span></li>
+            <li><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener noreferrer">Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity</a><span class="uxt-source-meta">METR, 2025 &middot; <a href="measure-the-whole-job.html">Lesson 8</a></span><span class="uxt-source-note">Randomized trial, 16 developers, 246 tasks: 19% slower with AI while expecting to be faster. A snapshot of early-2025 tools; METR has since updated its method.</span></li>
+            <li><a href="https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/" target="_blank" rel="noopener noreferrer">Measuring the User Experience on a Large Scale: User-Centered Metrics for Web Applications</a><span class="uxt-source-meta">Rodden, Hutchinson, and Fu, CHI 2010 &middot; <a href="measure-the-whole-job.html">Lesson 8</a></span><span class="uxt-source-note">The framework’s coauthor distinguishes experience categories from the Goals–Signals–Metrics process. This lesson adapts that process to an AI-assisted task.</span></li>
+            <li><a href="https://mitsloan.mit.edu/sites/default/files/2023-10/SSRN-id4573321.pdf" target="_blank" rel="noopener noreferrer">Navigating the Jagged Technological Frontier</a><span class="uxt-source-meta">Dell’Acqua et al., Harvard Business School working paper, 2023 &middot; <a href="measure-the-whole-job.html">Lesson 8</a></span><span class="uxt-source-note">Field experiment, 758 consultants, one firm, GPT-4: gains inside the frontier, 19 percentage points fewer correct answers on the one task outside it.</span></li>
+            <li><a href="https://arxiv.org/abs/2307.03172" target="_blank" rel="noopener noreferrer">Lost in the Middle: How Language Models Use Long Contexts</a><span class="uxt-source-meta">Liu et al., TACL, 2024 &middot; <a href="give-ai-the-design-context-it-needs.html">Lesson 10</a></span><span class="uxt-source-note">Two retrieval-style tasks, 2023-era models: accuracy dropped when the relevant passage sat mid-context.</span></li>
+            <li><a href="https://arxiv.org/abs/2307.09009" target="_blank" rel="noopener noreferrer">How Is ChatGPT’s Behavior Changing over Time?</a><span class="uxt-source-meta">Chen, Zaharia, and Zou, 2023 &middot; <a href="design-for-after-launch.html">Lesson 12</a></span><span class="uxt-source-note">March versus June 2023 versions of two models on seven tasks: behavior moved in both directions under the same product name.</span></li>
+          </ul>
+          <h3 id="research-review">Research review</h3>
+          <p class="uxt-group-intro">A review that gathers many studies into one account.</p>
+          <ul class="uxt-source-list">
+            <li><a href="https://www.microsoft.com/en-us/research/publication/overreliance-on-ai-literature-review/" target="_blank" rel="noopener noreferrer">Overreliance on AI: Literature Review</a><span class="uxt-source-meta">Passi and Vorvoreanu, Microsoft Research, 2022 &middot; <a href="test-ai-and-experience.html">Lesson 7</a></span><span class="uxt-source-note">A review of about 60 papers, mostly on decision aids before generative chat: how over-reliance happens and how to measure it.</span></li>
+          </ul>
+          <h3 id="research-paper">Research paper</h3>
+          <p class="uxt-group-intro">Peer-reviewed models and arguments. They give the course its vocabulary, not measured results.</p>
+          <ul class="uxt-source-list">
+            <li><a href="https://doi.org/10.1109/3468.844354" target="_blank" rel="noopener noreferrer">A model for types and levels of human interaction with automation</a><span class="uxt-source-meta">Parasuraman, Sheridan, and Wickens, IEEE, 2000 &middot; <a href="decide-whether-ai-belongs.html">Lesson 1</a></span><span class="uxt-source-note">A peer-reviewed model, not an experiment: four functions, each automated to its own level, judged first by its effect on the people using it.</span></li>
+            <li><a href="https://doi.org/10.1016/0005-1098(83)90046-8" target="_blank" rel="noopener noreferrer">Ironies of Automation</a><span class="uxt-source-meta">Lisanne Bainbridge, Automatica, 1983 &middot; <a href="map-work-before-automating.html">Lesson 3</a></span><span class="uxt-source-note">A short, much-cited paper on why automation can make the remaining human work harder. An argument from industrial control, not an experiment.</span></li>
+            <li><a href="https://arxiv.org/abs/2109.05067" target="_blank" rel="noopener noreferrer">The flaws of policies requiring human oversight of government algorithms</a><span class="uxt-source-meta">Ben Green, Computer Law &amp; Security Review, 2022 &middot; <a href="put-control-where-consequences-happen.html">Lesson 5</a></span><span class="uxt-source-note">A policy analysis, not an experiment: oversight requirements need evidence that people can actually perform them.</span></li>
+            <li><a href="https://doi.org/10.1016/B978-044481862-1.50082-0" target="_blank" rel="noopener noreferrer">What do Prototypes Prototype?</a><span class="uxt-source-meta">Houde and Hill, Handbook of Human-Computer Interaction, 1997 &middot; <a href="prototype-the-next-question.html">Lesson 11</a></span><span class="uxt-source-note">Role, look-and-feel, and implementation: a prototype should say which of the three it explores.</span></li>
+          </ul>
+          <h3 id="standard-or-public-sector-guidance">Standard or public-sector guidance</h3>
+          <p class="uxt-group-intro">Published standards and government guidance, written to be applied.</p>
+          <ul class="uxt-source-list">
+            <li><a href="https://www.gov.uk/service-manual/user-research/getting-users-consent-for-research" target="_blank" rel="noopener noreferrer">Getting informed consent for user research</a><span class="uxt-source-meta">Government Digital Service &middot; <a href="use-ai-in-research.html">Lesson 2</a></span><span class="uxt-source-note">Operational guidance on explaining research data collection, processing, and retention.</span></li>
+            <li><a href="https://www.gov.uk/service-manual/user-research/creating-an-experience-map" target="_blank" rel="noopener noreferrer">Creating an experience map</a><span class="uxt-source-meta">Government Digital Service &middot; <a href="map-work-before-automating.html">Lesson 3</a></span><span class="uxt-source-note">Supports mapping research across touchpoints and preserving materially different user journeys.</span></li>
+            <li><a href="https://design-system.service.gov.uk/components/error-message/" target="_blank" rel="noopener noreferrer">Error message</a><span class="uxt-source-meta">GOV.UK Design System &middot; <a href="explain-uncertainty-and-failure-clearly.html">Lesson 6</a></span><span class="uxt-source-note">Maintained guidance for clear and accessible validation errors.</span></li>
+            <li><a href="https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html" target="_blank" rel="noopener noreferrer">Understanding SC 3.3.2: Labels or Instructions</a><span class="uxt-source-meta">W3C Web Accessibility Initiative &middot; <a href="explain-uncertainty-and-failure-clearly.html">Lesson 6</a></span><span class="uxt-source-note">Informative explanation of the WCAG 2.2 Level A input-labeling criterion.</span></li>
+            <li><a href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html" target="_blank" rel="noopener noreferrer">Understanding SC 4.1.3: Status Messages</a><span class="uxt-source-meta">W3C Web Accessibility Initiative &middot; <a href="explain-uncertainty-and-failure-clearly.html">Lesson 6</a></span><span class="uxt-source-note">Explains the Level AA requirement for qualifying status updates.</span></li>
+            <li><a href="https://www.gov.uk/service-manual/measuring-success/how-to-set-performance-metrics-for-your-service" target="_blank" rel="noopener noreferrer">How to set performance metrics for your service</a><span class="uxt-source-meta">GOV.UK Service Manual &middot; <a href="measure-the-whole-job.html">Lesson 8</a></span><span class="uxt-source-note">Supports deriving metrics from service purpose and combining measurement with research and contextual information.</span></li>
+            <li><a href="https://airc.nist.gov/airmf-resources/playbook/manage/" target="_blank" rel="noopener noreferrer">AI RMF Playbook: Manage</a><span class="uxt-source-meta">NIST &middot; <a href="make-a-tradeoff-you-can-defend.html">Lesson 9</a></span><span class="uxt-source-note">Manage 1.1 and 1.2 discuss contextual benefits, impacts, resources, and risk tolerance. The voluntary playbook is guidance rather than a mandatory checklist.</span></li>
+            <li><a href="https://ddt.beta.education.gov.uk/guides/architecture-documentation" target="_blank" rel="noopener noreferrer">Architecture documentation</a><span class="uxt-source-meta">Department for Education &middot; <a href="make-a-tradeoff-you-can-defend.html">Lesson 9</a></span><span class="uxt-source-note">Supports concise records of context, decisions, and consequences. This lesson adapts architecture documentation to UX decisions.</span></li>
+            <li><a href="https://design-system.service.gov.uk/community/contribution-criteria/" target="_blank" rel="noopener noreferrer">Contribution criteria</a><span class="uxt-source-meta">GOV.UK Design System &middot; <a href="give-ai-the-design-context-it-needs.html">Lesson 10</a></span><span class="uxt-source-note">A working example of evidence, usability, and consistency criteria for shared patterns.</span></li>
+            <li><a href="https://www.gov.uk/service-manual/design/making-prototypes" target="_blank" rel="noopener noreferrer">Making prototypes</a><span class="uxt-source-meta">GOV.UK Service Manual &middot; <a href="prototype-the-next-question.html">Lesson 11</a></span><span class="uxt-source-note">Supports matching prototype fidelity to the need and distinguishing code prototypes from production services.</span></li>
+            <li><a href="https://airc.nist.gov/airmf-resources/airmf/5-sec-core/" target="_blank" rel="noopener noreferrer">AI RMF Core, version 1.0</a><span class="uxt-source-meta">NIST &middot; <a href="design-for-after-launch.html">Lesson 12</a></span><span class="uxt-source-note">The 2023 voluntary framework supports monitoring, clear ownership, recovery, and change management. The source says a revision is in progress; this lesson cites version 1.0 explicitly.</span></li>
+          </ul>
+          <h3 id="provider-guidance">Provider guidance</h3>
+          <p class="uxt-group-intro">Guidance from the companies that build AI models and tools. Useful and specific, and written by a party with an interest.</p>
+          <ul class="uxt-source-list">
+            <li><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Building effective agents</a><span class="uxt-source-meta">Anthropic &middot; <a href="decide-whether-ai-belongs.html">Lesson 1</a></span><span class="uxt-source-note">Engineering guidance on workflows, agents, and the cost of added complexity.</span></li>
+            <li><a href="https://pair.withgoogle.com/guidebook-v2/chapter/user-needs/" target="_blank" rel="noopener noreferrer">User Needs + Defining Success</a><span class="uxt-source-meta">Google PAIR &middot; <a href="decide-whether-ai-belongs.html">Lesson 1</a></span><span class="uxt-source-note">Primary design guidance on AI fit, simpler alternatives, automation, and augmentation.</span></li>
+            <li><a href="https://pair.withgoogle.com/guidebook-v2/chapter/explainability-trust/" target="_blank" rel="noopener noreferrer">Explainability + Trust</a><span class="uxt-source-meta">Google PAIR &middot; <a href="make-knowledge-usable-for-people-and-ai.html">Lesson 4</a>, <a href="explain-uncertainty-and-failure-clearly.html">Lesson 6</a></span><span class="uxt-source-note">Explains why users need to understand the data an AI system uses. Guidance for useful explanations and testing confidence displays.</span></li>
+            <li><a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview" target="_blank" rel="noopener noreferrer">Retrieval-augmented generation in Foundry IQ (Azure AI Search)</a><span class="uxt-source-meta">Microsoft Learn &middot; <a href="make-knowledge-usable-for-people-and-ai.html">Lesson 4</a></span><span class="uxt-source-note">Primary implementation guidance on retrieval challenges, provenance, and authorized access.</span></li>
+            <li><a href="https://www.microsoft.com/en-us/haxtoolkit/guideline/provide-global-controls/" target="_blank" rel="noopener noreferrer">Provide global controls</a><span class="uxt-source-meta">Microsoft HAX Toolkit &middot; <a href="put-control-where-consequences-happen.html">Lesson 5</a></span><span class="uxt-source-note">Covers persistent controls for what AI monitors and how it behaves.</span></li>
+            <li><a href="https://www.microsoft.com/en-us/haxtoolkit/guideline/scope-services-when-in-doubt/" target="_blank" rel="noopener noreferrer">Scope services when in doubt</a><span class="uxt-source-meta">Microsoft HAX Toolkit &middot; <a href="put-control-where-consequences-happen.html">Lesson 5</a></span><span class="uxt-source-note">Supports clarification or narrower behavior when the user’s intended goal is uncertain.</span></li>
+            <li><a href="https://www.microsoft.com/en-us/haxtoolkit/guideline/support-efficient-correction/" target="_blank" rel="noopener noreferrer">Support efficient correction</a><span class="uxt-source-meta">Microsoft HAX Toolkit &middot; <a href="put-control-where-consequences-happen.html">Lesson 5</a></span><span class="uxt-source-note">Guidance for editing, refining, and recovering from partially wrong AI output.</span></li>
+            <li><a href="https://pair.withgoogle.com/guidebook-v2/chapter/data-collection/" target="_blank" rel="noopener noreferrer">Data Collection + Evaluation</a><span class="uxt-source-meta">Google PAIR &middot; <a href="test-ai-and-experience.html">Lesson 7</a></span><span class="uxt-source-note">Primary guidance on data relevance, breadth, and documentation; applied here to test coverage.</span></li>
+            <li><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents" target="_blank" rel="noopener noreferrer">Demystifying evals for AI agents</a><span class="uxt-source-meta">Anthropic &middot; <a href="test-ai-and-experience.html">Lesson 7</a></span><span class="uxt-source-note">Primary engineering account of trials, traces, environment outcomes, and complementary evaluation methods.</span></li>
+            <li><a href="https://developers.openai.com/api/docs/guides/evaluation-best-practices" target="_blank" rel="noopener noreferrer">Evaluation best practices</a><span class="uxt-source-meta">OpenAI &middot; <a href="test-ai-and-experience.html">Lesson 7</a></span><span class="uxt-source-note">Official guidance on task-specific evaluation, changing systems, and checking automated judgments.</span></li>
+            <li><a href="https://www.microsoft.com/en-us/haxtoolkit/playbook/" target="_blank" rel="noopener noreferrer">HAX Playbook</a><span class="uxt-source-meta">Microsoft Research &middot; <a href="test-ai-and-experience.html">Lesson 7</a></span><span class="uxt-source-note">Research-based tool for anticipating failures and simulating AI behavior for early user testing.</span></li>
+            <li><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Effective context engineering for AI agents</a><span class="uxt-source-meta">Anthropic &middot; <a href="give-ai-the-design-context-it-needs.html">Lesson 10</a></span><span class="uxt-source-note">Primary engineering guidance on instructions, examples, tools, and selective context.</span></li>
+            <li><a href="https://sre.google/workbook/canarying-releases/" target="_blank" rel="noopener noreferrer">Canarying Releases</a><span class="uxt-source-meta">Google SRE Workbook &middot; <a href="design-for-after-launch.html">Lesson 12</a></span><span class="uxt-source-note">Partial, time-limited deployment, evaluation against a control, and rollback when the canary diverges.</span></li>
+            <li><a href="https://pair.withgoogle.com/guidebook-v2/chapter/errors-failing/" target="_blank" rel="noopener noreferrer">Errors + Graceful Failure</a><span class="uxt-source-meta">Google PAIR &middot; <a href="design-for-after-launch.html">Lesson 12</a></span><span class="uxt-source-note">Supports investigating unnoticed errors and providing a path forward when an AI system fails.</span></li>
+            <li><a href="https://pair.withgoogle.com/guidebook-v2/chapter/feedback-controls/" target="_blank" rel="noopener noreferrer">Feedback + Control</a><span class="uxt-source-meta">Google PAIR &middot; <a href="design-for-after-launch.html">Lesson 12</a></span><span class="uxt-source-note">Supports distinguishing feedback mechanisms and explaining when and how feedback affects the experience.</span></li>
+            <li><a href="https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/platform/governance" target="_blank" rel="noopener noreferrer">Govern Azure platform services (PaaS) for AI</a><span class="uxt-source-meta">Microsoft Learn &middot; <a href="design-for-after-launch.html">Lesson 12</a></span><span class="uxt-source-note">Its operations guidance includes update evaluation, rollback, monitoring, and continuity. The lesson applies those operational ideas without prescribing Azure.</span></li>
+            <li><a href="https://www.microsoft.com/en-us/haxtoolkit/library/" target="_blank" rel="noopener noreferrer">HAX Design Library</a><span class="uxt-source-meta">Microsoft &middot; <a href="design-for-after-launch.html">Lesson 12</a></span><span class="uxt-source-note">Guidelines 14–18 cover cautious adaptation, granular feedback, consequences, global controls, and notification of changes.</span></li>
+          </ul>
+          <h3 id="practitioner-guidance">Practitioner guidance</h3>
+          <p class="uxt-group-intro">Articles and essays from UX and software practice.</p>
+          <ul class="uxt-source-list">
+            <li><a href="https://www.nngroup.com/articles/discovery-phase/" target="_blank" rel="noopener noreferrer">Discovery: Definition</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="decide-whether-ai-belongs.html">Lesson 1</a></span><span class="uxt-source-note">Public guidance on problem framing, constraints, and deciding what to do next.</span></li>
+            <li><a href="https://www.nngroup.com/articles/research-with-ai/" target="_blank" rel="noopener noreferrer">Accelerating Research with AI</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="use-ai-in-research.html">Lesson 2</a></span><span class="uxt-source-note">Public guidance on planning, analysis, and checking AI-assisted research.</span></li>
+            <li><a href="https://www.nngroup.com/articles/thematic-analysis/" target="_blank" rel="noopener noreferrer">Analyze Qualitative Data: Thematic Analysis</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="use-ai-in-research.html">Lesson 2</a></span><span class="uxt-source-note">Explains systematic coding, interpretation, and examination of conflicting data.</span></li>
+            <li><a href="https://www.nngroup.com/articles/user-interviews/" target="_blank" rel="noopener noreferrer">User Interviews 101</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="use-ai-in-research.html">Lesson 2</a></span><span class="uxt-source-note">Distinguishes reported experience from directly observed behavior.</span></li>
+            <li><a href="https://www.nngroup.com/articles/journey-mapping-101/" target="_blank" rel="noopener noreferrer">Journey Mapping 101</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="map-work-before-automating.html">Lesson 3</a></span><span class="uxt-source-note">Defines journey perspective and explicitly separates research evidence from assumptions, including AI activity.</span></li>
+            <li><a href="https://www.nngroup.com/articles/service-blueprints-definition/" target="_blank" rel="noopener noreferrer">Service Blueprints: Definition</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="map-work-before-automating.html">Lesson 3</a></span><span class="uxt-source-note">Explains visible interactions, backstage activities, and supporting processes.</span></li>
+            <li><a href="https://www.nngroup.com/articles/context-architecture/" target="_blank" rel="noopener noreferrer">Context Architecture</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="make-knowledge-usable-for-people-and-ai.html">Lesson 4</a></span><span class="uxt-source-note">Connects IA structure, labels, relationships, and governance to AI context.</span></li>
+            <li><a href="https://www.nngroup.com/articles/ia-vs-navigation/" target="_blank" rel="noopener noreferrer">The Difference Between Information Architecture and Navigation</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="make-knowledge-usable-for-people-and-ai.html">Lesson 4</a></span><span class="uxt-source-note">Distinguishes underlying organization from interface navigation.</span></li>
+            <li><a href="https://www.nngroup.com/articles/designing-for-waits-and-interruptions/" target="_blank" rel="noopener noreferrer">Designing for Long Waits and Interruptions</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="put-control-where-consequences-happen.html">Lesson 5</a></span><span class="uxt-source-note">Research-based guidance on context, progress, and task re-entry.</span></li>
+            <li><a href="https://www.nngroup.com/articles/ai-hallucinations/" target="_blank" rel="noopener noreferrer">AI Hallucinations: What Designers Need to Know</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="explain-uncertainty-and-failure-clearly.html">Lesson 6</a></span><span class="uxt-source-note">Discusses confidence estimates, contextual warnings, and the limits of source displays.</span></li>
+            <li><a href="https://www.nngroup.com/articles/usability-testing-101/" target="_blank" rel="noopener noreferrer">Usability Testing 101</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="test-ai-and-experience.html">Lesson 7</a></span><span class="uxt-source-note">Primary method guidance, updated November 2026, on participants, tasks, and qualitative versus quantitative testing.</span></li>
+            <li><a href="https://www.nngroup.com/articles/calculating-roi-design-projects/" target="_blank" rel="noopener noreferrer">Calculating ROI for Design Projects in 4 Steps</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="measure-the-whole-job.html">Lesson 8</a></span><span class="uxt-source-note">Supports linking experience measures to business value and reporting assumptions transparently. All calculations in this lesson are original hypothetical examples.</span></li>
+            <li><a href="https://www.nngroup.com/articles/compensatory-noncompensatory-decisions/" target="_blank" rel="noopener noreferrer">Compensatory vs Noncompensatory: 2 Decision-Making Strategies</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="make-a-tradeoff-you-can-defend.html">Lesson 9</a></span><span class="uxt-source-note">Explains exclusion criteria versus balancing attributes. Applying the distinction to product decisions is this lesson’s adaptation.</span></li>
+            <li><a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" target="_blank" rel="noopener noreferrer">Documenting Architecture Decisions</a><span class="uxt-source-meta">Michael Nygard, 2011 &middot; <a href="make-a-tradeoff-you-can-defend.html">Lesson 9</a></span><span class="uxt-source-note">The original short decision record: context, decision, status, and consequences, kept and marked superseded rather than deleted.</span></li>
+            <li><a href="https://www.nngroup.com/articles/prioritization-matrices/" target="_blank" rel="noopener noreferrer">Using Prioritization Matrices to Inform UX Decisions</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="make-a-tradeoff-you-can-defend.html">Lesson 9</a></span><span class="uxt-source-note">Supports choosing goal-related criteria and making cross-disciplinary comparison explicit. Scores do not independently validate the underlying evidence.</span></li>
+            <li><a href="https://www.nngroup.com/articles/ux-context-design/" target="_blank" rel="noopener noreferrer">UX-Context Design: Using UX Knowledge to Inform AI-Generated Design</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="give-ai-the-design-context-it-needs.html">Lesson 10</a></span><span class="uxt-source-note">Describes curated UX context and explicitly presents UX.md as a hypothesis.</span></li>
+            <li><a href="https://www.nngroup.com/articles/ai-prototyping/" target="_blank" rel="noopener noreferrer">Good from Afar, But Far from Good: AI Prototyping in Real Design Contexts</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="prototype-the-next-question.html">Lesson 11</a></span><span class="uxt-source-note">An evaluation of AI tools in a real design scenario, reviewed in August 2026. Findings are bounded to the evaluated tools, prompts, and task.</span></li>
+            <li><a href="https://www.nngroup.com/articles/wizard-of-oz/" target="_blank" rel="noopener noreferrer">The Wizard of Oz Method in UX</a><span class="uxt-source-meta">Nielsen Norman Group, 2024 &middot; <a href="prototype-the-next-question.html">Lesson 11</a></span><span class="uxt-source-note">How to simulate an intelligent system with a hidden person, and what that can and cannot show.</span></li>
+            <li><a href="https://www.nngroup.com/articles/ux-research-workshops/" target="_blank" rel="noopener noreferrer">Workshopping UX Research with Stakeholders</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="prototype-the-next-question.html">Lesson 11</a></span><span class="uxt-source-note">Supports collaborative interpretation and application of existing research. The supplier exercise and prototype brief are original.</span></li>
+          </ul>
+          <h3 id="public-course-outline">Public course outline</h3>
+          <p class="uxt-group-intro">Public course descriptions, used only to choose the topics. No course materials were used.</p>
+          <ul class="uxt-source-list">
+            <li><a href="https://www.nngroup.com/courses/ai-product-strategy/" target="_blank" rel="noopener noreferrer">AI Product Strategy</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="decide-whether-ai-belongs.html">Lesson 1</a></span><span class="uxt-source-note">Public course outline used to select topics, not as access to course materials.</span></li>
+            <li><a href="https://www.nngroup.com/courses/context-engineering-ai/" target="_blank" rel="noopener noreferrer">Context Engineering: Shaping AI-Generated Designs</a><span class="uxt-source-meta">Nielsen Norman Group &middot; <a href="give-ai-the-design-context-it-needs.html">Lesson 10</a>, <a href="prototype-the-next-question.html">Lesson 11</a></span><span class="uxt-source-note">Public course outline covering AI-facing deliverables, comparison experiments, and ownership. Public course outline used to establish topic coverage. It is not evidence of access to the paid course’s materials or exercises.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="case-footer">
+    <div class="container case-narrow">
+      <a class="btn-back" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        Back to UX Training
+      </a>
+    </div>
+  </footer>
+</body>
+</html>

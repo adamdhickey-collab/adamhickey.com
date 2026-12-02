@@ -27,6 +27,15 @@
  * The index is held to listing every article, so an article cannot be
  * added at an address without a door on the index, and a forwarding note
  * is not an article (lib/harness.mjs).
+ *
+ * TWO SERIES since 2026-12-02. writing/index.html is the hub, and each
+ * series has a landing of its own: The Shift's lessons sit in writing/ and
+ * open from writing/the-shift.html; UX Training's sit in
+ * writing/ux-training/ and open from its index.html. Each lesson is held to
+ * a card on its own series' landing, each series to its twelve, and the
+ * hub to a door for each landing. The pages that are landings or guides
+ * (the two indexes, the-shift.html, ux-training/sources.html) are not
+ * articles.
  */
 
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -48,10 +57,17 @@ const commit = () => {
   } catch { return 'not a git checkout'; }
 };
 
-/* A forwarding note is an old address, not an article (lib/harness.mjs). */
-const articles = readdirSync(DIR).filter((f) => f.endsWith('.html') && f !== 'index.html'
-  && !/<meta http-equiv="refresh"/i.test(readFileSync(resolve(DIR, f), 'utf8'))).sort();
-say(`keys.mjs: ${ROOT}, ${articles.length} articles, ${commit()}`);
+/* The series: where their lessons live, the landing that lists them, and
+   the pages in that folder that are not lessons. */
+const SERIES = [
+  { name: 'The Shift', dir: DIR, rel: '', landing: 'the-shift.html', not: ['index.html', 'the-shift.html'], lessons: 12 },
+  { name: 'UX Training', dir: resolve(DIR, 'ux-training'), rel: 'ux-training/', landing: 'index.html', not: ['index.html', 'sources.html'], lessons: 12 },
+];
+const FORWARDS = (p) => /<meta http-equiv="refresh"/i.test(readFileSync(p, 'utf8'));
+const listOf = (S) => readdirSync(S.dir).filter((f) => f.endsWith('.html') && !S.not.includes(f)
+  && !FORWARDS(resolve(S.dir, f))).sort();
+const total = SERIES.reduce((n, S) => n + listOf(S).length, 0);
+say(`keys.mjs: ${ROOT}, ${total} articles in ${SERIES.length} series, ${commit()}`);
 
 /* The heading's text as a list entry: tags out, entities kept, whitespace
    folded, because the entry is HTML and the heading already is. */
@@ -62,16 +78,22 @@ const slug = (html) => inner(html).replace(/&[a-z]+;|&#\d+;/g, '').toLowerCase()
 const faults = [];
 const fault = (f, msg) => faults.push(`${f}: ${msg}`);
 
+for (const S of SERIES) {
+const articles = listOf(S);
 const minutesOf = new Map(); // slug -> minutes
+/* Twelve lessons a series, as its landing and every lesson's kicker say. */
+const counted = articles.filter((f) => /<p class="case-kicker">Lesson \d+ of \d+ /.test(readFileSync(resolve(S.dir, f), 'utf8'))).length;
+if (counted !== S.lessons) fault(`${S.rel}${S.landing}`, `${S.name} has ${counted} lessons with a "Lesson N of ${S.lessons}" kicker, not ${S.lessons}`);
 
 for (const f of articles) {
-  const path = resolve(DIR, f);
+  const path = resolve(S.dir, f);
+  const name = `${S.rel}${f}`;
   const src = readFileSync(path, 'utf8');
-  /* A lesson in The Shift carries its chapter on <main> as a class, so the
-     tag is matched by its id, not by the whole tag. */
+  /* A lesson carries its chapter on <main> as a class, so the tag is
+     matched by its id, not by the whole tag. */
   const mainStart = src.indexOf('<main id="main"');
   const mainEnd = src.indexOf('</main>');
-  if (mainStart < 0 || mainEnd < 0) { fault(f, 'no <main id="main">'); continue; }
+  if (mainStart < 0 || mainEnd < 0) { fault(name, 'no <main id="main">'); continue; }
   let main = src.slice(mainStart, mainEnd);
 
   /* 1. Every h2 gets an id. */
@@ -83,51 +105,63 @@ for (const f of articles) {
     heads.push({ id, text: inner(body) });
     return `<h2 id="${id}"${rest}>${body}</h2>`;
   });
-  if (!heads.length) { fault(f, 'no h2 in main'); continue; }
+  if (!heads.length) { fault(name, 'no h2 in main'); continue; }
 
   /* 2. No eyebrow over a section, no list under the dek, no recap. */
   main = main.replace(/[ \t]*<p class="writing-eyebrow">[^<]*<\/p>\n(?=[ \t]*<h2 id=")/g, '');
   main = main.replace(/[ \t]*<!-- keys:start -->[\s\S]*?<!-- keys:end -->\n/, '');
-  if (/class="writing-recap"/.test(main)) fault(f, 'an article carries no recap; take the "In one breath" aside out');
+  if (/class="writing-recap"/.test(main)) fault(name, 'an article carries no recap; take the "In one breath" aside out');
 
-  /* A Shift lesson's kicker names its place in the series instead of the
+  /* A lesson's kicker names its place in the series instead of the
      family: "Lesson N of 12 · M min read" (2026-11-15), one line where the
      series label and "Writing · M min read" said it twice. */
   const minutes = (src.match(/<p class="case-kicker">(?:Writing|Lesson \d+ of \d+) &middot; (\d+) min read<\/p>/) || [])[1];
-  if (!minutes) fault(f, 'no "Writing · N min read" or "Lesson N of 12 · N min read" kicker to take the minutes from');
+  if (!minutes) fault(name, 'no "Writing · N min read" or "Lesson N of 12 · N min read" kicker to take the minutes from');
   minutesOf.set(basename(f, '.html'), minutes);
 
   const next = src.slice(0, mainStart) + main + src.slice(mainEnd);
   if (next !== src) {
-    if (WRITE) { writeFileSync(path, next); say(`  wrote ${f}: ids, no key ideas or eyebrows`); }
-    else fault(f, 'an h2 without an id, or a key-ideas list or eyebrow; `node scripts/keys.mjs --write`');
+    if (WRITE) { writeFileSync(path, next); say(`  wrote ${name}: ids, no key ideas or eyebrows`); }
+    else fault(name, 'an h2 without an id, or a key-ideas list or eyebrow; `node scripts/keys.mjs --write`');
   } else {
-    say(`  ok    ${f}: ${heads.length} sections`);
+    say(`  ok    ${name}: ${heads.length} sections`);
   }
 }
 
-/* 4. The index: "M min read" per entry. */
+/* 4. The series' landing: a door per lesson, and "M min read" per entry
+   where an entry states one. */
 {
-  const path = resolve(DIR, 'index.html');
+  const landing = `${S.rel}${S.landing}`;
+  const path = resolve(S.dir, S.landing);
   const src = readFileSync(path, 'utf8');
   let next = src;
   for (const [s, minutes] of minutesOf) {
     const re = new RegExp(`(<a class="writing-link" href="${s}\\.html">[\\s\\S]*?<p class="writing-meta">)[^<]*(<\\/p>)`);
-    /* The Shift's landing (since 2026-11-14): a lesson's card states no read
-       time since 2026-11-17; the lesson's own kicker does. The card only has
-       to be there. */
+    /* A lesson's card states no read time since 2026-11-17; the lesson's
+       own kicker does. The card only has to be there. */
     const card = new RegExp(`<a class="shift-card" href="${s}\\.html">`);
     if (re.test(next)) next = next.replace(re, `$1${minutes} min read$2`);
     else if (card.test(next)) {
       /* nothing to keep in step */
-    } else { fault('index.html', `no entry for ${s}.html`); continue; }
+    } else { fault(landing, `no entry for ${s}.html`); continue; }
   }
   if (next !== src) {
-    if (WRITE) { writeFileSync(path, next); say('  wrote index.html: read times'); }
-    else fault('index.html', 'read times are out of step with the articles; `node scripts/keys.mjs --write`');
+    if (WRITE) { writeFileSync(path, next); say(`  wrote ${landing}: read times`); }
+    else fault(landing, 'read times are out of step with the articles; `node scripts/keys.mjs --write`');
   } else {
-    say('  ok    index.html: read times');
+    say(`  ok    ${landing}: a door for each of ${minutesOf.size} lessons`);
   }
+}
+}
+
+/* 5. The hub opens each series' landing. */
+{
+  const hub = readFileSync(resolve(DIR, 'index.html'), 'utf8');
+  for (const S of SERIES) {
+    const href = `${S.rel}${S.landing}`;
+    if (!hub.includes(`href="${href}"`)) fault('index.html', `the hub has no link to ${S.name}'s landing, ${href}`);
+  }
+  say(`  ok    index.html: the hub opens ${SERIES.length} series`);
 }
 
 if (faults.length) {

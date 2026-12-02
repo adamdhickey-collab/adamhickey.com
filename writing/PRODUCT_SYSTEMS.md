@@ -1,6 +1,6 @@
 # Product Systems: The Shift's picture system
 
-**Scope.** Every picture in The Shift: the series landing (`writing/index.html`), the twelve lessons, and
+**Scope.** Every picture in The Shift: the series landing (`writing/the-shift.html`, `writing/index.html` until 2026-12-02), the twelve lessons, and
 the share-card pictures `scripts/og.mjs` names. It replaced the Narrative Ink
 engravings on 2026-11-16; their documents are kept, marked historical
 ([NARRATIVE_INK_PANORAMA.md](NARRATIVE_INK_PANORAMA.md) and its neighbors).
@@ -182,3 +182,23 @@ About 1.8 MB in all, SVG sources included, every hero under 105 KB as a transpar
   meant to start from a supplied kit; the kit never reached the repository,
   so the generator was written here, from the approved four-chapter
   reference, and there is no approved Lesson 1 raster to match.
+
+
+## UX Training uses the same grammar (2026-12-02)
+
+UX Training, the second course in Writing, draws its diagrams in this
+grammar and these four chapter hues, in the same order: twelve lesson
+heroes, four chapter pictures, one course overview, and four share
+pictures, under `img/writing/ux-training/`. Their scenes are
+`scripts/lib/ux-training-scenes.mjs`, registered as `UXT` in
+`scripts/lib/product-systems-registry.mjs`, and
+
+```bash
+node scripts/product-systems.mjs build uxt
+```
+
+rebuilds them, each SVG beside its PNG (or, for a share picture, WebP)
+export. They replace no Narrative Ink original, so the manifest above does
+not list them. The course's cover is a gouache drawing in the style of The
+Shift's homepage drawing, `img/writing/ux-training/ux-training-cover.webp`,
+used on the homepage, the Writing hub, and the course's landing.

@@ -10,7 +10,7 @@ need `playwright-core` installed ad hoc; see Checks.
 
 | | |
 | --- | --- |
-| **What this is** | The site: 34 pages in nine families |
+| **What this is** | The site: 49 pages in nine families |
 | **Where it goes** | https://adamhickey.com, on every push to `main` |
 | **Where the work happens** | Here, since 2026-09-08. `CLAUDE.md` is the working guide |
 | **Where it was staged** | `adamdhickey-collab/adamhickey-next`, archived on 2026-09-08 at its #169, which this tree matches |
@@ -139,7 +139,7 @@ the archive so that it holds everything staging ever had.
 | `design-system/index.html`, `design-system/ds.css` | The design system reference: tokens, type, spacing, and components, read off the stylesheets |
 | `ab8eb2c23b8aa943256cadc405e3473d.txt` | The IndexNow key, public by design: a file at the root whose name and content are the key is how the site proves it may submit its own URLs. `node scripts/indexnow.mjs --submit` reads it and tells Bing which pages changed; see "What the site tells a machine" in `CLAUDE.md` |
 | `robots.txt`, `sitemap.xml`, `llms.txt` | What a crawler is told, and what an assistant is told. The sitemap is generated -- `node scripts/seo.mjs --write` -- with a `lastmod` per page from git, and `node scripts/seo.mjs` fails if it stops matching the pages on disk or the dates fall behind. `llms.txt` is the site in a page of markdown for an assistant that reads that first |
-| `404.html` | What Pages serves for a miss, at any depth: root-absolute links, `noindex`, no canonical, and not one of the thirty-four. `seo.mjs` holds it to all four |
+| `404.html` | What Pages serves for a miss, at any depth: root-absolute links, `noindex`, no canonical, and not one of the forty-nine. `seo.mjs` holds it to all four |
 | `scripts/` | The eight check scripts and the capture and render scripts, copied from staging with #20 and authored here since #28. `checks.yml` runs the checks; see Checks. `og.mjs` renders the share cards; `keys.mjs` holds the articles to essays and writes the index's read times; `draw.mjs` queues the drawings for a browser and files what it draws |
 | `js/vendor/anime.esm.min.js` | anime.js 4.5.0 (MIT), vendored; scrubs the design-to-build scene against scroll |
 | `img/` | See Images |
@@ -183,7 +183,7 @@ page loads it from `site-nav.css`.
 
 ## The pages, by family
 
-Thirty-four pages in nine families, all hand-written HTML with no include step
+Forty-nine pages in nine families, all hand-written HTML with no include step
 and no build. The inventory lives here rather than on the design system page,
 because a site inventory describes *this* site where the rest of that page
 describes anything built with the system.
@@ -192,11 +192,11 @@ describes anything built with the system.
 makes a family is the content model and the shell it wears, not the path.
 
 **The shell is copied, not included.** The fixed header, the nav links, the
-email icon, and the skip link are hand-written into all thirty-four pages, so a
-change to the shell is a change to thirty-seven files.
+email icon, and the skip link are hand-written into all forty-nine pages, so a
+change to the shell is a change to fifty-two files.
 
 **Two regimes.** There is no single base stylesheet, but there is a single
-base ladder, and both regimes read it from `type.css`, which all thirty-four pages
+base ladder, and both regimes read it from `type.css`, which all forty-nine pages
 load. Regime A loads `style.css`; regime B was the six older pages on a built
 Tailwind stylesheet, which could not see anything `style.css` declares. Since
 2026-10-30 every page is regime A.
@@ -207,7 +207,7 @@ Tailwind stylesheet, which could not see anything `style.css` declares. Since
 | Client case studies | 5 | A | Client work under NDA-safe framing. The oldest pages on the site. |
 | Build write-ups | 5 | A | Products built end to end, alone, and this site. Faunaform, since 2026-10-20, is the first still in progress. |
 | How I work | 1 | A | One page for the five parts of the job: the situation, the moves, and the account that shows each. Four pages under `engagement/` until 2026-10-29, engagement pages until 2026-09-17. |
-| Writing | 13 | A | The Shift: Product Design After the Interface, since 2026-11-14: an index and twelve short lessons in four chapters, each one outside idea tested against something on this site, in a fixed reading order. The articles before it are forwarding notes to the lesson their argument lives in now. |
+| Writing | 28 | A | Two courses, since 2026-12-02, opened from a hub at `writing/index.html`. The Shift: Product Design After the Interface, since 2026-11-14: a landing at `writing/the-shift.html` (the index until 2026-12-02) and twelve short lessons in four chapters, each one outside idea tested against something on this site, in a fixed reading order. The articles before it are forwarding notes to the lesson their argument lives in now. UX Training: Designing for the AI Era, in `writing/ux-training/`: a landing, twelve practical lessons in four chapters on one fictional practice case, each with an exercise, a worked example, and its sources, and `sources.html`, which holds the annotated reading guide and the course approach together. |
 | Reference | 1 | A | The design system page. Unlisted; nothing links to it. |
 | Prototypes | 1 | A | Self-directed, interactive prototypes framed as design work: the dispatch cockpit on synthetic data. Its interface on live Citi Bike data, the rebalancing cockpit, was a second from 2026-10-27 to 2026-10-29, when the lab went back to the dispatch story and its address became a forwarding note. The deploy console was a second until 2026-10-23, and The Shortlist's prototype had a page here from 2026-10-28 until it moved into its write-up's hero the next day. |
 | Lab | 5 | A | The index of the working prototypes, each asking one question about a connected service, a design system, a live operation, or an enterprise workflow (since 2026-10-28; it was "Design systems for humans and agents" before), the Agent Review case study, since 2026-11-06 After Send, an independent commercial payments concept following one virtual payment from the buyer to the supplier and back, since 2026-10-28 The Shortlist, a service design exploration of one shopping trip across phone, store, and person, and since 2026-10-21 an exploration of motion, the homepage's former scroll story. The dispatch cockpit is listed there too, at its own address; the rebalancing cockpit took its place from 2026-10-27 to 2026-10-29. Since 2026-10-01 the homepage reaches it from one card under Selected work and from the navigation. |
@@ -702,7 +702,7 @@ tag would be, so a page lifted from the archive needs those two swapped
 before it merges. Every page names its https://adamhickey.com/ address
 absolutely in the canonical link, the Open Graph card, and the JSON-LD graph,
 `seo.mjs` holds each page to it, and the sitemap it generates lists the
-thirty-four live addresses, each dated. Every case study's and every article's
+forty-nine live addresses, each dated. Every case study's and every article's
 Article carries `datePublished`, the date the page first existed at its
 address, and `dateModified`, which `seo.mjs --write` stamps from git; every engagement's
 graph carries the questions its page answers as a FAQPage; and every page

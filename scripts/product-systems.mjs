@@ -6,7 +6,8 @@
  *   node scripts/product-systems.mjs manifest [--check] rebuild the manifest from the pages
  *
  * The registry also lists the site's pictures outside The Shift (SITE),
- * under img/product-systems/; build and sheet draw them, manifest does not.
+ * under img/product-systems/, and UX Training's (UXT), under
+ * img/writing/ux-training/; build and sheet draw them, manifest does not.
  *
  * BUILD draws each picture from scripts/lib/product-systems-scenes.mjs and
  * writes its editable SVG next to the export. Icons have no words and are
@@ -17,7 +18,7 @@
  * encoder: an SVG used as an <img> cannot load a web font, and a
  * fallback face would set every label at a different width.
  *
- * MANIFEST reads every <img> in writing/index.html and the twelve lessons,
+ * MANIFEST reads every <img> in writing/the-shift.html and the twelve lessons,
  * plus the pictures scripts/og.mjs names, checks each against the registry
  * (scripts/lib/product-systems-registry.mjs), and writes
  * img/writing/shift/product-systems/manifest.json and
@@ -33,7 +34,8 @@ import path from 'node:path';
 import { loadChromium, findChrome } from './lib/harness.mjs';
 import { iconSvg } from './lib/product-systems-art.mjs';
 import * as S from './lib/product-systems-scenes.mjs';
-import { ALL, BASE, SITE } from './lib/product-systems-registry.mjs';
+import { ALL, BASE, SITE, UXT } from './lib/product-systems-registry.mjs';
+import * as U from './lib/ux-training-scenes.mjs';
 import { manifest } from './lib/product-systems-manifest.mjs';
 
 const ROOT = process.cwd();
@@ -45,6 +47,7 @@ const draw = (a) => a.kind === 'icon' ? iconSvg(a.chapter, a.glyph)
   : a.kind === 'chapter' ? S.CHAPTERS[a.id]()
   : a.kind === 'pair' ? S.PAIRS[a.id]()
   : a.kind === 'site' ? S.SITE[a.id]()
+  : a.kind === 'uxt' ? (a.scene[1] === undefined ? U[a.scene[0]]() : U[a.scene[0]][a.scene[1]]())
   : S.SOCIAL[a.id]();
 
 const FONT_LINK = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&display=block';
@@ -91,7 +94,7 @@ async function rasterize(page, svg, [w, h], q = 0.88, format = 'webp', crop = fa
 
 async function build() {
   const only = argv[1];
-  const list = [...ALL, ...SITE].filter((a) => !only || a.id.toString().includes(only) || a.kind === only);
+  const list = [...ALL, ...SITE, ...UXT].filter((a) => !only || a.id.toString().includes(only) || a.kind === only);
   const chromium = await loadChromium();
   const browser = await chromium.launch({ executablePath: findChrome() });
   const page = await browser.newPage({ deviceScaleFactor: 1 });
@@ -111,7 +114,7 @@ async function build() {
 async function sheet() {
   const out = argv[1];
   if (!out) { console.error('\n  node scripts/product-systems.mjs sheet <out.png>\n'); process.exit(2); }
-  const cells = [...ALL, ...SITE].map((a) => {
+  const cells = [...ALL, ...SITE, ...UXT].map((a) => {
     const src = 'data:image/' + (a.file.endsWith('.svg') ? 'svg+xml;base64,' : a.file.endsWith('.png') ? 'png;base64,' : 'webp;base64,') + fs.readFileSync(path.join(ROOT, a.file)).toString('base64');
     const w = a.kind === 'icon' ? 96 : a.kind === 'social' ? 300 : a.file.endsWith('.svg') ? 270 : 560;
     return `<figure style="margin:0;display:inline-block;vertical-align:top;width:${w}px"><img src="${src}" style="width:100%;display:block;border:1px solid #ddd"><figcaption style="font:12px system-ui">${a.id}</figcaption></figure>`;
