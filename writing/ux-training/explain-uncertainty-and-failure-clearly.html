@@ -294,7 +294,7 @@
           <p>Write the uncertain and failed states with the same care as the answer you hope people will receive.</p>
 
           <h2 id="name-the-uncertainty-that-affects-the-task">Name the uncertainty that affects the task</h2>
-          <p>In the fictional late-order case, “This may be inaccurate” gives the coordinator little to work with. “The supplier proposed 18 June, but the customer commitment still says 14 June” identifies the disagreement.</p>
+          <p>In the fictional late-order case, “This may be inaccurate” gives the coordinator little to work with. “The supplier proposed June 18, but the customer commitment still says June 14” identifies the disagreement.</p>
           <p>“The latest supplier message could not be retrieved” identifies missing evidence. Each statement points toward a different action.</p>
           <p><strong>Write from the information the product can verify</strong>. Avoid inventing a reason for failure because it sounds helpful.</p>
           <p>If a request times out and the system does not know whether it completed, say the result is unconfirmed and check the record before offering a retry.</p>
@@ -333,9 +333,9 @@
           <h2 id="make-the-message-available-to-everyone">Make the message available to everyone</h2>
           <p>Clear wording needs accessible implementation. <a href="https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html" target="_blank" rel="noopener noreferrer">WCAG 2.2’s labels-or-instructions criterion</a> requires appropriate guidance when content needs user input.</p>
           <p>In this example, keep “Reason for changing the date” available while the coordinator types; a disappearing placeholder is a poor place for the only instruction.</p>
-          <p>Use error text that names a fix the person can actually make. The <a href="https://design-system.service.gov.uk/components/error-message/" target="_blank" rel="noopener noreferrer">GOV.UK error-message pattern</a> explains the problem and correction for validation errors. A service outage needs a different message from an incomplete field.</p>
+          <p>Use error text that names a fix the person can actually make. For validation errors, the <a href="https://design-system.service.gov.uk/components/error-message/" target="_blank" rel="noopener noreferrer">GOV.UK error-message pattern</a> says what went wrong and how to fix it. A service outage needs a different message from an incomplete field.</p>
           <p>Preserve the person’s work and avoid making them repeat valid input.</p>
-          <p>Consider how updates are announced as well as how they look. <a href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html" target="_blank" rel="noopener noreferrer">WCAG’s status-message criterion</a> covers qualifying updates that assistive technology must be able to present without taking focus. Design and test the announcement behavior with engineering.</p>
+          <p>Consider how updates are announced as well as how they look. <a href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html" target="_blank" rel="noopener noreferrer">WCAG’s status-message criterion</a> covers qualifying updates that assistive technology must be able to announce without moving focus. Design and test the announcement behavior with engineering.</p>
           <p><strong>A green toast alone cannot communicate every important result to every user</strong>.</p>
 
           <p><mark>Explain the specific limit or result, connect it to evidence, and give people a usable next step.</mark></p>
@@ -344,13 +344,13 @@
             <summary><span class="uxt-deeper-label">Go deeper</span><span class="uxt-deeper-title">A generated explanation is also an output to evaluate</span><svg class="disclosure-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
             <div class="uxt-deeper-body">
               <p>An AI can provide a plausible explanation that does not accurately describe why it produced an answer. In a product, prioritize information that is useful to verify: source records, applied rules, known limits, and the action taken.</p>
-              <p>For the fictional order, “18 June comes from the supplier’s message received today” is a checkable statement. “I carefully considered every possible option” is not.</p>
-              <p>The purpose of the explanation is to help the coordinator make a better decision, so evaluate comprehension and appropriate reliance rather than how reassuring the prose sounds.</p>
+              <p>For the fictional order, “June 18 comes from the supplier’s message received today” is a checkable statement. “I carefully considered every possible option” is not.</p>
+              <p>The purpose of the explanation is to help the coordinator make a better decision, so evaluate comprehension and appropriate reliance rather than how reassuring it sounds.</p>
               <p>Also distinguish a local warning from a permanent disclaimer. An unresolved source conflict should appear beside the affected recommendation, where the reader can act on it. The same interface should acknowledge when evidence is complete enough for its defined task.</p>
               <p>Ask participants what they believe was confirmed, what they would check, and what the next action will do.</p>
               <p>Include a keyboard and screen-reader pass: relevant status must be discoverable without relying on color, animation, or watching the screen at the exact moment a message appears.</p>
               <p>Stated confidence tends to run high. <a href="https://arxiv.org/abs/2306.13063" target="_blank" rel="noopener noreferrer">Xiong and colleagues</a> found that language models asked for their confidence were usually overconfident; prompting and sampling helped, without making the numbers reliable.</p>
-              <p>Wording can still matter. In a <a href="https://arxiv.org/abs/2405.00623" target="_blank" rel="noopener noreferrer">404-person experiment</a> on medical questions, first-person uncertainty (“I’m not sure, but…”) reduced agreement with wrong answers. One task, one fictional system.</p>
+              <p>Wording can still matter. In a <a href="https://arxiv.org/abs/2405.00623" target="_blank" rel="noopener noreferrer">404-person experiment</a> on medical questions, first-person uncertainty (“I’m not sure, but…”) reduced agreement with wrong answers. The study used one task and one fictional system.</p>
             </div>
           </details>
 
@@ -359,7 +359,7 @@
             <p class="uxt-exercise-meta">About 10 minutes &middot; The practice case: a fictional purchasing coordinator and a late supplier order</p>
             <p>Write messages for the fictional assistant when evidence is missing, records disagree, and an action partly succeeds.</p>
             <ol class="uxt-steps">
-              <li>For each state, state only what the system can verify.</li>
+              <li>For each one, say only what the system can verify.</li>
               <li>Name the unresolved issue and its consequence for the current task.</li>
               <li>Offer a useful next action while preserving completed work.</li>
               <li>Describe where the message appears and how a screen-reader user receives it.</li>
@@ -367,9 +367,9 @@
             <details class="uxt-example">
               <summary><span class="uxt-example-label">See a worked example</span><svg class="disclosure-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
               <div class="uxt-example-body">
-                <p>Example: “The delivery date was saved as 18 June. The supplier message was not sent. Your draft is saved.” Actions: Review draft and Retry message.</p>
-                <p>This copy is appropriate only if the system has confirmed the failed delivery and saved draft. If delivery is unknown, state that uncertainty. Check before retrying.</p>
-                <p class="uxt-example-note">A worked example for a fictional case. Its numbers and details are invented for practice.</p>
+                <p>Example: “The delivery date was saved as June 18. The supplier message was not sent. Your draft is saved.” Actions: Review draft and Retry message.</p>
+                <p>This copy is appropriate only if the system has confirmed that the message failed and the draft is saved. If delivery is unknown, state that uncertainty. Check before retrying.</p>
+                <p class="uxt-example-note">A worked example for the fictional case. Everything in it is invented for practice.</p>
               </div>
             </details>
           </section>
@@ -397,7 +397,7 @@
               <li><a href="https://arxiv.org/abs/2306.13063" target="_blank" rel="noopener noreferrer">Can LLMs Express Their Uncertainty? An Empirical Evaluation of Confidence Elicitation in LLMs</a><span class="uxt-source-meta">Xiong et al., ICLR, 2024 &middot; Research study</span><span class="uxt-source-note">Five models and five task types, 2023: verbalized confidence was mostly too high, and no elicitation method fixed it everywhere.</span></li>
               <li><a href="https://arxiv.org/abs/2405.00623" target="_blank" rel="noopener noreferrer">“I’m Not Sure, But...”: Examining the Impact of Large Language Models’ Uncertainty Expression on User Reliance and Trust</a><span class="uxt-source-meta">Kim et al., ACM FAccT, 2024 &middot; Research study</span><span class="uxt-source-note">Pre-registered, N = 404: first-person hedging lowered over-reliance on wrong answers; general wording had a weaker, non-significant effect.</span></li>
             </ul>
-            <p class="uxt-sources-more">Every source in the course, with its lessons: <a href="sources.html">the reading guide</a>.</p>
+            <p class="uxt-sources-more">The <a href="sources.html">reading guide</a> lists every source in the course and the lessons that use it.</p>
           </section>
         </div>
       </div>

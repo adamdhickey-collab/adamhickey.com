@@ -12,13 +12,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Put control where consequences happen: UX Training, Lesson 5 | Adam Hickey</title>
-  <meta name="description" content="“The user stays in control” is incomplete until the interface shows what that control means. An AI feature may safely gather information, need review before changing a record, and require separate permission to contact someone. Design those boundaries around consequences and the person’s ability to recover. Lesson 5 of UX Training, a free twelve-lesson course on designing for the AI era." />
+  <meta name="description" content="“The user stays in control” is incomplete until the interface shows what that control means. An AI feature may safely gather information, need review before changing a record, and require separate permission to contact someone. Set each boundary by what the action changes and how easily a person can recover from it. Lesson 5 of UX Training, a free twelve-lesson course on designing for the AI era." />
 
   <link rel="canonical" href="https://adamhickey.com/writing/ux-training/put-control-where-consequences-happen.html" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://adamhickey.com/writing/ux-training/put-control-where-consequences-happen.html" />
   <meta property="og:title" content="Put control where consequences happen: UX Training, Lesson 5 | Adam Hickey" />
-  <meta property="og:description" content="“The user stays in control” is incomplete until the interface shows what that control means. An AI feature may safely gather information, need review before changing a record, and require separate permission to contact someone. Design those boundaries around consequences and the person’s ability to recover. Lesson 5 of UX Training, a free twelve-lesson course on designing for the AI era." />
+  <meta property="og:description" content="“The user stays in control” is incomplete until the interface shows what that control means. An AI feature may safely gather information, need review before changing a record, and require separate permission to contact someone. Set each boundary by what the action changes and how easily a person can recover from it. Lesson 5 of UX Training, a free twelve-lesson course on designing for the AI era." />
   <meta property="og:image" content="https://adamhickey.com/img/og/ux-training-put-control-where-consequences-happen.jpg?v=1" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -35,7 +35,7 @@
           "@type": "Article",
           "@id": "https://adamhickey.com/writing/ux-training/put-control-where-consequences-happen.html#article",
           "headline": "Put control where consequences happen",
-          "description": "“The user stays in control” is incomplete until the interface shows what that control means. An AI feature may safely gather information, need review before changing a record, and require separate permission to contact someone. Design those boundaries around consequences and the person’s ability to recover. Lesson 5 of UX Training, a free twelve-lesson course on designing for the AI era.",
+          "description": "“The user stays in control” is incomplete until the interface shows what that control means. An AI feature may safely gather information, need review before changing a record, and require separate permission to contact someone. Set each boundary by what the action changes and how easily a person can recover from it. Lesson 5 of UX Training, a free twelve-lesson course on designing for the AI era.",
           "url": "https://adamhickey.com/writing/ux-training/put-control-where-consequences-happen.html",
           "mainEntityOfPage": "https://adamhickey.com/writing/ux-training/put-control-where-consequences-happen.html",
           "image": "https://adamhickey.com/img/og/ux-training-put-control-where-consequences-happen.jpg?v=1",
@@ -291,20 +291,20 @@
       <div class="container case-narrow">
         <div class="writing-measure">
           <p class="uxt-objective"><span class="uxt-objective-label">The skill</span> Choose an appropriate level of automation for each action and design meaningful review and recovery.</p>
-          <p>Design those boundaries around consequences and the person’s ability to recover.</p>
+          <p>Set each boundary by what the action changes and how easily a person can recover from it.</p>
 
           <h2 id="authorize-actions-at-the-right-level">Authorize actions at the right level</h2>
           <p>In the fictional supplier-order workflow, “Handle this delay” contains several actions: find the latest message, interpret the proposed date, update the order, notify the customer, and possibly accept extra cost. A single broad instruction leaves too much unresolved.</p>
           <p><strong>Decide what the system may do for each action and make that scope legible</strong>.</p>
           <p>For this exercise, use three possible modes: suggest a next step, prepare a change for review, or execute within an agreed policy. These are design options, not a universal maturity ladder.</p>
           <p>The appropriate choice depends on the consequences, available evidence, permissions, and recovery path.</p>
-          <p>If the instruction is ambiguous, ask the smallest question that resolves the consequential ambiguity. Microsoft HAX recommends <a href="https://www.microsoft.com/en-us/haxtoolkit/guideline/scope-services-when-in-doubt/" target="_blank" rel="noopener noreferrer">narrowing or clarifying services when uncertain</a>.</p>
+          <p>If the instruction is ambiguous, ask the smallest question that resolves the consequential ambiguity. Microsoft’s HAX guidelines recommend <a href="https://www.microsoft.com/en-us/haxtoolkit/guideline/scope-services-when-in-doubt/" target="_blank" rel="noopener noreferrer">narrowing or clarifying what the system does when it is uncertain</a>.</p>
           <p>“Accept the date or ask for alternatives?” is more useful here than asking the user to re-explain the entire task.</p>
 
           <h2 id="make-approval-an-informed-decision">Make approval an informed decision</h2>
           <p>An “Approve” button is useful only when the reviewer can tell what they are approving. <strong>Put the current value and proposed value together</strong>. Show the affected order, the source of the proposal, unresolved assumptions, and any downstream action.</p>
           <p>Make the recipient and actual message available before approval if sending a customer message is included.</p>
-          <p>Imagine the assistant proposes moving delivery from 14 June to 18 June. The review should reveal that this misses the customer commitment. The coordinator can then change the date, request alternatives, or approve an exception if their role allows it.</p>
+          <p>Imagine the assistant proposes moving delivery from June 14 to June 18. The review should reveal that this misses the customer commitment. The coordinator can then change the date, request alternatives, or approve an exception if their role allows it.</p>
           <p>They should not need to reconstruct the proposal from a long conversation.</p>
           <p><a href="https://www.microsoft.com/en-us/haxtoolkit/guideline/support-efficient-correction/" target="_blank" rel="noopener noreferrer">HAX’s correction guidance</a> supports editing the useful parts of an AI result. In this example, let the coordinator change a message without losing the verified order details. A thumbs-down rating records dissatisfaction; it does not repair the current order.</p>
           <figure class="writing-figure">
@@ -347,7 +347,7 @@
               <p>Make the review itself part of the proposed workflow. In this example, a coordinator is interrupted halfway through checking a date. On return, they need the proposal, its supporting record, and the point where their review stopped.</p>
               <p>A later supplier message may have changed the evidence. Decide how the interface marks that change before allowing the old approval to proceed. Ask a colleague to walk through this interruption with you, then test the approach with actual coordinators.</p>
               <p>This exercise exposes a question about review capacity and continuity, rather than assuming that an approval button resolves it.</p>
-              <p>A reviewer is not a guarantee. <a href="https://doi.org/10.1177/0018720810376055" target="_blank" rel="noopener noreferrer">Parasuraman and Manzey’s review</a> found automation bias in novices and experts, in teams as well as individuals, and not prevented by training alone.</p>
+              <p>A reviewer is not a guarantee. <a href="https://doi.org/10.1177/0018720810376055" target="_blank" rel="noopener noreferrer">Parasuraman and Manzey’s review</a> found automation bias in novices and experts, in teams as well as individuals, and found that training alone did not prevent it.</p>
               <p><a href="https://arxiv.org/abs/2109.05067" target="_blank" rel="noopener noreferrer">Ben Green’s analysis</a> of 41 oversight policies argues that “a human in the loop” can lend false assurance unless there is evidence the oversight works.</p>
             </div>
           </details>
@@ -366,8 +366,8 @@
               <summary><span class="uxt-example-label">See a worked example</span><svg class="disclosure-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
               <div class="uxt-example-body">
                 <p>Example: retrieve authorized records and draft a response automatically. Before changing the accepted date, show both dates, the customer commitment, and the source message. Require review of the change and any outgoing message.</p>
-                <p>Retain the saved result if the order saves but sending fails. Offer a message-specific retry after confirming the message was not delivered.</p>
-                <p class="uxt-example-note">A worked example for a fictional case. Its numbers and details are invented for practice.</p>
+                <p>If the order saves but sending fails, keep the saved order. Offer a message-specific retry after confirming the message was not delivered.</p>
+                <p class="uxt-example-note">A worked example for the fictional case. Everything in it is invented for practice.</p>
               </div>
             </details>
           </section>
@@ -380,7 +380,7 @@
             </details>
             <details class="shift-q">
               <summary><span class="shift-q-num" aria-hidden="true">2</span><span class="shift-q-text">When is an “Undo” label misleading?</span><svg class="disclosure-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
-              <p>When the product cannot restore the effects it implies it can reverse. Use accurate alternatives such as cancel a pending send or send a correction.</p>
+              <p>When the product cannot restore the effects it implies it can reverse. Use accurate alternatives, such as canceling a pending send or sending a correction.</p>
             </details>
           </section>
 
@@ -394,7 +394,7 @@
               <li><a href="https://doi.org/10.1177/0018720810376055" target="_blank" rel="noopener noreferrer">Complacency and Bias in Human Use of Automation: An Attentional Integration</a><span class="uxt-source-meta">Parasuraman and Manzey, Human Factors, 2010 &middot; Research study</span><span class="uxt-source-note">A review of experiments, mostly pre-2010 decision aids: complacency and automation bias are attention effects that training does not remove.</span></li>
               <li><a href="https://arxiv.org/abs/2109.05067" target="_blank" rel="noopener noreferrer">The flaws of policies requiring human oversight of government algorithms</a><span class="uxt-source-meta">Ben Green, Computer Law &amp; Security Review, 2022 &middot; Research paper</span><span class="uxt-source-note">A policy analysis, not an experiment: oversight requirements need evidence that people can actually perform them.</span></li>
             </ul>
-            <p class="uxt-sources-more">Every source in the course, with its lessons: <a href="sources.html">the reading guide</a>.</p>
+            <p class="uxt-sources-more">The <a href="sources.html">reading guide</a> lists every source in the course and the lessons that use it.</p>
           </section>
         </div>
       </div>
