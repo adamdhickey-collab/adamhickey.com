@@ -11,22 +11,21 @@
   </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>The Shift: Twelve Short Lessons on Designing Products With AI Agents | Adam Hickey</title>
-  <meta name="description" content="The Shift: twelve short lessons on how product design changes when software can act on its own, from designing the task instead of the app to what an AI agent is made of, how to plan an AI product, and what to redesign first." />
+  <title>Writing: Short Courses on Designing Products With AI | Adam Hickey</title>
+  <meta name="description" content="Two short courses on product design and AI. The Shift: twelve lessons on how product design changes when software can act on its own. UX Training: twelve practical lessons on designing for the AI era." />
 
   <link rel="canonical" href="https://adamhickey.com/writing/index.html" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://adamhickey.com/writing/index.html" />
-  <meta property="og:title" content="The Shift: Twelve Short Lessons on Designing Products With AI Agents | Adam Hickey" />
-  <meta property="og:description" content="The Shift: twelve short lessons on how product design changes when software can act on its own, from designing the task instead of the app to what an AI agent is made of, how to plan an AI product, and what to redesign first." />
-  <meta property="og:image" content="https://adamhickey.com/img/og/writing.jpg?v=8" />
+  <meta property="og:title" content="Writing: Short Courses on Designing Products With AI | Adam Hickey" />
+  <meta property="og:description" content="Two short courses on product design and AI. The Shift: twelve lessons on how product design changes when software can act on its own. UX Training: twelve practical lessons on designing for the AI era." />
+  <meta property="og:image" content="https://adamhickey.com/img/og/writing.jpg?v=9" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
 
-  <!-- What a machine reads instead of guessing from the prose: this is the
-       list, and each entry it names is an Article defined on its own page,
-       by @id, so seo.mjs resolves every one of them across the site. -->
+  <!-- What a machine reads: the hub, and the two course landings it
+       opens, by @id. -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -34,8 +33,8 @@
         {
           "@type": "CollectionPage",
           "@id": "https://adamhickey.com/writing/index.html#page",
-          "name": "The Shift: Product Design After the Interface",
-          "description": "Twelve short lessons in four chapters on how product design changes when software can act on its own: the job, the agent, the product, and practice. Each takes one idea from someone working on it and tests it against something Adam has built.",
+          "name": "Writing: short courses",
+          "description": "Two short courses on product design and AI. The Shift: twelve lessons on how product design changes when software can act on its own. UX Training: twelve practical lessons on designing for the AI era.",
           "url": "https://adamhickey.com/writing/index.html",
           "isPartOf": {
             "@id": "https://adamhickey.com/#website"
@@ -45,40 +44,10 @@
           },
           "hasPart": [
             {
-              "@id": "https://adamhickey.com/writing/what-changes-when-you-design-the-task-instead-of-the-app.html#article"
+              "@id": "https://adamhickey.com/writing/the-shift.html#page"
             },
             {
-              "@id": "https://adamhickey.com/writing/what-is-ux-for-when-agents-build-the-software.html#article"
-            },
-            {
-              "@id": "https://adamhickey.com/writing/how-do-you-write-design-quality-down-so-an-agent-can-use-it.html#article"
-            },
-            {
-              "@id": "https://adamhickey.com/writing/what-is-an-ai-agent-actually-made-of.html#article"
-            },
-            {
-              "@id": "https://adamhickey.com/writing/what-should-you-never-do-when-building-an-agent.html#article"
-            },
-            {
-              "@id": "https://adamhickey.com/writing/why-does-designing-with-ai-feel-slower-than-it-should.html#article"
-            },
-            {
-              "@id": "https://adamhickey.com/writing/what-does-a-requirements-doc-need-once-the-product-is-ai.html#article"
-            },
-            {
-              "@id": "https://adamhickey.com/writing/how-do-you-run-a-design-sprint-for-an-ai-product.html#article"
-            },
-            {
-              "@id": "https://adamhickey.com/writing/why-didnt-more-ai-answers-bring-more-clarity.html#article"
-            },
-            {
-              "@id": "https://adamhickey.com/writing/who-sets-the-rules-when-research-uses-digital-twins.html#article"
-            },
-            {
-              "@id": "https://adamhickey.com/writing/what-makes-onboarding-in-an-ai-app-feel-personal.html#article"
-            },
-            {
-              "@id": "https://adamhickey.com/writing/what-should-come-first-when-you-redesign-an-ai-product.html#article"
+              "@id": "https://adamhickey.com/writing/ux-training/index.html#page"
             }
           ],
           "inLanguage": "en"
@@ -117,10 +86,8 @@
   <link rel="stylesheet" href="../type.css?v=9" />
   <link rel="stylesheet" href="../style.css?v=20261201a" />
   <link rel="stylesheet" href="../site-nav.css?v=20261030b" />
-  <link rel="stylesheet" href="index.css?v=3" />
-  <link rel="stylesheet" href="shift.css?v=59" />
+  <link rel="stylesheet" href="shift.css?v=60" />
   <script src="../site-nav.js?v=20260906a" defer></script>
-  <script src="shift.js?v=3" defer></script>
   <!-- The header logo plays a one-shot reveal clip on load and fades out
        over the static mark as it finishes. The class is set here, before
        first paint, so the static mark never flashes ahead of the animation;
@@ -244,96 +211,51 @@
     </div>
   </nav>
 
-  <main id="main" class="shift-landing">
-    <!-- THE SHIFT, since 2026-11-14: the writing is one series of twelve
-         short lessons in four chapters, in a fixed reading order. The
-         landing follows the research in the pull request that added it: the
-         promise and the whole cost first (12 lessons, a few minutes each),
-         one place to start, then chapters of three, so twelve reads as four
-         (chunking). Each chapter wears its own color, the accent of its
-         drawing, declared in COLOR.md section 2. A lesson not yet
-         written is a card without a link, so the shape of the series shows
-         from day one.
-
-         SINCE 2026-11-17 the hero's right half is the homepage band's
-         drawing and its caption (owner), where the four chapter tiles
-         were: .shift-band-art from shift.css, the same file and the same
-         line under it. The chapters keep their own drawings in the bands
-         below, which is where their doors are now. -->
+  <main id="main" class="writing-hub">
+    <!-- WRITING, since 2026-12-02: two courses, side by side at equal
+         weight, each opening its own landing. The Shift's landing moved to
+         the-shift.html the same day; its four chapters were addressed as
+         index.html#chapter-N, so the ids stay here, on the Shift's chapter
+         links, and the script at the foot forwards a reader who arrives
+         with one of them to the chapter itself. -->
     <header class="case-hero">
       <div class="container case-narrow">
-        <div class="shift-hero-grid">
-          <div>
-            <p class="shift-series-label">A short course</p>
-            <h1 class="case-title">The Shift: Product Design After the Interface</h1>
-            <p class="build-dek">When AI agents do the work, the design moves from the screen to the decisions behind it: what the agent may do alone, when it stops to ask, and how a person checks its work. Each lesson tests one idea against something I built, and names where the idea came from.</p>
-            <ul class="shift-facts">
-              <li><strong>12</strong> lessons</li>
-              <li><strong>3</strong> minutes or less each</li>
-              <li><strong>4</strong> chapters, in order</li>
-            </ul>
-            <p class="shift-begin"><a class="btn btn-primary" href="what-changes-when-you-design-the-task-instead-of-the-app.html">Start with lesson 1</a></p>
-          </div>
-          <figure class="shift-band-art">
-            <img src="../img/writing/shift/after-the-interface.webp?v=2" width="1448" height="1086" alt="Illustration: a blank computer screen stands empty on the left. A small arrow cursor has stepped out of it and walks away along a line on the ground, while a large hand with a pencil draws that line ahead of it and ends it in a dot." decoding="async" />
-            <figcaption class="shift-band-caption">The work leaves the screen. A designer still decides where it stops.</figcaption>
-          </figure>
-        </div>
+        <p class="shift-series-label">Writing</p>
+        <h1 class="case-title">Short courses on designing with AI</h1>
+        <p class="build-dek">Two series of twelve short lessons, each read in order. The Shift follows how product design changes when software can act on its own. UX Training teaches the practical skills of designing AI features.</p>
       </div>
     </header>
 
-    <section class="case-section case-overview" aria-label="The lessons, by chapter">
-      <div class="container case-narrow">
-        <ol class="shift-chapters">
-          <li class="shift-chapter shift-ch-1" id="chapter-1">
-            <h2 class="shift-chapter-label"><span class="shift-chapter-num">Chapter 1</span> The job is changing</h2>
-            <div class="shift-chapter-head">
-              <img class="shift-chapter-art" src="../img/writing/shift/product-systems/chapters/chapter-1.png?v=3" width="1600" height="900" alt="Three cards in a row: Context leads to Task, and Task to Decision." loading="lazy" decoding="async" />
-              <p class="shift-chapter-dek">Once agents do the building, a designer&rsquo;s work is the context an agent starts from, the task it&rsquo;s given, and the decision a person still makes.</p>
-            </div>
-            <ol class="shift-cards">
-                <li><a class="shift-card" href="what-changes-when-you-design-the-task-instead-of-the-app.html"><span class="shift-disc" aria-hidden="true">1</span><span><span class="shift-card-title">Design the task, not the app</span><span class="shift-card-foot"><span class="shift-card-source">Applied in Dispatch Cockpit &middot; idea from David Mahlmann</span></span></span><span class="shift-card-arrow" aria-hidden="true">&rarr;</span></a></li>
-                <li><a class="shift-card" href="what-is-ux-for-when-agents-build-the-software.html"><span class="shift-disc" aria-hidden="true">2</span><span><span class="shift-card-title">Agents build the software. UX decides what&rsquo;s worth building.</span><span class="shift-card-foot"><span class="shift-card-source">Applied in the Midwest Couriers dispatch work &middot; idea from Tanner Kohler</span></span></span><span class="shift-card-arrow" aria-hidden="true">&rarr;</span></a></li>
-                <li><a class="shift-card" href="how-do-you-write-design-quality-down-so-an-agent-can-use-it.html"><span class="shift-disc" aria-hidden="true">3</span><span><span class="shift-card-title">Write design quality down so an agent can use it</span><span class="shift-card-foot"><span class="shift-card-source">Applied on this site &middot; idea from Dmitry Sergushkin</span></span></span><span class="shift-card-arrow" aria-hidden="true">&rarr;</span></a></li>
+    <section class="shift-band writing-hub-band" aria-label="The two courses">
+      <div class="container">
+        <ul class="course-pair">
+          <li class="course-col" id="the-shift">
+            <figure class="course-art"><img src="../img/writing/shift/after-the-interface.webp?v=2" width="1448" height="1086" alt="Illustration: a blank computer screen stands empty on the left. A small arrow cursor has stepped out of it and walks away along a line on the ground, while a large hand with a pencil draws that line ahead of it and ends it in a dot." decoding="async" /></figure>
+            <h2 class="course-title">The Shift</h2>
+            <p class="course-sub">Product design after the interface</p>
+            <p class="course-desc">Twelve short lessons on how product design changes when software can act on its own, each tested against something I&rsquo;ve built.</p>
+            <ol class="course-chapters" aria-label="Chapters">
+              <li id="chapter-1"><a href="the-shift.html#chapter-1"><span class="course-chapter-num">1</span> The job is changing</a></li>
+              <li id="chapter-2"><a href="the-shift.html#chapter-2"><span class="course-chapter-num">2</span> Inside the agent</a></li>
+              <li id="chapter-3"><a href="the-shift.html#chapter-3"><span class="course-chapter-num">3</span> Designing the product</a></li>
+              <li id="chapter-4"><a href="the-shift.html#chapter-4"><span class="course-chapter-num">4</span> In practice</a></li>
             </ol>
+            <p class="course-cta"><a class="btn btn-primary" href="the-shift.html">Explore The Shift</a></p>
           </li>
-          <li class="shift-chapter shift-ch-2" id="chapter-2">
-            <h2 class="shift-chapter-label"><span class="shift-chapter-num">Chapter 2</span> Inside the agent</h2>
-            <div class="shift-chapter-head">
-              <img class="shift-chapter-art" src="../img/writing/shift/product-systems/chapters/chapter-2.png?v=3" width="1600" height="900" alt="Four cards in a row: Know, Act, Check, and Stop." loading="lazy" decoding="async" />
-              <p class="shift-chapter-dek">An agent is more than its model. What it knows, what it does, how its work is checked, and when it stops are each a design decision.</p>
-            </div>
-            <ol class="shift-cards">
-                <li><a class="shift-card" href="what-is-an-ai-agent-actually-made-of.html"><span class="shift-disc" aria-hidden="true">4</span><span><span class="shift-card-title">An AI agent is five parts, and the model is one</span><span class="shift-card-foot"><span class="shift-card-source">Applied in Agent Review &middot; idea from Harish Kumar</span></span></span><span class="shift-card-arrow" aria-hidden="true">&rarr;</span></a></li>
-                <li><a class="shift-card" href="what-should-you-never-do-when-building-an-agent.html"><span class="shift-disc" aria-hidden="true">5</span><span><span class="shift-card-title">Never trust an agent&rsquo;s own report of success</span><span class="shift-card-foot"><span class="shift-card-source">Applied in After Send &middot; idea from Alistair Greenwood</span></span></span><span class="shift-card-arrow" aria-hidden="true">&rarr;</span></a></li>
-                <li><a class="shift-card" href="why-does-designing-with-ai-feel-slower-than-it-should.html"><span class="shift-disc" aria-hidden="true">6</span><span><span class="shift-card-title">Three gaps that make designing with AI slow</span><span class="shift-card-foot"><span class="shift-card-source">Applied in After Send and this site &middot; idea from Devansh Tank</span></span></span><span class="shift-card-arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li class="course-col" id="ux-training">
+            <figure class="course-art"><img src="../img/writing/ux-training/ux-training-cover.webp?v=1" width="1448" height="1086" alt="Illustration: a large hand sets one more panel onto a path of stepping stones. A small arrow cursor waits on the path in front of a gate marked with a check flag, where a person decides whether it goes on." decoding="async" /></figure>
+            <h2 class="course-title">UX Training</h2>
+            <p class="course-sub">Designing for the AI era</p>
+            <p class="course-desc">A practical course on choosing useful AI work, designing human control, evaluating results, and using AI in your design process.</p>
+            <ol class="course-chapters" aria-label="Chapters">
+              <li><a href="ux-training/index.html#chapter-1"><span class="course-chapter-num">1</span> Choose the work</a></li>
+              <li><a href="ux-training/index.html#chapter-2"><span class="course-chapter-num">2</span> Design the collaboration</a></li>
+              <li><a href="ux-training/index.html#chapter-3"><span class="course-chapter-num">3</span> Prove it helps</a></li>
+              <li><a href="ux-training/index.html#chapter-4"><span class="course-chapter-num">4</span> Make it hold up</a></li>
             </ol>
+            <p class="course-cta"><a class="btn btn-primary" href="ux-training/index.html">Explore UX Training</a></p>
           </li>
-          <li class="shift-chapter shift-ch-3" id="chapter-3">
-            <h2 class="shift-chapter-label"><span class="shift-chapter-num">Chapter 3</span> Designing the product</h2>
-            <div class="shift-chapter-head">
-              <img class="shift-chapter-art" src="../img/writing/shift/product-systems/chapters/chapter-3.png?v=4" width="1600" height="900" alt="A card listing typical cases, edge cases, and must refuse leads to a card marked Evaluate and ship, each line checked." loading="lazy" decoding="async" />
-              <p class="shift-chapter-dek">An AI product answers differently every time, so the bar comes first. Then every change is evaluated against that bar before it ships.</p>
-            </div>
-            <ol class="shift-cards">
-                <li><a class="shift-card" href="what-does-a-requirements-doc-need-once-the-product-is-ai.html"><span class="shift-disc" aria-hidden="true">7</span><span><span class="shift-card-title">An AI requirements doc needs an evaluation plan</span><span class="shift-card-foot"><span class="shift-card-source">Source: Moe Ali (AI product education)</span></span></span><span class="shift-card-arrow" aria-hidden="true">&rarr;</span></a></li>
-                <li><a class="shift-card" href="how-do-you-run-a-design-sprint-for-an-ai-product.html"><span class="shift-disc" aria-hidden="true">8</span><span><span class="shift-card-title">A design sprint for an AI product has four new questions</span><span class="shift-card-foot"><span class="shift-card-source">Applied in Dispatch Cockpit &middot; idea from Bansi Mehta</span></span></span><span class="shift-card-arrow" aria-hidden="true">&rarr;</span></a></li>
-                <li><a class="shift-card" href="why-didnt-more-ai-answers-bring-more-clarity.html"><span class="shift-disc" aria-hidden="true">9</span><span><span class="shift-card-title">More AI answers don&rsquo;t bring more clarity</span><span class="shift-card-foot"><span class="shift-card-source">Applied in Agent Review &middot; idea from Ramya Anand</span></span></span><span class="shift-card-arrow" aria-hidden="true">&rarr;</span></a></li>
-            </ol>
-          </li>
-          <li class="shift-chapter shift-ch-4" id="chapter-4">
-            <h2 class="shift-chapter-label"><span class="shift-chapter-num">Chapter 4</span> In practice</h2>
-            <div class="shift-chapter-head">
-              <img class="shift-chapter-art" src="../img/writing/shift/product-systems/chapters/chapter-4.png?v=3" width="1600" height="900" alt="Three cards in a row: Research, Onboarding, and Redesign." loading="lazy" decoding="async" />
-              <p class="shift-chapter-dek">Each job starts with one decision. Research sets what a digital twin may answer, onboarding what to ask, and a redesign what to cut first.</p>
-            </div>
-            <ol class="shift-cards">
-                <li><a class="shift-card" href="who-sets-the-rules-when-research-uses-digital-twins.html"><span class="shift-disc" aria-hidden="true">10</span><span><span class="shift-card-title">Set the rules for digital twins before the deadline</span><span class="shift-card-foot"><span class="shift-card-source">Source: Vivek Srivastava (UX research)</span></span></span><span class="shift-card-arrow" aria-hidden="true">&rarr;</span></a></li>
-                <li><a class="shift-card" href="what-makes-onboarding-in-an-ai-app-feel-personal.html"><span class="shift-disc" aria-hidden="true">11</span><span><span class="shift-card-title">Personal onboarding asks only what the AI will use</span><span class="shift-card-foot"><span class="shift-card-source">Applied in Lucy Learns &middot; idea from Josim Uddin</span></span></span><span class="shift-card-arrow" aria-hidden="true">&rarr;</span></a></li>
-                <li><a class="shift-card" href="what-should-come-first-when-you-redesign-an-ai-product.html"><span class="shift-disc" aria-hidden="true">12</span><span><span class="shift-card-title">Redesign an AI product by cutting first</span><span class="shift-card-foot"><span class="shift-card-source">Applied in Agent Review &middot; idea from Chris Halaska</span></span></span><span class="shift-card-arrow" aria-hidden="true">&rarr;</span></a></li>
-            </ol>
-          </li>
-        </ol>
+        </ul>
       </div>
     </section>
   </main>
@@ -345,18 +267,13 @@
       </a>
     </div>
   </footer>
-  <!-- The three collection marks draw themselves when the collections come
-       on screen. The hidden state is gated behind .draw-js, which only this
-       script sets, so with no script the marks render drawn. -->
+  <!-- The old addresses of The Shift's chapters, index.html#chapter-1 to 4,
+       go on to the chapter on the-shift.html. Without a script the anchor
+       still lands on that chapter's link above. -->
   <script>
     (function () {
-      var g = document.querySelector('.writing-collections');
-      if (!g || !('IntersectionObserver' in window)) return;
-      document.documentElement.classList.add('draw-js');
-      var o = new IntersectionObserver(function (es) {
-        if (es.some(function (e) { return e.isIntersecting; })) { g.classList.add('is-inview'); o.disconnect(); }
-      }, { threshold: 0.2 });
-      o.observe(g);
+      var m = /^#chapter-([1-4])$/.exec(location.hash);
+      if (m) location.replace('the-shift.html#chapter-' + m[1]);
     })();
   </script>
 </body>

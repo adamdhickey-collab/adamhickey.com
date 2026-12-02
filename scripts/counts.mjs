@@ -152,7 +152,7 @@ const WORDS = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six',
                 16: 'sixteen', 17: 'seventeen', 18: 'eighteen', 19: 'nineteen',
                 20: 'twenty', 21: 'twenty-one', 22: 'twenty-two',
                 23: 'twenty-three', 24: 'twenty-four', 25: 'twenty-five',
-                26: 'twenty-six', 27: 'twenty-seven', 28: 'twenty-eight', 29: 'twenty-nine', 30: 'thirty', 31: 'thirty-one', 32: 'thirty-two', 33: 'thirty-three', 34: 'thirty-four', 35: 'thirty-five', 36: 'thirty-six', 37: 'thirty-seven', 38: 'thirty-eight', 39: 'thirty-nine', 40: 'forty', 41: 'forty-one', 42: 'forty-two',
+                26: 'twenty-six', 27: 'twenty-seven', 28: 'twenty-eight', 29: 'twenty-nine', 30: 'thirty', 31: 'thirty-one', 32: 'thirty-two', 33: 'thirty-three', 34: 'forty-nine', 35: 'thirty-five', 36: 'thirty-six', 37: 'thirty-seven', 38: 'thirty-eight', 39: 'thirty-nine', 49: 'forty-nine', 40: 'forty', 41: 'forty-one', 42: 'forty-two',
                 63: 'sixty-three', 67: 'sixty-seven', 69: 'sixty-nine', 71: 'seventy-one', 73: 'seventy-three', 75: 'seventy-five', 77: 'seventy-seven', 79: 'seventy-nine', 81: 'eighty-one', 83: 'eighty-three', 85: 'eighty-five', 87: 'eighty-seven', 89: 'eighty-nine' };
 
 /* ---------------------------------------------------------------------------
@@ -168,28 +168,28 @@ const CLAIMS = [
      that is checked somewhere is not the same as a claim that is checked
      everywhere it is made. */
   { doc: 'README.md',
-    says: 'Thirty-four pages in nine families',
-    n: 34, what: 'pages', of: () => PAGES.length },
+    says: 'Forty-nine pages in nine families',
+    n: 49, what: 'pages', of: () => PAGES.length },
 
   { doc: 'README.md',
-    says: 'The site: 34 pages in nine families',
-    n: 34, what: 'pages, as the summary table states them', of: () => PAGES.length },
+    says: 'The site: 49 pages in nine families',
+    n: 49, what: 'pages, as the summary table states them', of: () => PAGES.length },
 
   { doc: 'README.md',
-    says: 'Thirty-four pages in nine families',
+    says: 'Forty-nine pages in nine families',
     n: 9, what: 'families in the README table', of: familyTableRows },
 
   { doc: 'README.md',
-    says: 'Thirty-four pages in nine families',
-    n: 34, what: 'pages summed across the family table', of: familyTableSum },
+    says: 'Forty-nine pages in nine families',
+    n: 49, what: 'pages summed across the family table', of: familyTableSum },
 
   { doc: 'README.md',
-    says: 'which all thirty-four pages',
-    n: 34, what: 'pages loading type.css', of: () => pagesLoading('type.css') },
+    says: 'which all forty-nine pages',
+    n: 49, what: 'pages loading type.css', of: () => pagesLoading('type.css') },
 
   { doc: 'README.md',
-    says: 'hand-written into all thirty-four pages',
-    n: 34, what: 'pages loading site-nav.css', of: () => pagesLoading('site-nav.css') },
+    says: 'hand-written into all forty-nine pages',
+    n: 49, what: 'pages loading site-nav.css', of: () => pagesLoading('site-nav.css') },
 
   /* The claim this file's own header says it exists to hold, and did not: the
      header promised "nothing now holds it to it" was fixed, while the editions
@@ -199,20 +199,20 @@ const CLAIMS = [
      2026-10-13; the page count moved to How it's enforced, which names
      this check as the thing that holds it. */
   { doc: 'design-system/index.html',
-    says: 'across all thirty-four pages',
-    n: 34, what: 'pages, as How it\'s enforced states them', of: () => PAGES.length },
+    says: 'across all forty-nine pages',
+    n: 49, what: 'pages, as How it\'s enforced states them', of: () => PAGES.length },
   { doc: 'design-system/index.html',
     says: 'Sixteen of them',
     n: 16, what: 'component entries on the page',
     of: () => countClass('design-system/index.html', 'ds-component') },
 
   { doc: 'COLOR.md',
-    says: 'It is loaded by thirty-four pages',
-    n: 34, what: 'pages loading style.css', of: () => pagesLoading('style.css') },
+    says: 'It is loaded by forty-nine pages',
+    n: 49, what: 'pages loading style.css', of: () => pagesLoading('style.css') },
 
   { doc: 'COLOR.md',
-    says: 'token files are loaded by all thirty-four',
-    n: 34, what: 'pages loading color.css', of: () => pagesLoading('color.css') },
+    says: 'token files are loaded by all forty-nine',
+    n: 49, what: 'pages loading color.css', of: () => pagesLoading('color.css') },
 
   /* The build write-up about this site, which is the one page whose whole
      argument is that its numbers are checked, and which carried twenty-eight
@@ -221,22 +221,22 @@ const CLAIMS = [
      browser counts in the same section are dated in the prose instead,
      because no check without a browser can recount them. */
   { doc: 'case-study/this-site.html',
-    says: 'Thirty-four pages of plain HTML, no framework and no build step',
-    n: 34, what: 'pages, as the dek states them', of: () => PAGES.length },
+    says: 'Forty-nine pages of plain HTML, no framework and no build step',
+    n: 49, what: 'pages, as the dek states them', of: () => PAGES.length },
   { doc: 'case-study/this-site.html',
-    says: 'thirty-four pages of plain HTML with no framework and no build step',
-    n: 34, what: 'pages, as the description states them', of: () => PAGES.length },
+    says: 'forty-nine pages of plain HTML with no framework and no build step',
+    n: 49, what: 'pages, as the description states them', of: () => PAGES.length },
   { doc: 'case-study/this-site.html',
-    says: '34 pages, 3 token files, 4 specs, 41 scripts',
-    n: 34, what: 'pages, as the size row states them', of: () => PAGES.length },
+    says: '49 pages, 3 token files, 4 specs, 41 scripts',
+    n: 49, what: 'pages, as the size row states them', of: () => PAGES.length },
   { doc: 'case-study/this-site.html',
-    says: '34 pages, 3 token files, 4 specs, 41 scripts',
+    says: '49 pages, 3 token files, 4 specs, 41 scripts',
     n: 3, what: 'token files', of: () => filesPresent('color.css', 'type.css', 'shell.css') },
   { doc: 'case-study/this-site.html',
-    says: '34 pages, 3 token files, 4 specs, 41 scripts',
+    says: '49 pages, 3 token files, 4 specs, 41 scripts',
     n: 4, what: 'specs', of: () => filesPresent('TYPOGRAPHY.md', 'COLOR.md', 'SPACING.md', 'MOTION.md') },
   { doc: 'case-study/this-site.html',
-    says: '34 pages, 3 token files, 4 specs, 41 scripts',
+    says: '49 pages, 3 token files, 4 specs, 41 scripts',
     n: 41, what: 'scripts in scripts/', of: scriptsInTree },
   /* The dek and the description, which said ten checks with nothing holding
      either while the llms.txt copy of the same phrase was registered below:

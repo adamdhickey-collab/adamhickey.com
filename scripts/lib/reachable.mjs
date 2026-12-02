@@ -270,6 +270,27 @@ export const REACHABLE = {
  * its own, in a context of its own made by the check's own recipe, so it
  * measures under the same conditions as the rest, with the clock installed
  * before anything loads. `held` lets it go. */
+/* UX TRAINING (2026-12-02). Each of the twelve lessons keeps four closed
+   disclosures: Go deeper, the exercise's worked example, and the two
+   Check yourself answers. Closed, their text is in no box a check can
+   measure, so each lesson registers one state with all four opened, from
+   their own summaries, the press a reader makes. The selectors are the
+   lesson template's own classes; a lesson that loses one fails the run
+   rather than quietly measuring less. */
+const UXT_LESSONS = [
+  'decide-whether-ai-belongs', 'use-ai-in-research', 'map-work-before-automating',
+  'make-knowledge-usable-for-people-and-ai', 'put-control-where-consequences-happen', 'explain-uncertainty-and-failure-clearly',
+  'test-ai-and-experience', 'measure-the-whole-job', 'make-a-tradeoff-you-can-defend',
+  'give-ai-the-design-context-it-needs', 'prototype-the-next-question', 'design-for-after-launch',
+];
+for (const slug of UXT_LESSONS) {
+  REACHABLE[`writing/ux-training/${slug}.html`] = [
+    { name: 'every disclosure open',
+      press: ['.uxt-deeper > summary', '.uxt-example > summary',
+        '.shift-check > details:nth-of-type(1) > summary', '.shift-check > details:nth-of-type(2) > summary'] },
+  ];
+}
+
 const clocked = new WeakSet();
 const moment = new WeakMap();
 const STEP = 100;      /* ms of the page's time per step toward a held state */

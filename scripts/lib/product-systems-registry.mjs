@@ -103,3 +103,20 @@ export const SITE = [
   ...['problem', 'solution', 'part'].map((s) => site(`usda/overview-${s}`, 'case-study/usda-operational-overhead.html', `img/site/usda-overview-${s}.webp`, 'svg', [420, 480])),
   site('agent-review/card', 'lab/inspiration-to-aisle.html', 'img/lab/agent-review-drawing.webp', 'png', [1600, 900]),
 ];
+
+/* ------------------------------------------------------- UX Training
+   The second course in Writing (2026-12-02), drawn in the same grammar with
+   The Shift's four chapter hues in the same order: one hero per lesson, a
+   picture per chapter, the course overview, and a share picture per
+   chapter, under img/writing/ux-training/. Scenes are in
+   scripts/lib/ux-training-scenes.mjs. The Shift's manifest does not read
+   these; build draws them with the rest (`build uxt`). */
+export const UXT_BASE = 'img/writing/ux-training';
+const uxt = (id, sub, chapter, ext, size, extra = {}) => ({ kind: 'uxt', id, chapter,
+  svg: `${UXT_BASE}/${sub}.svg`, file: `${UXT_BASE}/${sub}.${ext}`, size, ...extra });
+export const UXT = [
+  ...Array.from({ length: 12 }, (_, i) => uxt(`uxt-lesson-${i + 1}`, `diagrams/lesson-${String(i + 1).padStart(2, '0')}`, Math.ceil((i + 1) / 3), 'png', [1600, 900], { crop: true, scene: ['HEROES', i + 1] })),
+  ...[1, 2, 3, 4].map((ch) => uxt(`uxt-chapter-${ch}`, `chapters/chapter-${ch}`, ch, 'png', [1600, 900], { scene: ['CHAPTERS', ch] })),
+  uxt('uxt-overview', 'course-overview', 1, 'png', [1600, 900], { crop: true, scene: ['OVERVIEW'] }),
+  ...[1, 2, 3, 4].map((ch) => uxt(`uxt-social-${ch}`, `social/chapter-${ch}`, ch, 'webp', [840, 840], { scene: ['SOCIAL', ch] })),
+];

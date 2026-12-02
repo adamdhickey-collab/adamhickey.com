@@ -1164,3 +1164,100 @@ a.shift-card:focus-visible { outline: 2px solid var(--color-focus-ring); outline
   text-align: center;
   text-wrap: balance;
 }
+
+/* ======================================================================
+   THE TWO COURSES (2026-12-02)
+   Since UX Training arrived, the homepage band and the Writing hub set the
+   two series side by side at equal weight: one drawing each, the course's
+   name in the serif, its subtitle, one sentence, and one button. From
+   48rem the pair shares a row grid (subgrid), so the subtitles, the
+   sentences and the buttons line up across the two columns whatever each
+   one's line count. Stacked, The Shift comes first. The drawings multiply
+   onto the warm ground as the band's single drawing did, so neither takes
+   a .reveal (a transform would isolate it and show its white plate).
+   ====================================================================== */
+.course-pair {
+  display: grid;
+  gap: var(--space-4xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.course-col { display: flex; flex-direction: column; }
+.course-art { margin: 0 0 var(--space-lg); }
+.course-art img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+.course-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: var(--weight-regular);
+  font-size: var(--type-subsection);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  color: var(--color-charcoal);
+}
+.course-sub {
+  margin: var(--space-2xs) 0 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-ui);
+  color: var(--color-charcoal);
+}
+.course-desc {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+  color: var(--color-charcoal);
+}
+.course-cta { margin: var(--space-xl) 0 0; }
+@media (min-width: 48rem) {
+  .course-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(6, auto);
+    column-gap: var(--space-3xl);
+    row-gap: 0;
+  }
+  .course-col {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    align-content: start;
+  }
+  /* The sentence row takes the slack, so the buttons share a line. */
+  .course-cta { align-self: end; }
+}
+@media (min-width: 64rem) {
+  .course-pair { column-gap: var(--space-4xl); }
+}
+.shift-band .course-pair { margin-top: 0; }
+
+/* The hub lists each course's four chapters under its sentence: a door
+   per chapter, and, on The Shift's side, the landing place for the old
+   writing/index.html#chapter-N addresses when no script forwards them. */
+.course-chapters {
+  margin: var(--space-lg) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-2xs);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-ui);
+}
+.course-chapters a {
+  display: inline-flex;
+  gap: var(--space-xs);
+  padding: var(--space-xs) 0;
+  color: var(--color-charcoal);
+  text-decoration: underline;
+  text-decoration-color: var(--color-tag-border);
+  text-underline-offset: 0.2em;
+}
+.course-chapters a:focus-visible { text-decoration-color: currentColor; }
+@media (hover: hover) and (pointer: fine) {
+  .course-chapters a:hover { text-decoration-color: currentColor; }
+}
+.course-chapter-num { font-weight: var(--weight-semibold); }
+/* On the hub the band follows the hero's own warm ground, so it takes no
+   second section's worth of space above the pair. */
+.writing-hub .shift-band { padding-top: var(--space-xl); }

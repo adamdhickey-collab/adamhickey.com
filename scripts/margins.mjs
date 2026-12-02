@@ -48,7 +48,7 @@ const root = resolveRoot('margins.mjs');
 const only = pageFilters();
 const say = (s = '') => console.log(s);
 
-const targets = pages(root).filter((f) => f.startsWith('writing/') && f !== 'writing/index.html'
+const targets = pages(root).filter((f) => f.startsWith('writing/') && f !== 'writing/index.html' && f !== 'writing/the-shift.html' && !/^writing\/ux-training\/(index|sources)\.html$/.test(f)
   && (!only.length || only.some((o) => f.includes(o))));
 if (!targets.length) { say('\n  No article here.\n'); process.exit(2); }
 

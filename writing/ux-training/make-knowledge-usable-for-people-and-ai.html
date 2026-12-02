@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BLY8X4YCNK"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", "G-BLY8X4YCNK");
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Make knowledge usable for people and AI: UX Training, Lesson 4 | Adam Hickey</title>
+  <meta name="description" content="An AI answer can be fluent and still draw from the wrong policy, an old record, or a different customer’s situation. The design starts with how knowledge is organized: what each record means, which source is authoritative, and how someone can inspect what the answer used. Lesson 4 of UX Training, a free twelve-lesson course on designing for the AI era." />
+
+  <link rel="canonical" href="https://adamhickey.com/writing/ux-training/make-knowledge-usable-for-people-and-ai.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://adamhickey.com/writing/ux-training/make-knowledge-usable-for-people-and-ai.html" />
+  <meta property="og:title" content="Make knowledge usable for people and AI: UX Training, Lesson 4 | Adam Hickey" />
+  <meta property="og:description" content="An AI answer can be fluent and still draw from the wrong policy, an old record, or a different customer’s situation. The design starts with how knowledge is organized: what each record means, which source is authoritative, and how someone can inspect what the answer used. Lesson 4 of UX Training, a free twelve-lesson course on designing for the AI era." />
+  <meta property="og:image" content="https://adamhickey.com/img/og/ux-training-make-knowledge-usable-for-people-and-ai.jpg?v=1" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- UX Training (2026-12-02): an independent course in twelve lessons.
+       The author and publisher point at the homepage's Person by @id, as
+       every article's do. -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "@id": "https://adamhickey.com/writing/ux-training/make-knowledge-usable-for-people-and-ai.html#article",
+          "headline": "Make knowledge usable for people and AI",
+          "description": "An AI answer can be fluent and still draw from the wrong policy, an old record, or a different customer’s situation. The design starts with how knowledge is organized: what each record means, which source is authoritative, and how someone can inspect what the answer used. Lesson 4 of UX Training, a free twelve-lesson course on designing for the AI era.",
+          "url": "https://adamhickey.com/writing/ux-training/make-knowledge-usable-for-people-and-ai.html",
+          "mainEntityOfPage": "https://adamhickey.com/writing/ux-training/make-knowledge-usable-for-people-and-ai.html",
+          "image": "https://adamhickey.com/img/og/ux-training-make-knowledge-usable-for-people-and-ai.jpg?v=1",
+          "datePublished": "2026-12-02",
+          "dateModified": "2026-12-02",
+          "author": {
+            "@id": "https://adamhickey.com/#adam"
+          },
+          "publisher": {
+            "@id": "https://adamhickey.com/#adam"
+          },
+          "isPartOf": {
+            "@id": "https://adamhickey.com/writing/ux-training/index.html#page"
+          },
+          "about": [
+            {
+              "@type": "Thing",
+              "name": "AI product design"
+            },
+            {
+              "@type": "Thing",
+              "name": "UX process"
+            }
+          ],
+          "inLanguage": "en"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "https://adamhickey.com/writing/ux-training/make-knowledge-usable-for-people-and-ai.html#breadcrumb",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://adamhickey.com/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Writing",
+              "item": "https://adamhickey.com/writing/index.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "UX Training",
+              "item": "https://adamhickey.com/writing/ux-training/index.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "name": "Make knowledge usable for people and AI",
+              "item": "https://adamhickey.com/writing/ux-training/make-knowledge-usable-for-people-and-ai.html"
+            }
+          ]
+        }
+      ]
+    }
+  </script>
+  <link rel="icon" href="../../img/favicon-32.png?v=5" sizes="32x32" type="image/png" />
+  <link rel="icon" href="../../img/icon-192.png?v=5" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="../../img/apple-touch-icon.png?v=5" />
+  <meta name="color-scheme" content="light" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;1,400&family=Montserrat:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="../../color.css?v=17" />
+  <link rel="stylesheet" href="../../shell.css?v=7" />
+  <link rel="stylesheet" href="../../type.css?v=9" />
+  <link rel="stylesheet" href="../../style.css?v=20261201a" />
+  <link rel="stylesheet" href="../../site-nav.css?v=20261030b" />
+  <link rel="stylesheet" href="../../read-aloud.css?v=7" />
+  <link rel="stylesheet" href="../shift.css?v=60" />
+  <link rel="stylesheet" href="course.css?v=1" />
+  <script src="../../site-nav.js?v=20260906a" defer></script>
+  <script src="../../read-aloud.js?v=7" defer></script>
+  <script src="../../writing.js?v=20261030a" defer></script>
+  <script src="../shift.js?v=3" defer></script>
+  <!-- The header logo plays a one-shot reveal clip on load and fades out
+       over the static mark as it finishes. The class is set here, before
+       first paint, so the static mark never flashes ahead of the animation;
+       anything that stops the clip from running puts the static mark
+       straight back. The 1.2s deadline is the slow-fetch case: rather than
+       leave the header empty while the clip arrives, or pop it in half a
+       second late, this load simply keeps the static mark and skips the
+       animation. -->
+  <script>
+    (function () {
+      var el = document.documentElement;
+      try {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var probe = document.createElement('video');
+        if (!probe.canPlayType || !probe.canPlayType('video/mp4')) return;
+      } catch (e) { return; }
+      el.classList.add('logo-reveal');
+      document.addEventListener('DOMContentLoaded', function () {
+        var v = document.querySelector('.logo-video');
+        if (!v) { el.classList.remove('logo-reveal'); return; }
+        /* Hand the header back to the static mark, hard: the clip goes and
+           the mark is standing. This is the whole story for a clip that
+           never ran, and the last step of one that did. Removing the clip
+           rather than leaving it paused is what keeps the logo on screen: a
+           backgrounded page can have its paused video's decoded frame
+           dropped, and the element would come back empty. */
+        var done = false;
+        var finish = function () {
+          done = true;
+          el.classList.remove('logo-reveal', 'logo-playing', 'logo-settled');
+          try { v.pause(); } catch (e) {}
+        };
+        /* The soft landing. The mark has been painted under the clip since
+           its first frame, so this fades the clip out over it, then removes
+           it. It begins a tenth of a second before the clip ends, on the
+           last frames, which is where the clip has finished moving: the
+           letters are still sliding into place at 1.6s, and a fade that
+           started there would ghost two positions. Beginning just ahead of
+           the end also gets in front of the blank some browsers paint at
+           end of stream; ended is the fallback trigger. */
+        var LEAD = 0.1;
+        var settle = function () {
+          if (done || el.classList.contains('logo-settled')) return;
+          el.classList.add('logo-settled');
+          v.addEventListener('transitionend', finish);
+          setTimeout(finish, 400);
+        };
+        var armed = true;
+        var giveUp = function () { if (armed) { armed = false; finish(); } };
+        /* Once a frame is actually on screen the animation is committed and
+           the start deadline stops applying. The mark goes on under the clip
+           at the same moment; the clip is opaque and fills the same box, so
+           nothing visible changes, and a dropped frame from here on shows
+           the mark rather than a hole. requestVideoFrameCallback fires when
+           a frame has been presented, which is the guarantee that matters;
+           without it, playing plus a paint is the closest approximation. */
+        var onFrame = function (now, meta) {
+          if (done) return;
+          armed = false;
+          el.classList.add('logo-playing');
+          if (meta && v.duration && meta.mediaTime >= v.duration - LEAD) { settle(); return; }
+          if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(onFrame);
+        };
+        if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(onFrame);
+        else v.addEventListener('playing', function () { requestAnimationFrame(onFrame); });
+        v.addEventListener('error', giveUp);
+        v.addEventListener('ended', settle);
+        /* Backgrounded mid-clip the animation is already missed, so finish
+           rather than leave a half-played video holding the header. */
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) finish();
+        });
+        var p = v.play();
+        if (p && p.catch) p.catch(giveUp);
+        setTimeout(giveUp, 1200);
+        /* Backstop for a clip that starts and then stalls without ever
+           firing ended: the clip runs two seconds, so by three it is over
+           one way or another. */
+        setTimeout(finish, 3000);
+      });
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <nav class="site-nav" aria-label="Site">
+    <div class="nav-inner">
+      <a href="../../index.html" class="logo-btn" aria-label="Adam Hickey, back to the homepage">
+        <span class="logo-mark">
+          <img src="../../img/site/adam-logo.svg" alt="Adam Hickey" class="logo-img" width="408" height="131" />
+          <video class="logo-video" tabindex="-1" src="../../img/site/logo-reveal.mp4?v=3"
+                 width="896" height="288" autoplay muted playsinline
+                 preload="auto" aria-hidden="true"></video>
+        </span>
+      </a>
+      <ul class="nav-links" id="nav-links" aria-label="Site sections">
+        <li><a href="../../index.html#case-studies">Work</a></li>
+        <li><a href="../../how-i-work.html">How I Work</a></li>
+        <li><a href="../index.html" aria-current="true">Writing</a></li>
+        <li><a href="../../lab/index.html">Lab</a></li>
+        <li><a href="../../index.html#about">About</a></li>
+        <li><a href="../../index.html#contact">Contact</a></li>
+        <li class="nav-links-social"><a href="https://www.linkedin.com/in/adamdhickey/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="mailto:adam@adamhickey.com" class="icon-link" aria-label="Email Adam Hickey">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span class="icon-link-label">Email</span>
+        </a>
+        <a href="https://www.linkedin.com/in/adamdhickey/" target="_blank" rel="noopener noreferrer" class="icon-link nav-social" aria-label="Visit Adam Hickey's LinkedIn profile">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+          <span class="icon-link-label">LinkedIn</span>
+        </a>
+        <button type="button" class="icon-link nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open the site sections menu">
+          <svg class="nav-toggle-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          <svg class="nav-toggle-close" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <span class="icon-link-label">Menu</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- The progress line: writing.js scales it as the reader moves through
+       the lesson. Fixed under the nav, no text, nothing to force. -->
+  <div class="writing-progress" aria-hidden="true"></div>
+
+  <main id="main" class="shift-lesson shift-ch-2 uxt-lesson">
+    <!-- UX TRAINING, LESSON 4 OF 12 (2026-12-02). Generated once from the
+         course manuscript; edit this page directly from here on. The
+         practice case is fictional and the page says so; the course
+         approach (sources.html) carries the independent-course note. -->
+    <header class="case-hero">
+      <div class="container case-wide">
+        <nav class="shift-series" aria-label="Lessons in UX Training">
+          <p class="shift-series-label"><a href="index.html">UX Training, a 12-lesson course: Design the collaboration</a></p>
+          <div class="shift-jump">
+            <a class="shift-step" href="map-work-before-automating.html" aria-label="Previous lesson: Map the work before you automate it"><span aria-hidden="true">&larr;</span></a>
+            <ol class="shift-strip">
+              <li class="is-done"><a href="decide-whether-ai-belongs.html" aria-label="Lesson 1: Decide whether AI belongs in the product"></a></li><li class="is-done"><a href="use-ai-in-research.html" aria-label="Lesson 2: Use AI in research without inventing users"></a></li><li class="is-done"><a href="map-work-before-automating.html" aria-label="Lesson 3: Map the work before you automate it"></a></li><li class="is-here"><a href="make-knowledge-usable-for-people-and-ai.html" aria-current="page" aria-label="Lesson 4: Make knowledge usable for people and AI"></a></li><li><a href="put-control-where-consequences-happen.html" aria-label="Lesson 5: Put control where consequences happen"></a></li><li><a href="explain-uncertainty-and-failure-clearly.html" aria-label="Lesson 6: Explain uncertainty and failure clearly"></a></li><li><a href="test-ai-and-experience.html" aria-label="Lesson 7: Test the AI and the experience"></a></li><li><a href="measure-the-whole-job.html" aria-label="Lesson 8: Measure whether AI helps the whole job"></a></li><li><a href="make-a-tradeoff-you-can-defend.html" aria-label="Lesson 9: Make a tradeoff you can defend"></a></li><li><a href="give-ai-the-design-context-it-needs.html" aria-label="Lesson 10: Give AI the design context it needs"></a></li><li><a href="prototype-the-next-question.html" aria-label="Lesson 11: Use prototypes to answer the next question"></a></li><li><a href="design-for-after-launch.html" aria-label="Lesson 12: Design for what happens after launch"></a></li>
+            </ol>
+            <a class="shift-step" href="put-control-where-consequences-happen.html" aria-label="Next lesson: Put control where consequences happen"><span aria-hidden="true">&rarr;</span></a>
+          </div>
+        </nav>
+        <div class="shift-hero-grid">
+          <div>
+          <p class="case-kicker">Lesson 4 of 12 &middot; 4 min read</p>
+          <h1 class="case-title">Make knowledge usable for people and AI</h1>
+          <p class="build-dek"><mark>An AI answer can be fluent and still draw from the wrong policy, an old record, or a different customer’s situation.</mark></p>
+          <p class="build-hero-act" data-read-aloud="skip after"></p>
+          </div>
+          <figure class="shift-hero-figure">
+            <img class="shift-hero-art" src="../../img/writing/ux-training/diagrams/lesson-04.png?v=1" width="1600" height="525" alt="Diagram: the current supplier policy, which has an owner, and a superseded email enter retrieval checks for relevance, permission, and freshness; the old email is left out, and the answer shows the policy as its source." decoding="async" />
+            <figcaption class="shift-hero-caption">Retrieving a document does not make it the right evidence.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </header>
+    <div class="shift-terms-band">
+      <div class="container case-narrow">
+        <aside class="shift-terms" aria-labelledby="shift-terms-label">
+          <p class="shift-terms-label" id="shift-terms-label">Three terms first</p>
+          <dl>
+            <div><dt>Information architecture</dt><dd>The structure, naming, and relationships that make information understandable and findable.</dd></div>
+            <div><dt>Provenance</dt><dd>Where information came from, including its source, version, and relevant dates.</dd></div>
+            <div><dt>Retrieval</dt><dd>Finding relevant information for a task. Retrieval-augmented generation, or RAG, uses retrieved material to help generate an answer.</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </div>
+
+    <section class="case-section case-overview">
+      <div class="container case-narrow">
+        <div class="writing-measure">
+          <p class="uxt-objective"><span class="uxt-objective-label">The skill</span> Define the information, ownership, and evidence an AI feature needs before designing its answer.</p>
+          <p>The design starts with how knowledge is organized: what each record means, which source is authoritative, and how someone can inspect what the answer used.</p>
+
+          <h2 id="start-with-the-objects-the-decision-depends-on">Start with the objects the decision depends on</h2>
+          <p>In our fictional purchasing example, a coordinator asks, “Can we accept the supplier’s new delivery date?” A useful answer needs several distinct objects: the order, the supplier’s latest message, the delivery commitment, and the applicable approval rule.</p>
+          <p>Putting all four into a folder named “Purchasing” does little to explain their relationships.</p>
+          <p>Define those objects before drawing the chat. Which identifier connects a message to its order? Does “delivery date” mean the supplier’s estimate or the date the customer was promised? Can an order contain several shipments?</p>
+          <p>These are design questions with consequences for both the interface and the information passed to AI.</p>
+          <p>NN/g’s <a href="https://www.nngroup.com/articles/context-architecture/" target="_blank" rel="noopener noreferrer">context architecture guidance</a> extends IA work to the labels, relationships, and priorities surrounding AI. For this example, a small shared vocabulary could distinguish a proposed date, an accepted date, and a customer commitment.</p>
+          <p>That vocabulary should appear in records, source labels, and the answer itself.</p>
+
+          <h2 id="make-authority-and-freshness-visible">Make authority and freshness visible</h2>
+          <p>A search result matching the question is only a candidate source. Ask who owns it, what it applies to, when it took effect, and whether something supersedes it. “Last opened today” does not establish that a policy is current.</p>
+          <p>A recent supplier email may update an estimate without changing the contract.</p>
+          <p>For the imagined order, the assistant could show “Supplier estimate: 18 June, email received today” beside “Customer commitment: 14 June, confirmed order.” The disagreement stays visible.</p>
+          <p>The product needs an explicit rule for resolving conflicting sources or asking the responsible person; a polished summary should not silently make that decision.</p>
+          <p>Google’s <a href="https://pair.withgoogle.com/guidebook-v2/chapter/explainability-trust/" target="_blank" rel="noopener noreferrer">People + AI Guidebook</a> recommends explaining the data used so people can recognize information the system lacks.</p>
+          <p>Design source access as part of the task: the coordinator should reach the relevant passage or record, with enough context to judge its relevance.</p>
+          <figure class="writing-figure">
+            <figcaption>The same order question, with different knowledge behind it</figcaption>
+            <div class="writing-split">
+              <div>
+                <p class="writing-split-head">A pile of documents</p>
+                <ul>
+                  <li>Current and superseded policies look alike</li>
+                  <li>“Delivery date” has several unstated meanings</li>
+                  <li>The answer hides which record supports each claim</li>
+                </ul>
+              </div>
+              <div>
+                <p class="writing-split-head">Knowledge prepared for a decision</p>
+                <ul>
+                  <li>Records identify scope, owner, and effective version</li>
+                  <li>Proposed, accepted, and promised dates stay distinct</li>
+                  <li>Relevant source passages remain one step away</li>
+                </ul>
+              </div>
+            </div>
+          </figure>
+
+          <h2 id="test-finding-and-answering-separately">Test finding and answering separately</h2>
+          <p>Microsoft’s <a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview" target="_blank" rel="noopener noreferrer">RAG documentation</a> names query understanding, multiple data sources, limited context, and access control among its distinct challenges.</p>
+          <p>Treat an answer failure as something to investigate: did retrieval miss the right record, retrieve the wrong version, or supply good evidence that the answer misinterpreted?</p>
+          <p>Build a small set of realistic questions with expected evidence. Include shorthand, a renamed supplier, a superseded policy, and a question the available records cannot answer. Inspect what was retrieved before judging the final prose.</p>
+          <p>Record missing evidence separately from incorrect interpretation so the team fixes the right part.</p>
+          <p>Keep a direct route to the underlying records. <a href="https://www.nngroup.com/articles/ia-vs-navigation/" target="_blank" rel="noopener noreferrer">IA and navigation are connected but distinct</a>; adding a conversational entry point still leaves the work of organizing information.</p>
+          <p>A person should be able to recover when the assistant cannot find the answer.</p>
+
+          <p><mark>Design the information behind the answer so people and AI can distinguish what is relevant, authoritative, current, and still unknown.</mark></p>
+
+          <details class="uxt-deeper">
+            <summary><span class="uxt-deeper-label">Go deeper</span><span class="uxt-deeper-title">An index needs a maintenance plan</span><svg class="disclosure-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="uxt-deeper-body">
+              <p>A knowledge inventory can become stale as quickly as the documents it describes. For each source type, specify who updates it, what triggers a refresh, and how the product behaves while an update is pending.</p>
+              <p>In the fictional workflow, an order status may need a live lookup while an approval policy may have a versioned publication process. Those are different freshness requirements.</p>
+              <p>Showing a timestamp helps only if the label tells the reader what was timestamped: the source’s effective date, the last synchronization, or the time of the current lookup.</p>
+              <p>Access belongs in this design too. Microsoft’s RAG guidance calls for users and agents to retrieve only authorized content.</p>
+              <p>Work with engineering on enforcement at retrieval and tool boundaries; a sentence asking the model to keep secrets is not an access-control mechanism. Then consider the user experience of an incomplete view.</p>
+              <p>If a coordinator cannot access a contract, the assistant may need to explain that it lacks the required evidence and route the task to an authorized person, without revealing restricted content.</p>
+              <p>A citation is not proof either. In <a href="https://arxiv.org/abs/2304.09848" target="_blank" rel="noopener noreferrer">Liu, Zhang, and Liang’s 2023 study</a> of four generative search products, only about half the generated sentences were fully supported by their citations. The study measured support by the cited page, not truth.</p>
+            </div>
+          </details>
+
+          <section class="uxt-exercise" aria-labelledby="exercise">
+            <h2 id="exercise">Exercise: make a source record useful</h2>
+            <p class="uxt-exercise-meta">About 10 minutes &middot; The practice case: a fictional purchasing coordinator and a late supplier order</p>
+            <p>Use the fictional late-order case to specify what the assistant would need to know.</p>
+            <ol class="uxt-steps">
+              <li>List four source objects: order, supplier message, customer commitment, and approval policy.</li>
+              <li>For each, record its identifier, owner, scope, relevant date, and how it connects to the order.</li>
+              <li>Write one question where the sources disagree and define the evidence the answer must expose.</li>
+              <li>Write one question the records cannot answer and describe the next useful action.</li>
+            </ol>
+            <details class="uxt-example">
+              <summary><span class="uxt-example-label">See a worked example</span><svg class="disclosure-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <div class="uxt-example-body">
+                <p>Example: “May we accept 18 June?” requires order PO-104, the supplier’s dated proposal, the customer’s existing commitment, and the applicable approval policy.</p>
+                <p>If the policy’s current version cannot be verified, show the proposed date with a note identifying the missing rule. Route approval to the responsible buyer. Do not turn the supplier’s proposal into an accepted commitment.</p>
+                <p class="uxt-example-note">A worked example for a fictional case. Its numbers and details are invented for practice.</p>
+              </div>
+            </details>
+          </section>
+
+          <section class="shift-check" aria-labelledby="check-yourself">
+            <h2 id="check-yourself">Check yourself</h2>
+            <details class="shift-q">
+              <summary><span class="shift-q-num" aria-hidden="true">1</span><span class="shift-q-text">Does finding a related document establish that the answer is correct?</span><svg class="disclosure-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <p>No. Check source applicability and version, whether the relevant evidence was retrieved, and whether the generated claim follows from it.</p>
+            </details>
+            <details class="shift-q">
+              <summary><span class="shift-q-num" aria-hidden="true">2</span><span class="shift-q-text">What should a “current” label tell someone?</span><svg class="disclosure-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <p>Which fact is current and according to which date or check. A document’s access time and a policy’s effective date answer different questions.</p>
+            </details>
+          </section>
+
+          <section class="uxt-sources" aria-labelledby="sources">
+            <h2 id="sources">Sources</h2>
+            <ul class="uxt-source-list">
+              <li><a href="https://www.nngroup.com/articles/context-architecture/" target="_blank" rel="noopener noreferrer">Context Architecture</a><span class="uxt-source-meta">Nielsen Norman Group &middot; Practitioner guidance</span><span class="uxt-source-note">Connects IA structure, labels, relationships, and governance to AI context.</span></li>
+              <li><a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview" target="_blank" rel="noopener noreferrer">Retrieval-augmented generation in Foundry IQ (Azure AI Search)</a><span class="uxt-source-meta">Microsoft Learn &middot; Provider guidance</span><span class="uxt-source-note">Primary implementation guidance on retrieval challenges, provenance, and authorized access.</span></li>
+              <li><a href="https://pair.withgoogle.com/guidebook-v2/chapter/explainability-trust/" target="_blank" rel="noopener noreferrer">Explainability + Trust</a><span class="uxt-source-meta">Google PAIR &middot; Provider guidance</span><span class="uxt-source-note">Explains why users need to understand the data an AI system uses.</span></li>
+              <li><a href="https://www.nngroup.com/articles/ia-vs-navigation/" target="_blank" rel="noopener noreferrer">The Difference Between Information Architecture and Navigation</a><span class="uxt-source-meta">Nielsen Norman Group &middot; Practitioner guidance</span><span class="uxt-source-note">Distinguishes underlying organization from interface navigation.</span></li>
+              <li><a href="https://arxiv.org/abs/2304.09848" target="_blank" rel="noopener noreferrer">Evaluating Verifiability in Generative Search Engines</a><span class="uxt-source-meta">Liu, Zhang, and Liang, Findings of EMNLP, 2023 &middot; Research study</span><span class="uxt-source-note">Human evaluation of four products as they were in early 2023: 51.5% of sentences fully supported by their citations, 74.5% of citations supporting their sentence.</span></li>
+            </ul>
+            <p class="uxt-sources-more">Every source in the course, with its lessons: <a href="sources.html">the reading guide</a>.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="case-footer">
+    <div class="container case-narrow">
+      <a class="build-next shift-next" href="put-control-where-consequences-happen.html">
+        <span class="shift-next-text">
+          <span class="build-next-eyebrow">Next, lesson 5</span>
+          <span class="build-next-title">Put control where consequences happen &rarr;</span>
+        </span>
+        <img class="shift-next-art" src="../../img/writing/ux-training/diagrams/lesson-05.png?v=1" width="1600" height="642" alt="" loading="lazy" decoding="async" />
+      </a>
+      <a class="btn-back" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        Back to UX Training
+      </a>
+    </div>
+  </footer>
+</body>
+</html>

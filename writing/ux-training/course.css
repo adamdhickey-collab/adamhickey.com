@@ -1,0 +1,228 @@
+/* UX TRAINING (2026-12-02)
+   The second course in Writing. Its pages wear The Shift's classes
+   (shift.css: the series strip, the terms band, Check yourself, the
+   landing's chapters and cards) and its four chapter hues, so the two
+   courses read as a pair. This file holds only what UX Training adds, and
+   every rule is scoped under .uxt-lesson or .uxt-landing, so nothing here
+   reaches another page:
+
+   - the skill a lesson teaches, over its first section
+   - "Go deeper", an optional explanation behind a disclosure
+   - the exercise panel, its numbered steps and its worked example
+   - the annotated sources at the foot of a lesson and on sources.html
+
+   Every value is a token. Colors come from the chapter (--shift-fill,
+   --shift-ground, --shift-soft, --shift-ink, set by .shift-ch-N). */
+
+/* ---- The skill ---------------------------------------------------------- */
+.uxt-lesson .writing-measure .uxt-objective {
+  margin: 0 0 var(--space-2xl);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--shift-soft);
+  border: 1px solid var(--shift-fill);
+  border-radius: var(--radius-xl);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  color: var(--color-charcoal);
+}
+.uxt-objective-label {
+  display: block;
+  margin-bottom: var(--space-2xs);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--shift-ink);
+}
+
+/* ---- Disclosures: Go deeper and the worked example ------------------------
+   A white card with the chapter's fill as its edge, as Check yourself's
+   questions are, and the site's chevron at the end of the row. Closed, the
+   page reads whole without them; with no script they open natively. */
+.uxt-deeper,
+.uxt-example {
+  margin-top: var(--space-2xl);
+  background: var(--color-white);
+  border: 1px solid var(--shift-fill);
+  border-radius: var(--radius-xl);
+}
+.uxt-example { margin-top: var(--space-lg); }
+.uxt-deeper summary,
+.uxt-example summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: var(--space-3xl);
+  padding: var(--space-md) var(--space-lg);
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-ui);
+  color: var(--color-charcoal);
+}
+.uxt-deeper summary::-webkit-details-marker,
+.uxt-example summary::-webkit-details-marker { display: none; }
+.uxt-deeper summary::marker,
+.uxt-example summary::marker { content: ''; }
+.uxt-deeper-label {
+  flex: none;
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--shift-ink);
+}
+.uxt-deeper-title,
+.uxt-example-label { flex: 1; }
+.uxt-deeper .disclosure-chev,
+.uxt-example .disclosure-chev { color: var(--shift-ink); }
+.uxt-deeper[open] > summary .disclosure-chev,
+.uxt-example[open] > summary .disclosure-chev { transform: rotate(0deg); }
+@media (hover: hover) and (pointer: fine) {
+  .uxt-deeper summary:hover,
+  .uxt-example summary:hover { color: var(--shift-ink); }
+}
+.uxt-deeper-body,
+.uxt-example-body { padding: 0 var(--space-lg) var(--space-lg); }
+.uxt-lesson .writing-measure .uxt-deeper-body p:last-child,
+.uxt-lesson .writing-measure .uxt-example-body p:last-child { margin-bottom: 0; }
+@media (max-width: 39.99rem) {
+  .uxt-deeper summary { flex-wrap: wrap; row-gap: var(--space-2xs); }
+  .uxt-deeper-label { flex-basis: 100%; }
+}
+
+/* ---- The exercise ---------------------------------------------------------
+   The chapter's ground, like Check yourself, which follows it. Its heading
+   opens a card, so it carries no sage bar (TYPOGRAPHY.md section 4). */
+.uxt-exercise {
+  margin-top: var(--space-3xl);
+  padding: var(--space-xl);
+  background: var(--shift-ground);
+  border: 1px solid var(--rule-card);
+  border-radius: var(--radius-xl);
+}
+.uxt-lesson .writing-measure .uxt-exercise h2 { margin-top: 0; }
+.case-overview .uxt-exercise h2::before { content: none; }
+.uxt-lesson .writing-measure .uxt-exercise-meta {
+  margin-bottom: var(--space-md);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-ui);
+  color: var(--shift-ink);
+}
+.uxt-lesson .writing-measure .uxt-exercise a { color: var(--shift-ink); text-decoration-color: currentColor; }
+@media (min-width: 64rem) {
+  .uxt-exercise { padding: var(--space-2xl); }
+  /* The exercise takes the wide column Check yourself takes under it. */
+  .writing-progress ~ main.uxt-lesson .writing-measure > .uxt-exercise { width: var(--col-wide); }
+}
+
+/* The steps are an ordered list with real numbers, not the essays' sage
+   dash: .writing-measure li::before draws that dash on every list item,
+   so the steps replace its content with their counter, in the disc Check
+   yourself numbers its questions with. */
+.uxt-lesson .writing-measure ol.uxt-steps {
+  list-style: none;
+  counter-reset: uxt-step;
+  display: grid;
+  gap: var(--space-sm);
+  margin: var(--space-md) 0 0;
+  padding: 0;
+}
+.uxt-lesson .writing-measure .uxt-steps li {
+  counter-increment: uxt-step;
+  padding-left: calc(var(--space-xl) + var(--space-sm));
+}
+.uxt-lesson .writing-measure .uxt-steps li::before {
+  content: counter(uxt-step);
+  display: grid;
+  place-items: center;
+  /* Centered on the step's first line: the line is --text-lg at
+     --leading-reading, the essays' list type (style.css). */
+  top: calc((var(--text-lg) * var(--leading-reading) - var(--space-xl)) / 2);
+  width: var(--space-xl);
+  height: var(--space-xl);
+  border-radius: var(--radius-pill);
+  background: var(--shift-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  color: var(--color-white);
+}
+.uxt-lesson .writing-measure .uxt-example-note {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+  color: var(--color-charcoal);
+}
+
+/* The capstone's list of the earlier exercises keeps the essays' dash,
+   on the exercise's ground in the chapter's ink. */
+.uxt-lesson .writing-measure .uxt-capstone { margin-bottom: var(--space-md); }
+.uxt-lesson .writing-measure .uxt-capstone li::before { background: var(--shift-ink); }
+
+/* ---- Sources ---------------------------------------------------------------
+   A list of references, not a list of points: no dash, a rule between
+   entries, and three lines each, the link, who and what kind, and the note. */
+.uxt-sources { margin-top: var(--space-3xl); }
+.uxt-lesson .writing-measure .uxt-source-list {
+  list-style: none;
+  display: block;
+  margin: 0 0 var(--space-md);
+  padding: 0;
+}
+.uxt-lesson .writing-measure .uxt-source-list li {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-md) 0;
+  border-top: 1px solid var(--color-rule);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-ui);
+}
+.uxt-lesson .writing-measure .uxt-source-list li:last-child { border-bottom: 1px solid var(--color-rule); }
+.uxt-lesson .writing-measure .uxt-source-list li::before { content: none; }
+.uxt-source-meta {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--shift-ink);
+}
+.uxt-source-note {
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  color: var(--color-charcoal);
+}
+.uxt-lesson .writing-measure .uxt-sources-more,
+.uxt-lesson .writing-measure .uxt-reviewed {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+}
+.uxt-lesson .writing-measure .uxt-group-intro { margin-bottom: var(--space-sm); }
+
+/* ---- The sources page's hero: a lesson's hero with no picture --------- */
+.uxt-sources-page .case-hero .shift-series-label { margin-bottom: var(--space-md); }
+
+/* ---- The landing ------------------------------------------------------ */
+.uxt-landing .uxt-approach-link {
+  margin: var(--space-md) 0 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+}
+.uxt-landing .uxt-approach-link a {
+  display: inline-block;
+  padding: var(--space-xs) 0;
+  color: var(--color-accent-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.uxt-landing .uxt-approach-link a:focus-visible { color: var(--color-charcoal); }
+@media (hover: hover) and (pointer: fine) {
+  .uxt-landing .uxt-approach-link a:hover { color: var(--color-charcoal); }
+}

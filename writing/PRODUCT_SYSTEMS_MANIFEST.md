@@ -97,7 +97,7 @@ for the share pictures, chapter-engraving) original.
 
 ## Placements
 
-### Series landing (writing/index.html)
+### Series landing (writing/the-shift.html)
 
 | Slot | File | Tag | Alt |
 | --- | --- | --- | --- |
@@ -253,7 +253,7 @@ for the share pictures, chapter-engraving) original.
 
 | Slot | File | Tag | Alt |
 | --- | --- | --- | --- |
-| og:writing | `social/chapter-1.webp` | 0x0 | `""` |
+| og:the-shift | `social/chapter-1.webp` | 0x0 | `""` |
 | og:what-changes-when-you-design-the-task-instead-of-the-app | `social/chapter-1.webp` | 0x0 | `""` |
 | og:what-is-ux-for-when-agents-build-the-software | `social/chapter-1.webp` | 0x0 | `""` |
 | og:how-do-you-write-design-quality-down-so-an-agent-can-use-it | `social/chapter-1.webp` | 0x0 | `""` |

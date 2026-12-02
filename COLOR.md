@@ -1188,8 +1188,8 @@ taxonomy**:
 | `color.css` | The palette, the alpha steps, the rings, the scrim |
 | `shell.css` | The frame: nav height, container width, radii, easing, elevation |
 
-`style.css` holds no shared token at all. It is loaded by thirty-four pages,
-and the token files are loaded by all thirty-four: since 2026-10-30 they are
+`style.css` holds no shared token at all. It is loaded by forty-nine pages,
+and the token files are loaded by all forty-nine: since 2026-10-30 they are
 the same pages. Until that day six
 case studies ran on a built Tailwind stylesheet instead, so anything defined in
 `style.css` was invisible to them. That single fact caused three

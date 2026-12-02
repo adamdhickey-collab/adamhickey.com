@@ -7,7 +7,7 @@
  *   node scripts/narrative-ink.mjs manifest           writes both files
  *   node scripts/narrative-ink.mjs manifest --check   exits 1 if either is stale
  *
- * Reads every <img> in writing/index.html and the twelve lessons, plus the
+ * Reads every <img> in writing/the-shift.html and the twelve lessons, plus the
  * share-card pictures og.mjs names, and writes:
  *   img/writing/shift/narrative-ink/manifest.json   one row per placement
  *   writing/NARRATIVE_INK_MANIFEST.md                the same, to read
@@ -98,13 +98,13 @@ function add(page, lesson, chapter, tag, slotOverride, before = '') {
 }
 
 {
-  const t = fs.readFileSync(path.join(ROOT, 'writing/index.html'), 'utf8');
+  const t = fs.readFileSync(path.join(ROOT, 'writing/the-shift.html'), 'utf8');
   const main = t.slice(t.indexOf('<main'));
   let ch = 0;
   for (const m of main.matchAll(/shift-ch-(\d)|<img\b[^>]*>/g)) {
     if (m[1]) { ch = Number(m[1]); continue; }
     const before = main.slice(Math.max(0, m.index - 400), m.index);
-    add('writing/index.html', 0, ch, m[0], before.includes('shift-mosaic') && !m[0].includes('shift-chapter-art') ? 'shift-chapter-art' : null);
+    add('writing/the-shift.html', 0, ch, m[0], before.includes('shift-mosaic') && !m[0].includes('shift-chapter-art') ? 'shift-chapter-art' : null);
   }
 }
 LESSONS.forEach((slug, i) => {
@@ -155,7 +155,7 @@ is. Only the drawings in the rows below change.
 let last = null;
 for (const r of rows) {
   const head = r.page === 'scripts/og.mjs' ? 'Share cards (scripts/og.mjs)'
-    : r.lesson === 0 ? 'Series landing (writing/index.html)'
+    : r.lesson === 0 ? 'Series landing (writing/the-shift.html)'
     : `Lesson ${r.lesson}, chapter ${r.chapter}: ${r.page.replace('writing/', '')}`;
   if (head !== last) {
     md += `\n## ${head}\n\n| Picture | Slot | Now | Level and export | Status | Alt |\n| --- | --- | --- | --- | --- | --- |\n`;

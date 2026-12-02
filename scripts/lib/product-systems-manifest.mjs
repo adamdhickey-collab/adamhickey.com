@@ -4,7 +4,7 @@
  *   node scripts/product-systems.mjs manifest           writes both files
  *   node scripts/product-systems.mjs manifest --check   writes nothing; exits 1 on any finding
  *
- * Reads every <img> under <main> in writing/index.html and the twelve
+ * Reads every <img> under <main> in writing/the-shift.html and the twelve
  * lessons, and the share pictures scripts/og.mjs names; matches each to the
  * registry; and writes img/writing/shift/product-systems/manifest.json (one
  * row per placement, plus the old -> new mapping, one row per artwork) and
@@ -73,9 +73,9 @@ export function manifest(argv) {
   };
 
   {
-    const t = fs.readFileSync(path.join(ROOT, 'writing/index.html'), 'utf8');
+    const t = fs.readFileSync(path.join(ROOT, 'writing/the-shift.html'), 'utf8');
     const main = t.slice(t.indexOf('<main'));
-    for (const m of main.matchAll(/<img\b[^>]*>/g)) place('writing/index.html', 0, m[0], attr(m[0], 'class') || 'shift-landing');
+    for (const m of main.matchAll(/<img\b[^>]*>/g)) place('writing/the-shift.html', 0, m[0], attr(m[0], 'class') || 'shift-landing');
   }
   LESSONS.forEach((slug, i) => {
     const page = `writing/${slug}.html`;
@@ -125,7 +125,7 @@ for the share pictures, chapter-engraving) original.
   md += '\n## Placements\n';
   let last = null;
   for (const r of rows) {
-    const h = r.page === 'scripts/og.mjs' ? 'Share cards (scripts/og.mjs)' : r.lesson ? `Lesson ${r.lesson}: ${r.page.replace('writing/', '')}` : 'Series landing (writing/index.html)';
+    const h = r.page === 'scripts/og.mjs' ? 'Share cards (scripts/og.mjs)' : r.lesson ? `Lesson ${r.lesson}: ${r.page.replace('writing/', '')}` : 'Series landing (writing/the-shift.html)';
     if (h !== last) { md += `\n### ${h}\n\n| Slot | File | Tag | Alt |\n| --- | --- | --- | --- |\n`; last = h; }
     md += `| ${r.slot} | \`${r.path.replace(BASE + '/', '')}\`${r.v ? ` ?v=${r.v}` : ''} | ${r.attrs} | ${r.alt ? r.alt.replace(/\|/g, '\\|').replace(/&rsquo;/g, '’') : '`""`'} |\n`;
   }

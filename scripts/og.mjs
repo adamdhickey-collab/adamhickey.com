@@ -99,7 +99,26 @@ const CARDS = {
      card in a feed already looks like the series it leads to; the kicker
      says where in the series it sits. The index takes the first chapter's
      (2026-11-16; until then each card showed a chapter's engraving). */
-  'writing': { kicker: 'Adam Hickey', title: 'The Shift: Product Design After the Interface', sub: 'Twelve short lessons on designing products with AI agents', image: 'img/writing/shift/product-systems/social/chapter-1.webp' },
+  /* Writing since 2026-12-02: the hub's card names both courses; The Shift's
+     landing took the card the index had, under its own slug. */
+  'writing': { kicker: 'Adam Hickey', title: 'Short courses on designing with AI', sub: 'Two series of twelve short lessons', image: 'img/writing/ux-training/social/chapter-1.webp' },
+  'the-shift': { kicker: 'Adam Hickey', title: 'The Shift: Product Design After the Interface', sub: 'Twelve short lessons on designing products with AI agents', image: 'img/writing/shift/product-systems/social/chapter-1.webp' },
+  /* UX Training (2026-12-02), in writing/ux-training/: the slug is the
+     page's own, prefixed, because img/og/ is one folder for the site. */
+  'ux-training': { kicker: 'Adam Hickey', title: 'UX Training: Designing for the AI Era', sub: 'Twelve practical lessons, each with a ten-minute exercise', image: 'img/writing/ux-training/social/chapter-1.webp' },
+  'ux-training-sources': { kicker: 'UX Training', title: 'Sources and course approach', sub: 'An annotated reading guide to the twelve lessons', image: 'img/writing/ux-training/social/chapter-3.webp' },
+  'ux-training-decide-whether-ai-belongs': { kicker: 'UX Training · lesson 1 of 12', title: 'Decide whether AI belongs in the product', image: 'img/writing/ux-training/social/chapter-1.webp' },
+  'ux-training-use-ai-in-research': { kicker: 'UX Training · lesson 2 of 12', title: 'Use AI in research without inventing users', image: 'img/writing/ux-training/social/chapter-1.webp' },
+  'ux-training-map-work-before-automating': { kicker: 'UX Training · lesson 3 of 12', title: 'Map the work before you automate it', image: 'img/writing/ux-training/social/chapter-1.webp' },
+  'ux-training-make-knowledge-usable-for-people-and-ai': { kicker: 'UX Training · lesson 4 of 12', title: 'Make knowledge usable for people and AI', image: 'img/writing/ux-training/social/chapter-2.webp' },
+  'ux-training-put-control-where-consequences-happen': { kicker: 'UX Training · lesson 5 of 12', title: 'Put control where consequences happen', image: 'img/writing/ux-training/social/chapter-2.webp' },
+  'ux-training-explain-uncertainty-and-failure-clearly': { kicker: 'UX Training · lesson 6 of 12', title: 'Explain uncertainty and failure clearly', image: 'img/writing/ux-training/social/chapter-2.webp' },
+  'ux-training-test-ai-and-experience': { kicker: 'UX Training · lesson 7 of 12', title: 'Test the AI and the experience', image: 'img/writing/ux-training/social/chapter-3.webp' },
+  'ux-training-measure-the-whole-job': { kicker: 'UX Training · lesson 8 of 12', title: 'Measure whether AI helps the whole job', image: 'img/writing/ux-training/social/chapter-3.webp' },
+  'ux-training-make-a-tradeoff-you-can-defend': { kicker: 'UX Training · lesson 9 of 12', title: 'Make a tradeoff you can defend', image: 'img/writing/ux-training/social/chapter-3.webp' },
+  'ux-training-give-ai-the-design-context-it-needs': { kicker: 'UX Training · lesson 10 of 12', title: 'Give AI the design context it needs', image: 'img/writing/ux-training/social/chapter-4.webp' },
+  'ux-training-prototype-the-next-question': { kicker: 'UX Training · lesson 11 of 12', title: 'Use prototypes to answer the next question', image: 'img/writing/ux-training/social/chapter-4.webp' },
+  'ux-training-design-for-after-launch': { kicker: 'UX Training · lesson 12 of 12', title: 'Design for what happens after launch', image: 'img/writing/ux-training/social/chapter-4.webp' },
   'what-changes-when-you-design-the-task-instead-of-the-app': { kicker: 'The Shift · lesson 1 of 12', title: 'Design the task, not the app', image: 'img/writing/shift/product-systems/social/chapter-1.webp' },
   'what-is-ux-for-when-agents-build-the-software': { kicker: 'The Shift · lesson 2 of 12', title: 'Agents build the software. UX decides what’s worth building.', image: 'img/writing/shift/product-systems/social/chapter-1.webp' },
   'how-do-you-write-design-quality-down-so-an-agent-can-use-it': { kicker: 'The Shift · lesson 3 of 12', title: 'Write design quality down so an agent can use it', image: 'img/writing/shift/product-systems/social/chapter-1.webp' },

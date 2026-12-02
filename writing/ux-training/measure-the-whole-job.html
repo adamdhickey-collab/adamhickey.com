@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BLY8X4YCNK"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", "G-BLY8X4YCNK");
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Measure whether AI helps the whole job: UX Training, Lesson 8 | Adam Hickey</title>
+  <meta name="description" content="An AI feature can produce an answer quickly and still make the work slower. Someone has to check the answer, correct it, and deal with its consequences. Measure that whole journey. Otherwise, the dashboard can celebrate time the product has simply moved somewhere else. Lesson 8 of UX Training, a free twelve-lesson course on designing for the AI era." />
+
+  <link rel="canonical" href="https://adamhickey.com/writing/ux-training/measure-the-whole-job.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://adamhickey.com/writing/ux-training/measure-the-whole-job.html" />
+  <meta property="og:title" content="Measure whether AI helps the whole job: UX Training, Lesson 8 | Adam Hickey" />
+  <meta property="og:description" content="An AI feature can produce an answer quickly and still make the work slower. Someone has to check the answer, correct it, and deal with its consequences. Measure that whole journey. Otherwise, the dashboard can celebrate time the product has simply moved somewhere else. Lesson 8 of UX Training, a free twelve-lesson course on designing for the AI era." />
+  <meta property="og:image" content="https://adamhickey.com/img/og/ux-training-measure-the-whole-job.jpg?v=1" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- UX Training (2026-12-02): an independent course in twelve lessons.
+       The author and publisher point at the homepage's Person by @id, as
+       every article's do. -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "@id": "https://adamhickey.com/writing/ux-training/measure-the-whole-job.html#article",
+          "headline": "Measure whether AI helps the whole job",
+          "description": "An AI feature can produce an answer quickly and still make the work slower. Someone has to check the answer, correct it, and deal with its consequences. Measure that whole journey. Otherwise, the dashboard can celebrate time the product has simply moved somewhere else. Lesson 8 of UX Training, a free twelve-lesson course on designing for the AI era.",
+          "url": "https://adamhickey.com/writing/ux-training/measure-the-whole-job.html",
+          "mainEntityOfPage": "https://adamhickey.com/writing/ux-training/measure-the-whole-job.html",
+          "image": "https://adamhickey.com/img/og/ux-training-measure-the-whole-job.jpg?v=1",
+          "datePublished": "2026-12-02",
+          "dateModified": "2026-12-02",
+          "author": {
+            "@id": "https://adamhickey.com/#adam"
+          },
+          "publisher": {
+            "@id": "https://adamhickey.com/#adam"
+          },
+          "isPartOf": {
+            "@id": "https://adamhickey.com/writing/ux-training/index.html#page"
+          },
+          "about": [
+            {
+              "@type": "Thing",
+              "name": "AI product design"
+            },
+            {
+              "@type": "Thing",
+              "name": "UX process"
+            }
+          ],
+          "inLanguage": "en"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "https://adamhickey.com/writing/ux-training/measure-the-whole-job.html#breadcrumb",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://adamhickey.com/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Writing",
+              "item": "https://adamhickey.com/writing/index.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "UX Training",
+              "item": "https://adamhickey.com/writing/ux-training/index.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "name": "Measure whether AI helps the whole job",
+              "item": "https://adamhickey.com/writing/ux-training/measure-the-whole-job.html"
+            }
+          ]
+        }
+      ]
+    }
+  </script>
+  <link rel="icon" href="../../img/favicon-32.png?v=5" sizes="32x32" type="image/png" />
+  <link rel="icon" href="../../img/icon-192.png?v=5" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="../../img/apple-touch-icon.png?v=5" />
+  <meta name="color-scheme" content="light" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;1,400&family=Montserrat:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="../../color.css?v=17" />
+  <link rel="stylesheet" href="../../shell.css?v=7" />
+  <link rel="stylesheet" href="../../type.css?v=9" />
+  <link rel="stylesheet" href="../../style.css?v=20261201a" />
+  <link rel="stylesheet" href="../../site-nav.css?v=20261030b" />
+  <link rel="stylesheet" href="../../read-aloud.css?v=7" />
+  <link rel="stylesheet" href="../shift.css?v=60" />
+  <link rel="stylesheet" href="course.css?v=1" />
+  <script src="../../site-nav.js?v=20260906a" defer></script>
+  <script src="../../read-aloud.js?v=7" defer></script>
+  <script src="../../writing.js?v=20261030a" defer></script>
+  <script src="../shift.js?v=3" defer></script>
+  <!-- The header logo plays a one-shot reveal clip on load and fades out
+       over the static mark as it finishes. The class is set here, before
+       first paint, so the static mark never flashes ahead of the animation;
+       anything that stops the clip from running puts the static mark
+       straight back. The 1.2s deadline is the slow-fetch case: rather than
+       leave the header empty while the clip arrives, or pop it in half a
+       second late, this load simply keeps the static mark and skips the
+       animation. -->
+  <script>
+    (function () {
+      var el = document.documentElement;
+      try {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var probe = document.createElement('video');
+        if (!probe.canPlayType || !probe.canPlayType('video/mp4')) return;
+      } catch (e) { return; }
+      el.classList.add('logo-reveal');
+      document.addEventListener('DOMContentLoaded', function () {
+        var v = document.querySelector('.logo-video');
+        if (!v) { el.classList.remove('logo-reveal'); return; }
+        /* Hand the header back to the static mark, hard: the clip goes and
+           the mark is standing. This is the whole story for a clip that
+           never ran, and the last step of one that did. Removing the clip
+           rather than leaving it paused is what keeps the logo on screen: a
+           backgrounded page can have its paused video's decoded frame
+           dropped, and the element would come back empty. */
+        var done = false;
+        var finish = function () {
+          done = true;
+          el.classList.remove('logo-reveal', 'logo-playing', 'logo-settled');
+          try { v.pause(); } catch (e) {}
+        };
+        /* The soft landing. The mark has been painted under the clip since
+           its first frame, so this fades the clip out over it, then removes
+           it. It begins a tenth of a second before the clip ends, on the
+           last frames, which is where the clip has finished moving: the
+           letters are still sliding into place at 1.6s, and a fade that
+           started there would ghost two positions. Beginning just ahead of
+           the end also gets in front of the blank some browsers paint at
+           end of stream; ended is the fallback trigger. */
+        var LEAD = 0.1;
+        var settle = function () {
+          if (done || el.classList.contains('logo-settled')) return;
+          el.classList.add('logo-settled');
+          v.addEventListener('transitionend', finish);
+          setTimeout(finish, 400);
+        };
+        var armed = true;
+        var giveUp = function () { if (armed) { armed = false; finish(); } };
+        /* Once a frame is actually on screen the animation is committed and
+           the start deadline stops applying. The mark goes on under the clip
+           at the same moment; the clip is opaque and fills the same box, so
+           nothing visible changes, and a dropped frame from here on shows
+           the mark rather than a hole. requestVideoFrameCallback fires when
+           a frame has been presented, which is the guarantee that matters;
+           without it, playing plus a paint is the closest approximation. */
+        var onFrame = function (now, meta) {
+          if (done) return;
+          armed = false;
+          el.classList.add('logo-playing');
+          if (meta && v.duration && meta.mediaTime >= v.duration - LEAD) { settle(); return; }
+          if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(onFrame);
+        };
+        if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(onFrame);
+        else v.addEventListener('playing', function () { requestAnimationFrame(onFrame); });
+        v.addEventListener('error', giveUp);
+        v.addEventListener('ended', settle);
+        /* Backgrounded mid-clip the animation is already missed, so finish
+           rather than leave a half-played video holding the header. */
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) finish();
+        });
+        var p = v.play();
+        if (p && p.catch) p.catch(giveUp);
+        setTimeout(giveUp, 1200);
+        /* Backstop for a clip that starts and then stalls without ever
+           firing ended: the clip runs two seconds, so by three it is over
+           one way or another. */
+        setTimeout(finish, 3000);
+      });
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <nav class="site-nav" aria-label="Site">
+    <div class="nav-inner">
+      <a href="../../index.html" class="logo-btn" aria-label="Adam Hickey, back to the homepage">
+        <span class="logo-mark">
+          <img src="../../img/site/adam-logo.svg" alt="Adam Hickey" class="logo-img" width="408" height="131" />
+          <video class="logo-video" tabindex="-1" src="../../img/site/logo-reveal.mp4?v=3"
+                 width="896" height="288" autoplay muted playsinline
+                 preload="auto" aria-hidden="true"></video>
+        </span>
+      </a>
+      <ul class="nav-links" id="nav-links" aria-label="Site sections">
+        <li><a href="../../index.html#case-studies">Work</a></li>
+        <li><a href="../../how-i-work.html">How I Work</a></li>
+        <li><a href="../index.html" aria-current="true">Writing</a></li>
+        <li><a href="../../lab/index.html">Lab</a></li>
+        <li><a href="../../index.html#about">About</a></li>
+        <li><a href="../../index.html#contact">Contact</a></li>
+        <li class="nav-links-social"><a href="https://www.linkedin.com/in/adamdhickey/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="mailto:adam@adamhickey.com" class="icon-link" aria-label="Email Adam Hickey">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span class="icon-link-label">Email</span>
+        </a>
+        <a href="https://www.linkedin.com/in/adamdhickey/" target="_blank" rel="noopener noreferrer" class="icon-link nav-social" aria-label="Visit Adam Hickey's LinkedIn profile">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+          <span class="icon-link-label">LinkedIn</span>
+        </a>
+        <button type="button" class="icon-link nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open the site sections menu">
+          <svg class="nav-toggle-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          <svg class="nav-toggle-close" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <span class="icon-link-label">Menu</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- The progress line: writing.js scales it as the reader moves through
+       the lesson. Fixed under the nav, no text, nothing to force. -->
+  <div class="writing-progress" aria-hidden="true"></div>
+
+  <main id="main" class="shift-lesson shift-ch-3 uxt-lesson">
+    <!-- UX TRAINING, LESSON 8 OF 12 (2026-12-02). Generated once from the
+         course manuscript; edit this page directly from here on. The
+         practice case is fictional and the page says so; the course
+         approach (sources.html) carries the independent-course note. -->
+    <header class="case-hero">
+      <div class="container case-wide">
+        <nav class="shift-series" aria-label="Lessons in UX Training">
+          <p class="shift-series-label"><a href="index.html">UX Training, a 12-lesson course: Prove it helps</a></p>
+          <div class="shift-jump">
+            <a class="shift-step" href="test-ai-and-experience.html" aria-label="Previous lesson: Test the AI and the experience"><span aria-hidden="true">&larr;</span></a>
+            <ol class="shift-strip">
+              <li class="is-done"><a href="decide-whether-ai-belongs.html" aria-label="Lesson 1: Decide whether AI belongs in the product"></a></li><li class="is-done"><a href="use-ai-in-research.html" aria-label="Lesson 2: Use AI in research without inventing users"></a></li><li class="is-done"><a href="map-work-before-automating.html" aria-label="Lesson 3: Map the work before you automate it"></a></li><li class="is-done"><a href="make-knowledge-usable-for-people-and-ai.html" aria-label="Lesson 4: Make knowledge usable for people and AI"></a></li><li class="is-done"><a href="put-control-where-consequences-happen.html" aria-label="Lesson 5: Put control where consequences happen"></a></li><li class="is-done"><a href="explain-uncertainty-and-failure-clearly.html" aria-label="Lesson 6: Explain uncertainty and failure clearly"></a></li><li class="is-done"><a href="test-ai-and-experience.html" aria-label="Lesson 7: Test the AI and the experience"></a></li><li class="is-here"><a href="measure-the-whole-job.html" aria-current="page" aria-label="Lesson 8: Measure whether AI helps the whole job"></a></li><li><a href="make-a-tradeoff-you-can-defend.html" aria-label="Lesson 9: Make a tradeoff you can defend"></a></li><li><a href="give-ai-the-design-context-it-needs.html" aria-label="Lesson 10: Give AI the design context it needs"></a></li><li><a href="prototype-the-next-question.html" aria-label="Lesson 11: Use prototypes to answer the next question"></a></li><li><a href="design-for-after-launch.html" aria-label="Lesson 12: Design for what happens after launch"></a></li>
+            </ol>
+            <a class="shift-step" href="make-a-tradeoff-you-can-defend.html" aria-label="Next lesson: Make a tradeoff you can defend"><span aria-hidden="true">&rarr;</span></a>
+          </div>
+        </nav>
+        <div class="shift-hero-grid">
+          <div>
+          <p class="case-kicker">Lesson 8 of 12 &middot; 5 min read</p>
+          <h1 class="case-title">Measure whether AI helps the whole job</h1>
+          <p class="build-dek"><mark>An AI feature can produce an answer quickly and still make the work slower.</mark> Someone has to check the answer, correct it, and deal with its consequences. Measure that whole journey.</p>
+          <p class="build-hero-act" data-read-aloud="skip after"></p>
+          </div>
+          <figure class="shift-hero-figure">
+            <img class="shift-hero-art" src="../../img/writing/ux-training/diagrams/lesson-08.png?v=1" width="1600" height="588" alt="Diagram: the whole task is a short generate step followed by longer verify and correct steps; its measures are useful outcomes, missed errors, checking effort, and appropriate reliance." decoding="async" />
+            <figcaption class="shift-hero-caption">Fast generation can still leave a slow job.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </header>
+    <div class="shift-terms-band">
+      <div class="container case-narrow">
+        <aside class="shift-terms" aria-labelledby="shift-terms-label">
+          <p class="shift-terms-label" id="shift-terms-label">Three terms first</p>
+          <dl>
+            <div><dt>Outcome metric</dt><dd>A measure of the result someone needs, such as resolving an order correctly.</dd></div>
+            <div><dt>Guardrail metric</dt><dd>A measure watched alongside improvement, so gains do not conceal an unacceptable cost.</dd></div>
+            <div><dt>Appropriate reliance</dt><dd>Using AI help when it is useful and questioning or rejecting it when it is wrong.</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </div>
+
+    <section class="case-section case-overview">
+      <div class="container case-narrow">
+        <div class="writing-measure">
+          <p class="uxt-objective"><span class="uxt-objective-label">The skill</span> Choose measures that reveal whether AI improves completed work after checking, correction, and recovery are included.</p>
+          <p>Otherwise, the dashboard can celebrate time the product has simply moved somewhere else.</p>
+
+          <h2 id="start-the-clock-where-the-work-starts">Start the clock where the work starts</h2>
+          <p>In our fictional purchasing workflow, a coordinator investigates a late supplier order. The AI drafts a recommendation in seconds. That is one event. The job ends when a workable response is agreed, recorded, and communicated to the people affected.</p>
+          <p>Define the outcome before choosing events to track. The <a href="https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/" target="_blank" rel="noopener noreferrer">Goals–Signals–Metrics process</a> from Rodden, Hutchinson, and Fu connects a product goal to observable evidence and then to a measure.</p>
+          <p>Here, the goal is a correct, timely resolution that does not create another exception.</p>
+          <p>Track active work separately from elapsed time. Reading, checking, editing, and correcting are work. Waiting for a supplier is elapsed time. Combining them would make it difficult to tell which part of the experience a design change improved.</p>
+          <p>Compare the AI-assisted process with the current process using comparable case types and user experience levels. Define correct resolution with a domain expert. Count unresolved cases explicitly; measuring only completed cases hides the work that became stuck.</p>
+
+          <h2 id="measure-the-quality-of-the-persons-decision">Measure the quality of the person’s decision</h2>
+          <p>Pair an outcome measure with a countermeasure. For example: correct resolutions within the agreed window, alongside cases reopened because of an avoidable error. Define the window, eligible cases, exclusions, and reviewer so the numbers mean the same thing each time.</p>
+          <p>A high acceptance rate does not establish usefulness. A coordinator might accept a convincing recommendation despite a conflicting supplier message. Acceptance could rise while decision quality falls. A rejection might show that the person caught a problem.</p>
+          <p>In <a href="https://www.microsoft.com/en-us/research/publication/does-the-whole-exceed-its-parts-the-effect-of-ai-explanations-on-complementary-team-performance/" target="_blank" rel="noopener noreferrer">a CHI 2021 study of human–AI decisions</a>, explanations increased acceptance without improving complementary performance in the tested tasks. Treat this as a reason to test reliance, rather than a universal claim that explanations fail.</p>
+          <p>Include useful recommendations and plausible mistakes in controlled studies. Observe whether people distinguish them and reach sound final decisions. Review sampled outcomes and investigate recurring corrections in live work. Neither satisfaction alone nor a thumbs-up button can answer that question.</p>
+          <figure class="writing-figure">
+            <figcaption>Two ways to judge an AI recommendation</figcaption>
+            <div class="writing-split">
+              <div>
+                <p class="writing-split-head">Output activity</p>
+                <ul>
+                  <li>How quickly the answer appeared</li>
+                  <li>How often users accepted it</li>
+                  <li>How many drafts were generated</li>
+                </ul>
+              </div>
+              <div>
+                <p class="writing-split-head">Completed work</p>
+                <ul>
+                  <li>Time spent reaching a correct resolution</li>
+                  <li>Useful advice accepted and mistakes caught</li>
+                  <li>Rework and unresolved cases afterward</li>
+                </ul>
+              </div>
+            </div>
+          </figure>
+
+          <h2 id="connect-the-result-to-a-decision">Connect the result to a decision</h2>
+          <p>Agree what you will do with the evidence. Improve the evidence display or narrow the feature if checking effort offsets drafting gains. Investigate rework in difficult cases before expanding access. Consider causes beyond the model.</p>
+          <p><a href="https://www.gov.uk/service-manual/measuring-success/how-to-set-performance-metrics-for-your-service" target="_blank" rel="noopener noreferrer">GOV.UK’s measurement guidance</a> combines performance data with user research. Logs can locate a change; observation can help explain it. Changes in case mix, staffing, or policy can also affect results, so a before-and-after difference alone does not establish causation.</p>
+          <p>Record uncertainty alongside improvement. Report who participated, which work was measured, and what remains outside the evidence. A small exploratory study can reveal checking problems without supporting a precise claim about the entire workforce’s productivity.</p>
+          <p>When estimating value, include operating, maintenance, training, and correction costs. <a href="https://www.nngroup.com/articles/calculating-roi-design-projects/" target="_blank" rel="noopener noreferrer">NN/g’s ROI guidance</a> stresses transparent assumptions. Recovered staff time is potential capacity; it becomes a cash saving only when an actual cost changes.</p>
+
+          <p><mark>Judge AI by the work people finish, including the checking and repair that its output creates.</mark></p>
+
+          <details class="uxt-deeper">
+            <summary><span class="uxt-deeper-label">Go deeper</span><span class="uxt-deeper-title">A simple value estimate needs its assumptions beside it</span><svg class="disclosure-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="uxt-deeper-body">
+              <p>Suppose a hypothetical team handles 240 comparable cases each month. An adequately designed comparison estimates that the new workflow saves three minutes of active work per case after verification and correction.</p>
+              <p>That would release 12 hours monthly: 240 × 3 ÷ 60. It does not establish that payroll falls by 12 hours, or that demand will remain at 240 cases.</p>
+              <p>State whether the time estimate includes failed attempts, unusually difficult cases, and work transferred to another team. The example numbers are invented for practice, not research results.</p>
+              <p>For a monetary estimate, identify a defensible value for that capacity and subtract relevant implementation and ongoing costs over the same period. Show a range when time saved, adoption, or case volume is uncertain.</p>
+              <p>Keep incident costs and service quality visible even when they are difficult to price. A useful proposal might be to test whether the released capacity reduces the exception backlog.</p>
+              <p>That gives the business a result it can verify without pretending that a faster draft has already produced financial return.</p>
+              <p>Felt speed and measured speed can disagree. In <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener noreferrer">METR’s 2025 trial</a>, 16 experienced developers took 19% longer with AI on their own projects, yet believed they had been faster. METR now marks that study as out of date.</p>
+              <p>Quality can fall where speed rises. In <a href="https://mitsloan.mit.edu/sites/default/files/2023-10/SSRN-id4573321.pdf" target="_blank" rel="noopener noreferrer">a 2023 field experiment</a> with 758 consultants, GPT-4 helped on tasks inside its abilities and lowered correct answers on one task outside them.</p>
+            </div>
+          </details>
+
+          <section class="uxt-exercise" aria-labelledby="exercise">
+            <h2 id="exercise">Exercise: write a measurement agreement</h2>
+            <p class="uxt-exercise-meta">About 10 minutes &middot; The practice case: a fictional purchasing coordinator and a late supplier order</p>
+            <p>For the supplier-order assistant, define one measure that would justify continuing the pilot and one that could stop expansion.</p>
+            <ol class="uxt-steps">
+              <li>Name the completed user outcome and the comparison process.</li>
+              <li>Define the denominator, time window, and treatment of unresolved cases.</li>
+              <li>Add verification effort and one quality guardrail.</li>
+              <li>Write the decision the team will make when it reviews the results.</li>
+            </ol>
+            <details class="uxt-example">
+              <summary><span class="uxt-example-label">See a worked example</span><svg class="disclosure-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <div class="uxt-example-body">
+                <p>Outcome: proportion of eligible order exceptions resolved correctly within two working days, assessed after every case has had its full outcome window. Show unresolved and excluded cases separately. Compare like case types with the current process.</p>
+                <p>Also measure active checking time and avoidable reopenings. Expand only after agreed quality criteria hold; set those criteria with operations before the pilot.</p>
+                <p class="uxt-example-note">A worked example for a fictional case. Its numbers and details are invented for practice.</p>
+              </div>
+            </details>
+          </section>
+
+          <section class="shift-check" aria-labelledby="check-yourself">
+            <h2 id="check-yourself">Check yourself</h2>
+            <details class="shift-q">
+              <summary><span class="shift-q-num" aria-hidden="true">1</span><span class="shift-q-text">Acceptance increases, but incorrect resolutions also increase. Is the feature improving?</span><svg class="disclosure-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <p>Acceptance alone cannot establish improvement. Review final outcomes and how well people distinguish useful recommendations from mistakes.</p>
+            </details>
+            <details class="shift-q">
+              <summary><span class="shift-q-num" aria-hidden="true">2</span><span class="shift-q-text">Does saving 12 staff hours prove an equivalent cash saving?</span><svg class="disclosure-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <p>No. It estimates released capacity. Cash savings require an actual reduction in costs, with implementation and operating costs included.</p>
+            </details>
+          </section>
+
+          <section class="uxt-sources" aria-labelledby="sources">
+            <h2 id="sources">Sources</h2>
+            <ul class="uxt-source-list">
+              <li><a href="https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/" target="_blank" rel="noopener noreferrer">Measuring the User Experience on a Large Scale: User-Centered Metrics for Web Applications</a><span class="uxt-source-meta">Rodden, Hutchinson, and Fu, CHI 2010 &middot; Research study</span><span class="uxt-source-note">The framework’s coauthor distinguishes experience categories from the Goals–Signals–Metrics process. This lesson adapts that process to an AI-assisted task.</span></li>
+              <li><a href="https://www.microsoft.com/en-us/research/publication/does-the-whole-exceed-its-parts-the-effect-of-ai-explanations-on-complementary-team-performance/" target="_blank" rel="noopener noreferrer">Does the Whole Exceed its Parts? The Effect of AI Explanations on Complementary Team Performance</a><span class="uxt-source-meta">Microsoft Research / CHI 2021 &middot; Research study</span><span class="uxt-source-note">Primary research on three datasets. Its findings support testing appropriate reliance; they do not establish how every explanation or modern model performs.</span></li>
+              <li><a href="https://www.gov.uk/service-manual/measuring-success/how-to-set-performance-metrics-for-your-service" target="_blank" rel="noopener noreferrer">How to set performance metrics for your service</a><span class="uxt-source-meta">GOV.UK Service Manual &middot; Standard or public-sector guidance</span><span class="uxt-source-note">Supports deriving metrics from service purpose and combining measurement with research and contextual information.</span></li>
+              <li><a href="https://www.nngroup.com/articles/calculating-roi-design-projects/" target="_blank" rel="noopener noreferrer">Calculating ROI for Design Projects in 4 Steps</a><span class="uxt-source-meta">Nielsen Norman Group &middot; Practitioner guidance</span><span class="uxt-source-note">Supports linking experience measures to business value and reporting assumptions transparently. All calculations in this lesson are original hypothetical examples.</span></li>
+              <li><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener noreferrer">Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity</a><span class="uxt-source-meta">METR, 2025 &middot; Research study</span><span class="uxt-source-note">Randomized trial, 16 developers, 246 tasks: 19% slower with AI while expecting to be faster. A snapshot of early-2025 tools; METR has since updated its method.</span></li>
+              <li><a href="https://mitsloan.mit.edu/sites/default/files/2023-10/SSRN-id4573321.pdf" target="_blank" rel="noopener noreferrer">Navigating the Jagged Technological Frontier</a><span class="uxt-source-meta">Dell’Acqua et al., Harvard Business School working paper, 2023 &middot; Research study</span><span class="uxt-source-note">Field experiment, 758 consultants, one firm, GPT-4: gains inside the frontier, 19 percentage points fewer correct answers on the one task outside it.</span></li>
+            </ul>
+            <p class="uxt-sources-more">Every source in the course, with its lessons: <a href="sources.html">the reading guide</a>.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="case-footer">
+    <div class="container case-narrow">
+      <a class="build-next shift-next" href="make-a-tradeoff-you-can-defend.html">
+        <span class="shift-next-text">
+          <span class="build-next-eyebrow">Next, lesson 9</span>
+          <span class="build-next-title">Make a tradeoff you can defend &rarr;</span>
+        </span>
+        <img class="shift-next-art" src="../../img/writing/ux-training/diagrams/lesson-09.png?v=1" width="1600" height="588" alt="" loading="lazy" decoding="async" />
+      </a>
+      <a class="btn-back" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        Back to UX Training
+      </a>
+    </div>
+  </footer>
+</body>
+</html>
