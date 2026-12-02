@@ -296,13 +296,13 @@
           <h2 id="start-with-the-objects-the-decision-depends-on">Start with the objects the decision depends on</h2>
           <p>In our fictional purchasing example, a coordinator asks, “Can we accept the supplier’s new delivery date?” A useful answer needs several distinct objects: the order, the supplier’s latest message, the delivery commitment, and the applicable approval rule.</p>
           <p>Putting all four into a folder named “Purchasing” does little to explain their relationships.</p>
-          <p>Define those objects before drawing the chat. Which identifier connects a message to its order? Does “delivery date” mean the supplier’s estimate or the date the customer was promised? Can an order contain several shipments?</p>
+          <p><strong>Define those objects before drawing the chat</strong>. Which identifier connects a message to its order? Does “delivery date” mean the supplier’s estimate or the date the customer was promised? Can an order contain several shipments?</p>
           <p>These are design questions with consequences for both the interface and the information passed to AI.</p>
           <p>NN/g’s <a href="https://www.nngroup.com/articles/context-architecture/" target="_blank" rel="noopener noreferrer">context architecture guidance</a> extends IA work to the labels, relationships, and priorities surrounding AI. For this example, a small shared vocabulary could distinguish a proposed date, an accepted date, and a customer commitment.</p>
           <p>That vocabulary should appear in records, source labels, and the answer itself.</p>
 
           <h2 id="make-authority-and-freshness-visible">Make authority and freshness visible</h2>
-          <p>A search result matching the question is only a candidate source. Ask who owns it, what it applies to, when it took effect, and whether something supersedes it. “Last opened today” does not establish that a policy is current.</p>
+          <p><strong>A search result matching the question is only a candidate source</strong>. Ask who owns it, what it applies to, when it took effect, and whether something supersedes it. “Last opened today” does not establish that a policy is current.</p>
           <p>A recent supplier email may update an estimate without changing the contract.</p>
           <p>For the imagined order, the assistant could show “Supplier estimate: 18 June, email received today” beside “Customer commitment: 14 June, confirmed order.” The disagreement stays visible.</p>
           <p>The product needs an explicit rule for resolving conflicting sources or asking the responsible person; a polished summary should not silently make that decision.</p>
@@ -334,7 +334,7 @@
           <p>Microsoft’s <a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview" target="_blank" rel="noopener noreferrer">RAG documentation</a> names query understanding, multiple data sources, limited context, and access control among its distinct challenges.</p>
           <p>Treat an answer failure as something to investigate: did retrieval miss the right record, retrieve the wrong version, or supply good evidence that the answer misinterpreted?</p>
           <p>Build a small set of realistic questions with expected evidence. Include shorthand, a renamed supplier, a superseded policy, and a question the available records cannot answer. Inspect what was retrieved before judging the final prose.</p>
-          <p>Record missing evidence separately from incorrect interpretation so the team fixes the right part.</p>
+          <p><strong>Record missing evidence separately from incorrect interpretation</strong> so the team fixes the right part.</p>
           <p>Keep a direct route to the underlying records. <a href="https://www.nngroup.com/articles/ia-vs-navigation/" target="_blank" rel="noopener noreferrer">IA and navigation are connected but distinct</a>; adding a conversational entry point still leaves the work of organizing information.</p>
           <p>A person should be able to recover when the assistant cannot find the answer.</p>
 
