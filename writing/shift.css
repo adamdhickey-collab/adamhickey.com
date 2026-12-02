@@ -1231,6 +1231,36 @@ a.shift-card:focus-visible { outline: 2px solid var(--color-focus-ring); outline
 }
 .shift-band .course-pair { margin-top: 0; }
 
+/* The pair, compact (owner, 2026-12-02), on the homepage and the hub:
+   each drawing at half the column on its own tea ground, beside the
+   course's name and subtitle, so a course reads as one row of picture and
+   name over its sentence, its chapters on the hub, and its button. The
+   row grid drops to four rows, the top, the sentence, the chapters and
+   the button; the homepage leaves the chapters' row empty, and the
+   buttons still share a line. */
+.course-pair--compact .course-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  /* From the top, so the two names share a line when one subtitle wraps. */
+  align-items: start;
+}
+.course-pair--compact .course-art {
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-tea-light);
+  /* Tea on warm is 1.09:1, so the tile takes a card's edge (COLOR.md, Lines). */
+  border: 1px solid var(--rule-card);
+  border-radius: var(--radius-xl);
+}
+.course-pair--compact .course-head { padding-top: var(--space-sm); }
+.course-pair--compact .course-desc { margin-top: var(--space-lg); }
+.course-pair--compact .course-cta { margin-top: var(--space-lg); }
+@media (min-width: 48rem) {
+  .course-pair--compact { grid-template-rows: repeat(4, auto); }
+  .course-pair--compact .course-col { grid-row: span 4; }
+}
+
 /* The hub lists each course's four chapters under its sentence: a door
    per chapter, and, on The Shift's side, the landing place for the old
    writing/index.html#chapter-N addresses when no script forwards them. */
