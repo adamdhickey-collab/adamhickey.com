@@ -150,6 +150,13 @@ test('scenarios: small viewport and large text change the frame and put it back'
   await scenario('Default'); eq((await frame())[1], '16px', 'restored text'); eq((await frame())[0] > 600, true, 'restored width');
 });
 
+test('scenarios: 320 pixels with text at 200 percent scrolls nowhere, in every alternative', async ({ page, settle }) => {
+  for (const alt of ['classic', 'focus', 'signal']) for (const route of ['/', '/payments', '/payments/PAY-2041']) {
+    await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=screens&alt=${alt}&vp=small&scale=2&route=${encodeURIComponent(route)}`); await settle(800);
+    eq(await page.frameLocator('.wb-iframe').first().locator('html').evaluate((el) => el.scrollWidth - el.clientWidth), 0, `${alt} ${route} overflow`);
+  }
+});
+
 test('scenarios: a custom combination is named, linked, and restored from the link', async ({ page, nav, settle, appText }) => {
   await nav('Scenarios');
   await page.getByLabel('Person').selectOption('restricted'); await settle();
@@ -185,16 +192,79 @@ test('compare: synced frames follow each other, independent ones do not', async 
 test('compare: evaluation exports, and nothing is scored or chosen for you', async ({ page, nav, settle }) => {
   await nav('Design alternatives'); await settle(600);
   const copyIt = async () => { const [d] = await Promise.all([page.waitForEvent('download'), page.locator('.wb-panel').getByRole('button', { name: 'Download .md' }).click()]); return fs.readFileSync(await d.path(), 'utf8'); };
+  eq(await page.locator('.wb-inspector').isVisible(), false, 'the previews get the room: the inspector starts closed');
+  await page.locator('.wb-bar').getByLabel('Right alternative').selectOption('signal'); await settle(900);
+  await page.getByRole('button', { name: 'Record what you saw' }).click(); await settle(200);
+  eq(await page.evaluate(() => document.activeElement.tagName), 'TEXTAREA', 'focus lands on the first observation');
   let md = await copyIt();
-  has(md, 'Not chosen yet.'); has(md, '| Clarity | Not rated | Not rated |');
-  eq(await page.locator('.wb-criterion legend').allInnerTexts(), ['Clarity', 'Usability', 'Accessibility', 'Consistency', 'Efficiency', 'Error recovery', 'Fit for the person'], 'criteria');
+  has(md, 'Not chosen yet.'); has(md, 'Nothing recorded yet.');
+  /* Observations and the task's questions come before the general criteria. */
+  const order = await page.locator('.wb-panel').evaluate((el) => [...el.querySelectorAll('h2, summary')].map((x) => x.textContent));
+  eq(order, ['What you saw', 'Questions for this task', 'Direction', 'Broader criteria (7)'], 'order of the evaluation');
+  await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Record' }).fill('The change is below the line items.');
+  await page.getByRole('radiogroup', { name: 'Does the reviewer meet the bank change before they can approve?, A, Record' }).getByLabel('No', { exact: true }).check();
+  await page.locator('.wb-panel summary').click();
+  eq(await page.locator('.wb-more .wb-criterion legend').allInnerTexts(), ['Clarity', 'Usability', 'Accessibility', 'Consistency', 'Efficiency', 'Error recovery', 'Fit for the person'], 'criteria');
   await page.getByRole('radiogroup', { name: 'Clarity, A, Record' }).getByLabel('Mixed').check();
-  await page.getByRole('radiogroup', { name: 'Preferred direction' }).getByLabel('C, Triage').check();
+  eq(await page.getByRole('radiogroup', { name: 'Direction' }).getByRole('radio').count(), 6, 'three alternatives, a combination, another iteration, or not yet');
+  await page.getByRole('radiogroup', { name: 'Direction' }).getByLabel('C, Triage').check();
   await page.getByLabel('Why').fill('The exception is the reason someone is looking.');
   md = await copyIt();
-  has(md, '| Clarity | Mixed | Not rated |'); has(md, '**C, Triage.** The exception is the reason someone is looking.');
+  has(md, '### In: Default · Pane width · 100% text'); has(md, '**A, Record.** The change is below the line items.');
+  has(md, '| Does the reviewer meet the bank change before they can approve? | No | Not checked |');
+  has(md, '| Clarity | Mixed | Not checked |'); has(md, '**C, Triage.** The exception is the reason someone is looking.');
   await page.getByRole('button', { name: 'Record as a decision' }).click(); await settle(200);
-  eq(await page.getByLabel('Title').inputValue(), 'Payment review follows Triage', 'decision seeded');
+  eq(await page.getByLabel('Title').inputValue(), 'Direction: C, Triage', 'decision seeded');
+  const seen = await page.getByLabel('What was observed').inputValue();
+  has(seen, 'In Default · Pane width · 100% text, A, Record: The change is below the line items.', 'evidence carried into the decision');
+  has(seen, 'Record: no', 'answers carried into the decision');
+  not(await page.getByLabel('Alternatives considered').inputValue(), 'B, Queue', 'only the alternatives that were reviewed');
+  await page.getByRole('button', { name: 'Open the review' }).click(); await settle(500);
+  eq(await page.locator('.wb-iframe').count(), 2, 'the decision links back to its review');
+});
+
+test('compare: a review belongs to its conditions, and each condition keeps its own', async ({ page, nav, scenario, settle }) => {
+  await nav('Design alternatives'); await settle(600);
+  eq(await page.locator('.wb-cond').getByRole('combobox').count(), 6, 'scenario, its four parts, and text size, over the previews');
+  await page.getByRole('button', { name: 'Record what you saw' }).click(); await settle(200);
+  const clarity = page.getByRole('radiogroup', { name: 'Clarity, A, Record' });
+  await page.locator('.wb-panel summary').click();
+  await clarity.getByLabel('Strong').check();
+  await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Record' }).fill('Reads well with a full queue.');
+  /* Change the scenario without leaving the comparison. */
+  await scenario('Empty state'); await settle(400);
+  has(await page.locator('.wb-cond-now').innerText(), 'Empty state · Pane width · 100% text');
+  eq(await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Record' }).inputValue(), '', 'the observation did not follow into another scenario');
+  await page.locator('.wb-panel summary').click();
+  eq(await clarity.getByLabel('Not checked').isChecked(), true, 'nor did the rating');
+  has(await page.locator('.wb-panel').innerText(), 'Also reviewed');
+  has(await page.locator('.wb-cond').innerText(), '1 set of conditions reviewed');
+  await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Record' }).fill('Says nothing is waiting.');
+  const [d] = await Promise.all([page.waitForEvent('download'), page.locator('.wb-panel').getByRole('button', { name: 'Download .md' }).click()]);
+  const md = fs.readFileSync(await d.path(), 'utf8');
+  const full = md.indexOf('### In: Default · Pane width · 100% text'); const empty = md.indexOf('### In: Empty state · Pane width · 100% text');
+  eq(full > 0 && empty > full, true, 'both conditions are in the export, each under its own name');
+  has(md.slice(full, empty), 'Reads well with a full queue.'); has(md.slice(full, empty), '| Clarity | Strong |'); has(md.slice(empty), 'Says nothing is waiting.');
+  not(md.slice(empty), 'Strong', 'the empty state');
+  await page.locator('.wb-panel').getByRole('button', { name: 'Go there' }).click(); await settle(600);
+  eq(await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Record' }).inputValue(), 'Reads well with a full queue.', 'going back restores the conditions and what was written in them');
+});
+
+test('compare: one alternative at a time keeps both running, at the same viewport', async ({ page, app, nav, settle, appText }) => {
+  await nav('Design alternatives'); await settle(900);
+  const widths = async () => page.locator('.wb-frame-box').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+  const [side] = await widths();
+  has(await page.locator('.wb-frame-size').first().innerText(), `Pane width, ${side - 2} px`, 'the caption says the product is laid out for the pane');
+  await page.getByRole('button', { name: 'Show only B, Queue' }).click(); await settle(300);
+  eq(await page.locator('.wb-frame:visible').count(), 1, 'one frame shown');
+  eq((await widths()).filter(Boolean)[0] > side * 1.8, true, 'and it has the whole width');
+  await app(1).getByRole('link', { name: /Start reviewing/ }).click(); await settle(400);
+  await page.getByRole('button', { name: 'Show only A, Record' }).click(); await settle(300);
+  not(await appText(0), 'Awaiting your approval', 'the hidden one followed, so the flip compares the same screen');
+  await page.getByRole('button', { name: 'Desktop, 1280 by 800' }).click(); await settle(300);
+  has(await page.locator('.wb-frame:visible .wb-frame-size').innerText(), 'Desktop, 1280 × 800, shown at', 'a fixed viewport says its size and its scale');
+  await page.getByRole('button', { name: 'Show both, side by side' }).click(); await settle(300);
+  eq(await page.locator('.wb-frame:visible').count(), 2, 'both again');
 });
 
 /* ---------- Decisions and the agent ---------- */
@@ -234,6 +304,24 @@ test('agent: a note becomes a prompt that carries its context', async ({ page, n
   const prompt = await page.locator('#wb-prompt').inputValue();
   for (const part of ['## Where', 'at route `/payments/PAY-2041`', 'demo/alder/views/classic.js', 'Restricted permissions', 'user: restricted', 'does not say who to ask by name', '- [ ] The message names a person', '## Design system constraints', '## Accessibility requirements', '## Leave unchanged', 'stop and ask']) has(prompt, part, 'prompt');
   not(prompt, 'undefined', 'prompt');
+  /* The brief stays aimed at where the note was written. */
+  await tab('Scenario'); await scenario('Failed save'); await settle(300);
+  await tab('Agent');
+  const later = await page.locator('#wb-prompt').inputValue();
+  for (const part of ['at route `/payments/PAY-2041`', 'Restricted permissions', 'user: restricted', 'recorded as a problem']) has(later, part, 'prompt, after moving on');
+  for (const part of ['PAY-2046', 'Failed save', 'network: drop']) not(later, part, 'prompt, after moving on');
+  has(await page.locator('.wb-panel').innerText(), 'not at the screen you are on now');
+  /* A second note starts a clean brief: nothing of the first one is left. */
+  await tab('Notes');
+  await page.getByLabel('What did you see?').fill('The failure message does not say the note was kept.');
+  await page.getByRole('button', { name: 'Save note' }).click();
+  eq(await page.getByRole('button', { name: 'Add to current brief' }).count(), 1, 'the new note can be added to the brief in progress, on purpose');
+  await page.getByRole('button', { name: 'Send to agent' }).first().click(); await settle(300);
+  const second = await page.locator('#wb-prompt').inputValue();
+  for (const part of ['at route `/payments/PAY-2046/request-changes`', 'Failed save', 'does not say the note was kept']) has(second, part, 'second brief');
+  for (const part of ['names a person', 'who can decide', 'who to ask by name', 'Restricted permissions']) not(second, part, 'second brief');
+  await page.getByRole('button', { name: 'Use the current screen instead' }).click();
+  has(await page.locator('.wb-panel').innerText(), 'Aimed at the screen you are on');
   await page.getByLabel(/Design system constraints/).uncheck();
   not(await page.locator('#wb-prompt').inputValue(), '## Design system constraints', 'prompt');
 });
@@ -265,9 +353,9 @@ test('accessibility: findings come from the live screen and can be shown on it',
 test('tour: five steps, real states, and it cleans up after itself', async ({ page, settle, nav }) => {
   await page.getByRole('button', { name: 'Take the one-minute tour' }).click();
   const seen = [];
-  for (let i = 0; i < 5; i++) { await settle(700); seen.push(await page.locator('.wb-tour-title').innerText()); eq(await page.evaluate(() => document.activeElement.className), 'wb-tour-title', 'focus on step ' + (i + 1)); await page.locator('.wb-tour').getByRole('button', { name: i === 4 ? 'Done' : 'Next' }).click(); }
-  eq(seen, ['Walk the journey', 'Change the situation', 'Compare two designs', 'Record the decision', 'Instruct the agent'], 'steps');
-  has(await page.locator('#wb-prompt').inputValue(), 'Move exceptions above the payment record');
+  for (let i = 0; i < 5; i++) { await settle(700); seen.push(await page.locator('.wb-tour-title').innerText()); eq(await page.evaluate(() => document.activeElement.className), 'wb-tour-title', 'focus on step ' + (i + 1)); if (i === 4) { const brief = await page.locator('#wb-prompt').inputValue(); has(brief, 'Move exceptions above the payment record'); has(brief, 'Mobile, 390 × 844', 'the example brief names its conditions'); } await page.locator('.wb-tour').getByRole('button', { name: i === 4 ? 'Done' : 'Next' }).click(); }
+  eq(seen, ['Start with a question', 'Compare another design', 'Change one condition', 'Record the judgment', 'Brief the agent'], 'steps');
+  not(await page.locator('#wb-prompt').inputValue(), 'Move exceptions above the payment record', 'the example brief goes when the tour ends');
   eq(await page.evaluate(() => document.activeElement.id), 'wb-tour-btn', 'focus returns to the Tour button');
   await nav('Design decisions');
   has(await page.locator('.wb-page').innerText(), 'No decisions recorded yet.');

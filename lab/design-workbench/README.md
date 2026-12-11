@@ -23,10 +23,20 @@ application on synthetic data.
 - **Scenario Simulator.** Named conditions (first use, an empty queue, a save
   that fails, a view-only role, 480 records) and any combination of them,
   applied to the running product. A combination can be named, kept, and linked.
-- **Design Comparison.** Two or three alternatives at once, on the same data
-  and in the same scenario, moving together or independently. The designer
-  rates each against the project's criteria and writes down the preferred
-  direction. Nothing is totaled, and nothing is chosen for them.
+- **Design Comparison.** Two alternatives at once, or one at a time at full
+  size, on the same data and in the same conditions. The conditions sit above
+  the previews and apply to both. The designer writes down what they saw,
+  answers the project's questions about the task, and chooses a direction: one
+  alternative, a combination, or another iteration. Nothing is totaled, and
+  nothing is chosen for them.
+
+**What is written down stays where it was seen.** A review is filed under the
+conditions on screen when it was written: scenario, viewport, text size, and
+theme (`src/conditions.js`). Change one and a separate record starts; the
+export prints each set under its own conditions. A brief started from a note
+is aimed at the note's screen and conditions, not at wherever the designer has
+gone since. A decision recorded from a review starts with what was observed
+and links back to it.
 
 Around those: screens, components, and design tokens read from the running
 product, ten automated accessibility checks with a manual checklist, notes,
@@ -178,6 +188,25 @@ failed save recovers. Write `about` as the question to ask at that step.
 If two alternatives have the same hypothesis, they are one alternative with two
 paint jobs.
 
+A comparison asks the project's own questions before any general rating. They
+go in `review`, and each is answered Yes, Partly, No, or Not checked for each
+alternative:
+
+```js
+review: {
+  task: 'Decide on a payment whose bank details changed',
+  questions: [{ id: 'meets', ask: 'Does the reviewer meet the bank change before they can approve?' }],
+}
+```
+
+Leave `review` out and the comparison asks only for observations. The tour's
+words come from `example` (`welcome`, `steps`, a `decision`, and a `prompt`),
+and a project without them gets words that are true of any product.
+
+**What Sync mirrors.** Navigation, and actions the application reports through
+`action()`, such as a decision. It does not mirror typing or a ticked box,
+which stay in the alternative they were made in.
+
 ## Exporting decisions
 
 Decisions, notes, and evaluations are kept in this browser's localStorage, one
@@ -249,7 +278,11 @@ judgment, and are never added up. A total would look like evidence.
 
 - One project is loaded at a time, chosen in code.
 - Everything is saved in one browser. There are no accounts and no sharing,
-  apart from links that carry the view, the scenario, and the route.
+  apart from links that carry the view, the scenario, and the route. A link
+  does not carry what was typed or decided in the product.
+- A fixed viewport wider than the pane is scaled down to fit, and its caption
+  says by how much. Fit is different: the product lays itself out for the
+  pane's real width.
 - Viewports change width, height, and text size. They do not emulate touch, a
   phone's browser, or a screen reader.
 - Accessibility checks and the token list need the application on the same

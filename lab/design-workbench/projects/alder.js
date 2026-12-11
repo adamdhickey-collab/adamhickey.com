@@ -147,6 +147,22 @@ export default {
     { id: 'fit', name: 'Fit for the person', ask: 'Does it suit an accounts payable manager deciding on dozens of payments a day?' },
   ],
 
+  /* What a comparison is asked first: questions about this task, answered
+     from what the designer saw, for each alternative. They come before the
+     criteria above because a specific answer supports a decision and a
+     general rating rarely does. Leave `review` out and the Workbench asks
+     only for observations. */
+  review: {
+    task: 'Decide on a payment whose bank details changed',
+    questions: [
+      { id: 'meets', ask: 'Does the reviewer meet the bank change before they can approve?' },
+      { id: 'what', ask: 'Can they tell what changed, from which account to which?' },
+      { id: 'check', ask: 'Is it clear what to confirm before approving?' },
+      { id: 'rest', ask: 'Is the rest of the payment still easy to find?' },
+      { id: 'kept', ask: 'After a failed save, is what they typed still there?' },
+    ],
+  },
+
   /* What a coding agent is told about this product every time. These lines
      go into every generated prompt, so they are written as instructions. */
   guidelines: {
@@ -172,11 +188,21 @@ export default {
 
   /* What the guided tour shows. Written as a designer would write it. */
   example: {
-    journey: 'flagged', scenario: 'restricted', route: '/payments/PAY-2041', compare: ['classic', 'signal'],
+    route: '/payments/PAY-2041', compare: ['classic', 'signal'], viewport: 'mobile',
+    welcome: 'Behind this card is a working payment approval product, built three ways. The tour follows one question through it: can a reviewer notice a changed bank account before they approve the payment?',
+    steps: [
+      'This payment’s bank account changed three days before it was submitted. This is Record, the first design. Scroll the payment and find where it says so. Approve is at the top.',
+      'The same payment, with the same data and rules, in Triage. The change now sits above the decision, with both account numbers. Use either one and the other follows.',
+      'Now both are on a 390-pixel screen. The conditions above the previews apply to both designs, so the only difference left is the design.',
+      'What was seen and where, what was chosen, and why. This one is an example, and it goes away when the tour ends unless you edit it.',
+      'The decision becomes a change request for Claude Code, aimed at the screen and conditions it was observed in. Copy it from here. Nothing is sent.',
+    ],
     decision: {
       title: 'Example: lead with the exception',
       problem: 'A changed bank account sits in the third section of the payment record, under the line items. A reviewer can open the approval dialog without having seen it.',
-      alternatives: 'A, Record: every field in fixed sections\nB, Queue: one payment at a time\nC, Triage: exceptions first, with the evidence',
+      alternatives: 'A, Record: every field in fixed sections\nC, Triage: exceptions first, with the evidence',
+      evidence: 'In Default · Pane width · 100% text, A, Record: the bank change is in the third section, below the line items. Approve is above it.\nIn Default · Mobile, 390 px · 100% text, A, Record: Approve is on the first screen and the change is not. It is about 830 pixels further down.\nIn Default · Mobile, 390 px · 100% text, C, Triage: the change and both account numbers come before the decision.',
+      review: { link: '#view=compare&vs=classic%2Csignal&vp=mobile&route=%2Fpayments%2FPAY-2041', conditions: ['Default · Pane width · 100% text', 'Default · Mobile, 390 px · 100% text'] },
       direction: 'Show every exception, with the two values that differ, above the payment record and above the decision.',
       reasoning: 'The exception is the reason a person is reviewing at all. Placed after the record, it depends on the reviewer scrolling.',
       constraints: 'The bank-change confirmation stays required before approval',

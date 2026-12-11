@@ -1,4 +1,5 @@
-/* tour.js -- the welcome card and the five-step tour. Neither is modal:
+/* tour.js -- the welcome card and the five-step tour. The words come from
+   the project file, because they are about its product. Neither is modal:
    the product stays usable underneath, and a step is a real state of the
    Workbench rather than a picture of one, so leaving in the middle leaves
    the person somewhere useful. */
@@ -7,8 +8,19 @@ import { h, clear, icon, iconButton } from './dom.js';
 
 export function createTour(store, actions, project) {
   const el = h('div', { class: 'wb-tour', role: 'region', 'aria-label': 'Guided tour', hidden: true });
-  const example = project.example;
-  let at = -1; let lit = null; let seeded = null; let cameFrom = null;
+  /* A project file says what its own tour is about. One that does not gets
+     words that are true of any product. */
+  const example = { viewport: 'mobile', ...project.example };
+  example.welcome = example.welcome || 'Behind this card is a working product. Use it, change the conditions it runs in, compare other designs for it, and tell a coding agent what to change.';
+  example.steps = example.steps || [
+    'This is a working product, not a picture of one. Use the screen, and note what you would question.',
+    'Another design for the same screen, with the same data and rules. Use either one and the other follows.',
+    'Now both are on a smaller screen. The conditions above the previews apply to both designs.',
+    'What was seen and where, what was chosen, and why. This one is an example, and it goes away when the tour ends unless you edit it.',
+    'The decision becomes a change request for Claude Code, aimed at the screen and conditions it was observed in. Copy it from here. Nothing is sent.',
+  ];
+  let at = -1; let lit = null; let seeded = null; let brief = null; let cameFrom = null;
+  const start0 = { preset: 'default', params: {}, textScale: 1, theme: 'light', solo: null };
 
   const light = (sel) => {
     lit?.removeAttribute('data-lit');
@@ -17,17 +29,23 @@ export function createTour(store, actions, project) {
     lit?.scrollIntoView({ block: 'nearest' });
   };
 
+  /* One question, carried through every step, so the tour shows a design
+     decision being made and not a list of features. */
   const steps = [
-    { title: 'Walk the journey', text: 'This is a working product, not a picture of one. Press a step to go there, or use the screen itself and the map follows.', target: '.wb-journey',
-      run: () => { actions.applyPreset('default', { navigate: false }); actions.setView('journeys', { journey: example.journey, step: null, fresh: true }); } },
-    { title: 'Change the situation', text: 'The same payment, now opened by someone with a view-only role. Each scenario changes the conditions and leaves the code alone.', target: '.wb-inspector',
-      run: () => { actions.setView('scenarios'); actions.openTab('context'); actions.applyPreset(example.scenario); } },
-    { title: 'Compare two designs', text: 'Two bets on the same payment, with the same data and rules. Use one and the other follows. You decide which reads better.', target: '.wb-stage',
-      run: () => { actions.applyPreset('default', { navigate: false }); actions.setView('compare', { vs: example.compare, route: example.route }); actions.openTab('context'); } },
-    { title: 'Record the decision', text: 'What you chose, what you turned down, and why. This one is an example, and it goes away when the tour ends unless you edit it.', target: '.wb-page',
+    { title: 'Start with a question', text: example.steps[0], target: '.wb-stage',
+      run: () => { store.set({ ...start0, viewport: 'fit' }); actions.setView('screens', { route: example.route, alt: example.compare[0] }); } },
+    { title: 'Compare another design', text: example.steps[1], target: '.wb-stage',
+      run: () => { store.set({ ...start0, viewport: 'fit' }); actions.setView('compare', { vs: example.compare, route: example.route }); } },
+    { title: 'Change one condition', text: example.steps[2], target: '.wb-cond',
+      run: () => { store.set({ ...start0, viewport: example.viewport }); actions.setView('compare', { vs: example.compare, route: example.route }); } },
+    { title: 'Record the judgment', text: example.steps[3], target: '.wb-page',
       run: () => { if (!seeded) { seeded = actions.seedDecision(example.decision); } actions.setView('decisions'); } },
-    { title: 'Instruct the agent', text: 'The problem, the scenario, and the system’s constraints become a prompt for Claude Code. Copy it from here. Nothing is sent.', target: '.wb-inspector',
-      run: () => { actions.setView('screens', { route: example.route, alt: example.compare[0] }); actions.fillAgent(example.prompt); actions.openTab('agent'); } },
+    { title: 'Brief the agent', text: example.steps[4], target: '.wb-inspector',
+      run: () => {
+        store.set({ ...start0, viewport: example.viewport }); actions.setView('screens', { route: example.route, alt: example.compare[0] });
+        brief = brief || actions.fillAgent({ ...example.prompt, target: { view: 'screens', alt: example.compare[0], route: example.route, ...start0, viewport: example.viewport, component: null }, from: null });
+        actions.openTab('agent');
+      } },
   ];
 
   function draw(content) { el.hidden = false; clear(el).append(...content); }
@@ -48,6 +66,7 @@ export function createTour(store, actions, project) {
   function end() {
     light(null);
     if (seeded) { actions.unseedDecision(seeded); seeded = null; }
+    if (brief) { actions.clearAgent(brief); brief = null; }
     at = -1; el.hidden = true;
     store.update((w) => { w.tourSeen = true; });
     (cameFrom?.isConnected ? cameFrom : document.getElementById('wb-tour-btn'))?.focus();
@@ -57,7 +76,7 @@ export function createTour(store, actions, project) {
     draw([
       h('div', { class: 'wb-tour-head' }, h('p', { class: 'wb-tour-count' }, 'Design Workbench'), iconButton('x', 'Close', { onClick: end })),
       h('h2', { class: 'wb-tour-title' }, 'A new workspace for product designers.'),
-      h('p', {}, 'Behind this card is a working payment approval product. Use it, change its situation, compare other designs for it, and tell a coding agent what to fix.'),
+      h('p', {}, example.welcome),
       h('div', { class: 'wb-actions' }, h('button', { type: 'button', class: 'wb-btn wb-btn--primary', onClick: start }, icon('play'), 'Take the one-minute tour'), h('button', { type: 'button', class: 'wb-btn', onClick: end }, 'Look around'))]);
   }
 

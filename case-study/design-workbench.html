@@ -194,16 +194,17 @@
     <!-- DESIGN WORKBENCH, since 2026-12-11. The write-up of the application
          at /lab/design-workbench/, which is self-contained and keeps its own
          README. The page sits with the write-ups and belongs to the Lab, so
-         the header marks Lab. It follows the order its brief set: the shift,
-         the problem, the opportunity, the solution, the workflow, and what's
-         next. It is an experiment nobody but Adam has used, and the facts
-         under the dek say so before the first picture does. -->
+         the header marks Lab. Since the review of 2026-12-11 it leads with
+         evidence: what the tool caught, then why it exists, how it works,
+         what a designer leaves with, and what is still untested. It is an
+         experiment nobody but Adam has used, and the facts under the dek say
+         so before the first picture does. -->
     <header class="case-hero">
       <div class="container">
-        <p class="case-kicker">Lab &middot; Design Workbench &middot; <span class="case-readtime">3 min read</span></p>
+        <p class="case-kicker">Lab &middot; Design Workbench &middot; <span class="case-readtime">5 min read</span></p>
         <h1 class="case-title">A new workspace for product designers</h1>
         <p class="build-dek">Design Workbench is a code-first design workspace for the agentic era. Explore working experiences, evaluate design alternatives, and guide AI-generated software without leaving the code environment.</p>
-        <p class="build-hero-act" data-read-aloud="skip after"><a class="btn btn-primary" href="../lab/design-workbench/index.html">Explore the Workbench</a></p>
+        <p class="build-hero-act" data-read-aloud="skip after"><a class="btn btn-primary" href="../lab/design-workbench/index.html#view=compare&amp;vs=classic%2Csignal&amp;route=%2Fpayments%2FPAY-2041">Explore the Workbench</a></p>
 
         <div class="glance">
           <dl class="glance-facts">
@@ -216,27 +217,55 @@
         <figure class="build-shot">
           <div class="build-laptop build-laptop--adapts"><div class="build-laptop-lid">
             <picture>
-              <source media="(max-width: 640px)" srcset="../img/lab/design-workbench-journey-phone.webp?v=1" width="1170" height="2040" />
-              <img src="../img/lab/design-workbench-journey.webp?v=1" width="2560" height="1600" fetchpriority="high" decoding="async"
-                   alt="Design Workbench with a payment approval journey open. A map across the top reads Land, Find it, Read it, Decide, and Confirmation, with three ways to decide. Under it, the working payment screen for Kessler Fastener Supply, and on the right, the scenario it is running in." />
+              <source media="(max-width: 640px)" srcset="../img/lab/design-workbench-compare-phone.webp?v=2" width="1170" height="2040" />
+              <img src="../img/lab/design-workbench-compare.webp?v=2" width="2560" height="1600" fetchpriority="high" decoding="async"
+                   alt="Two working versions of the same flagged payment, side by side. Record opens with the Approve button and the payment details. Triage opens with a warning that the vendor&rsquo;s bank account changed. The warning shows the old account beside the new one. A row above both sets the scenario, the person, the data, the network, and the text size." />
             </picture>
           </div></div>
-          <figcaption>The journey on top, the working product under it, and its conditions on the right</figcaption>
+          <figcaption>One payment, two designs, the same conditions. Record puts Approve first; Triage puts the bank change first</figcaption>
         </figure>
       </div>
     </header>
 
     <section class="case-section case-overview build-chapter ground-white">
       <div class="container case-narrow">
-        <h2>The shift: building stopped being the slow part</h2>
-        <p>In <a href="../lab/agent-review.html">Agent Review</a>, coding agents built three working fixes for one screen, and all three passed their checks. The code was done. The design decision hadn&rsquo;t started.</p>
-        <p>That left me with a question: <strong>what does a product designer&rsquo;s workspace look like when creating software is no longer the bottleneck?</strong></p>
+        <h2>What it caught: a screen that only looked finished</h2>
+        <p>I ran Record, the first design, with nothing left to approve. It showed three tiles reading zero, and nothing told the reviewer they were done. <strong>It had looked finished until the list was empty.</strong></p>
+        <ul class="build-list">
+          <li><strong>Condition:</strong> the approval queue is empty</li>
+          <li><strong>Problem:</strong> a zero doesn&rsquo;t say whether the work is done or the page is broken</li>
+          <li><strong>Change:</strong> the screen says nothing is waiting, says when more will arrive, and links to past decisions</li>
+          <li><strong>Not proven:</strong> whether other reviewers read it the way I meant</li>
+        </ul>
+        <figure class="build-shot">
+          <img src="../img/lab/design-workbench-empty.webp?v=1" width="1360" height="1228" loading="lazy" decoding="async"
+               alt="The sample product&rsquo;s dashboard with an empty queue. A panel reads Nothing is waiting for you, explains that new payments show up as they are submitted, and offers a button to See what you decided. Recently decided payments are listed under it." />
+          <figcaption>Record with an empty queue, after the change</figcaption>
+        </figure>
+        <p>A review of the first version found a second one. At 320 pixels wide with text at 200 percent, the navigation ran off the screen. The Workbench&rsquo;s own check flagged it, and now nothing scrolls sideways in any of the three designs.</p>
+        <figure class="build-pair">
+          <div class="build-pair-row">
+            <div class="build-pair-item">
+              <img src="../img/lab/design-workbench-reflow-before.webp?v=1" width="960" height="1704" loading="lazy" decoding="async"
+                   alt="The sample product on a 320-pixel screen with text at 200 percent. The second navigation link, Payments, is cut off at the right edge." />
+              <span class="build-pair-label">Before</span>
+            </div>
+            <div class="build-pair-item is-after">
+              <img src="../img/lab/design-workbench-reflow-after.webp?v=1" width="960" height="1704" loading="lazy" decoding="async"
+                   alt="The same screen after the fix. Dashboard and Payments sit on separate lines, and the Dashboard heading fits on one line." />
+              <span class="build-pair-label">After</span>
+            </div>
+          </div>
+          <figcaption>320 pixels wide, text at 200 percent</figcaption>
+        </figure>
       </div>
     </section>
 
     <section class="case-section case-overview build-chapter ground-warm">
       <div class="container case-narrow">
-        <h2>The problem: the versions run, but nothing helps a designer judge them</h2>
+        <h2>Why I built it: the versions run, but nothing helps a designer judge them</h2>
+        <p>In <a href="../lab/agent-review.html">Agent Review</a>, coding agents built three working fixes for one screen, and all three passed their checks. The code was done. The design decision hadn&rsquo;t started.</p>
+        <p>That left me with a question: <strong>what does a product designer&rsquo;s workspace look like when creating software is no longer the bottleneck?</strong></p>
         <p>Say three versions of an approval screen are running in three browser tabs. To compare them, a designer has to:</p>
         <ul class="build-list">
           <li>Set up the same payment, person, and error in each one, by hand</li>
@@ -249,44 +278,36 @@
 
     <section class="case-section case-overview build-chapter ground-white">
       <div class="container case-narrow">
-        <h2>The opportunity: keep the product running, and bring the design work to it</h2>
-        <p>Drawing tools show a picture of the product. Component tools such as Storybook show its parts, and show them well. I wanted the whole task: a person, a payment, a decision, and what goes wrong on the way.</p>
-        <p>The Workbench keeps the running product in the middle and asks three questions around it. Does the journey work? Does it survive bad conditions? Which version is better, and why?</p>
-      </div>
-    </section>
-
-    <section class="case-section case-overview build-chapter ground-warm">
-      <div class="container case-narrow">
-        <h2>The solution: walk it, stress it, and compare it</h2>
-        <ul class="build-list">
-          <li><strong>Journey Explorer:</strong> press a step and the product goes there. Use the product, and the map follows.</li>
-          <li><strong>Scenario Simulator:</strong> thirteen conditions, from a first-time user to a save that fails, and any mix of them.</li>
-          <li><strong>Design Comparison:</strong> two or three versions side by side. Press a button in one, and the others do the same.</li>
-        </ul>
-        <figure class="build-shot">
-          <div class="build-laptop build-laptop--adapts"><div class="build-laptop-lid">
-            <picture>
-              <source media="(max-width: 640px)" srcset="../img/lab/design-workbench-compare-phone.webp?v=1" width="1170" height="2040" />
-              <img src="../img/lab/design-workbench-compare.webp?v=1" width="2560" height="1600" loading="lazy" decoding="async"
-                   alt="Two versions of the same flagged payment, side by side. Record opens with the decision buttons and the payment details. Triage opens with the warning that the bank account changed. On the right, the designer rates each one on clarity, usability, and five more criteria." />
-            </picture>
-          </div></div>
-          <figcaption>One payment, two designs. Record shows every field in order; Triage leads with what looks wrong</figcaption>
-        </figure>
-        <p>The sample product has three versions, each with a different idea about what a reviewer should see first:</p>
+        <h2>How it works: the same task, the same conditions, a different design</h2>
+        <p>I wanted the whole task: a person, a payment, a decision, and what goes wrong on the way. The sample product has three versions, each with a different idea about what a reviewer should see first:</p>
         <ul class="build-list">
           <li><strong>Record:</strong> everything about the payment, in order</li>
           <li><strong>Queue:</strong> one payment at a time, then the next</li>
           <li><strong>Triage:</strong> whatever looks wrong, before the rest</li>
         </ul>
-        <p>All three share the same payments, permissions, and rules, so the design is the only difference. The designer rates each one on seven criteria, and the Workbench never adds them up or picks.</p>
-        <p>It has already caught one of its own. With nothing left to approve, Record showed three tiles reading zero, and nothing told the reviewer they were done. <strong>It had looked finished until the list was empty.</strong></p>
+        <p>All three share the same payments, permissions, and rules, so the design is the only difference. Around them, the Workbench does three things:</p>
+        <ul class="build-list">
+          <li><strong>Journey Explorer:</strong> press a step and the product goes there. Use the product, and the map follows.</li>
+          <li><strong>Scenario Simulator:</strong> thirteen conditions, from a first-time user to a save that fails, and any mix of them.</li>
+          <li><strong>Design Comparison:</strong> two versions side by side, or one at a time at full size. Decide in one, and the other does the same.</li>
+        </ul>
+        <figure class="build-shot">
+          <div class="build-laptop build-laptop--adapts"><div class="build-laptop-lid">
+            <picture>
+              <source media="(max-width: 640px)" srcset="../img/lab/design-workbench-journey-phone.webp?v=2" width="1170" height="2040" />
+              <img src="../img/lab/design-workbench-journey.webp?v=2" width="2560" height="1600" loading="lazy" decoding="async"
+                   alt="Design Workbench with a payment approval journey open. A map across the top reads Land, Find it, Read it, Decide, and Confirmation, with three ways to decide. Under it, the working payment screen for Kessler Fastener Supply, and on the right, the scenario it is running in." />
+            </picture>
+          </div></div>
+          <figcaption>The journey on top, the working product under it, and its conditions on the right</figcaption>
+        </figure>
+        <p>What the designer writes down stays with the conditions it was seen in. A rating given on a full queue doesn&rsquo;t follow to an empty one. The Workbench never adds anything up or picks.</p>
       </div>
     </section>
 
-    <section class="case-section case-overview build-chapter ground-white">
+    <section class="case-section case-overview build-chapter ground-warm">
       <div class="container case-narrow">
-        <h2>The workflow: from something felt off to instructions an agent can use</h2>
+        <h2>What the designer leaves with: a decision and a brief</h2>
         <ol class="build-list">
           <li><strong>Walk</strong> the journey in the working product</li>
           <li><strong>Change</strong> the scenario until something breaks</li>
@@ -294,16 +315,28 @@
           <li><strong>Record</strong> the decision, what lost, and why</li>
           <li><strong>Hand off</strong> a prompt with the screen, the condition, the rules, and what must not change</li>
         </ol>
+        <figure class="build-shot">
+          <div class="build-laptop build-laptop--adapts"><div class="build-laptop-lid">
+            <picture>
+              <source media="(max-width: 640px)" srcset="../img/lab/design-workbench-decision-phone.webp?v=1" width="1170" height="2040" />
+              <img src="../img/lab/design-workbench-decision.webp?v=1" width="2560" height="1600" loading="lazy" decoding="async"
+                   alt="A recorded design decision titled Example: lead with the exception. It names the two sets of conditions it was reviewed in, the problem, the two alternatives considered, and what was observed in each, with a link to open the review." />
+            </picture>
+          </div></div>
+          <figcaption>A decision starts with what was seen and where, so nothing is written twice</figcaption>
+        </figure>
+        <p>The prompt is aimed at the screen and conditions of the observation, even after the designer has moved on.</p>
         <p><strong>No agent is connected.</strong> The Workbench writes the prompt, and the designer copies it into Claude Code. Decisions stay in the browser until they&rsquo;re exported, as a document or as rules for the agent&rsquo;s own instruction file.</p>
       </div>
     </section>
 
     <section class="case-section case-overview build-chapter ground-charcoal">
       <div class="container case-narrow">
-        <h2>What&rsquo;s next: a product I didn&rsquo;t build for it</h2>
-        <p>The Workbench knows nothing about payments. One file describes the product it&rsquo;s showing, and a test swaps in a second, tiny app to prove it. A real product would be a harder test. After that:</p>
+        <h2>What I need to test next: other designers, and a product I didn&rsquo;t build for it</h2>
+        <p>The Workbench knows nothing about payments. One file describes the product it&rsquo;s showing, and a test swaps in a second, tiny app to prove it. A real product would be a harder test. So next:</p>
         <ul class="build-list">
-          <li>Watch other designers use it, and change what doesn&rsquo;t hold up</li>
+          <li>Watch other designers use it, and see how much they have to write twice</li>
+          <li>Connect a product I didn&rsquo;t build for it, and count the setup</li>
           <li>Let a scenario drive a Storybook story</li>
           <li>Link it to Agent Review, which picks up where this stops: judging the change an agent sends back</li>
         </ul>

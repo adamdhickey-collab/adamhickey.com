@@ -118,8 +118,10 @@ export const REACHABLE = {
      card. What runs inside its preview is an iframe these checks do not enter;
      lab/design-workbench/tests/ measures that with axe-core. */
   'lab/design-workbench/index.html': [
-    { name: 'two alternatives compared, and the evaluation form',
+    { name: 'two alternatives compared, under shared conditions',
       press: ['[data-nav="compare"]'] },
+    { name: 'the evaluation form, with its broader criteria open',
+      press: ['[data-nav="compare"]', '[data-cond="record"]', '.wb-more summary'] },
     { name: 'the prompt for a coding agent',
       press: ['[data-nav="screens"]', '#wb-tab-agent'] },
     { name: 'accessibility findings and the manual checklist',

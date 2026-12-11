@@ -5,9 +5,10 @@
    - The view (which journey, scenario, alternative, viewport) lives in the
      address, after the #, so any state can be linked to. Nothing about it
      is saved: a fresh visit opens the curated example.
-   - The work (notes, ratings, decisions, checklist marks) lives in
+   - The work (notes, reviews, decisions, checklist marks) lives in
      localStorage under one key per project, and nowhere else. Nothing is
-     sent anywhere. */
+     sent anywhere. A review is filed under the conditions it was made in
+     (see conditions.js), so `evaluation.conditions` is keyed by them. */
 
 const VIEW_DEFAULTS = {
   view: 'journeys', journey: null, screen: null, component: null,
@@ -22,12 +23,19 @@ export function createState(project) {
     journey: project.journeys[0]?.id, screen: project.screens[0]?.id,
     alt: project.alternatives[0]?.id, vs: project.alternatives.slice(0, 2).map((a) => a.id),
     route: project.home,
-    left: true, right: true, max: false, step: null,
+    left: true, right: true, max: false, step: null, solo: null,
   };
 
   const key = 'design-workbench:' + project.id;
-  let work = { notes: [], evaluation: { ratings: {}, notes: {}, preferred: null, rationale: '' }, decisions: [], checklist: {}, tourSeen: false };
+  let work = { notes: [], evaluation: { conditions: {}, preferred: null, rationale: '' }, decisions: [], checklist: {}, tourSeen: false };
   try { work = { ...work, ...JSON.parse(localStorage.getItem(key) || '{}') }; } catch { /* private mode or bad JSON: start clean */ }
+  /* Before reviews were filed by condition, ratings and observations sat
+     on the evaluation itself with nothing saying where they were made.
+     They are kept, and labeled as exactly that. */
+  const ev = work.evaluation;
+  ev.conditions = ev.conditions || {};
+  if (Object.keys(ev.ratings || {}).length || Object.values(ev.notes || {}).some((n) => n && n.trim())) ev.conditions.unrecorded = { label: 'Conditions not recorded', ratings: ev.ratings || {}, notes: ev.notes || {}, answers: {} };
+  delete ev.ratings; delete ev.notes;
   const save = () => { try { localStorage.setItem(key, JSON.stringify(work)); } catch { /* storage unavailable */ } };
 
   function toHash() {
@@ -35,7 +43,7 @@ export function createState(project) {
     q.set('view', state.view);
     if (state.view === 'journeys') { q.set('journey', state.journey); if (state.step) q.set('step', state.step); }
     if (state.view === 'components') q.set('component', state.component || '');
-    if (state.view === 'compare') { q.set('vs', state.vs.join(',')); if (!state.sync) q.set('sync', '0'); } else q.set('alt', state.alt);
+    if (state.view === 'compare') { q.set('vs', state.vs.join(',')); if (!state.sync) q.set('sync', '0'); if (state.solo) q.set('show', state.solo); } else q.set('alt', state.alt);
     if (state.preset !== 'default') q.set('scenario', state.preset);
     Object.entries(state.params).forEach(([k, v]) => q.set('p.' + k, v));
     if (state.viewport !== 'fit') q.set('vp', state.viewport);
@@ -57,6 +65,7 @@ export function createState(project) {
     if (has(project.alternatives, q.get('alt'))) patch.alt = q.get('alt');
     if (q.get('vs')) { const vs = q.get('vs').split(',').filter((id) => has(project.alternatives, id)); if (vs.length > 1) patch.vs = vs; }
     if (q.get('sync') === '0') patch.sync = false;
+    if (has(project.alternatives, q.get('show'))) patch.solo = q.get('show');
     if (has(project.scenarios.presets, q.get('scenario'))) patch.preset = q.get('scenario');
     const params = {};
     q.forEach((v, k) => { if (k.startsWith('p.') && project.scenarios.dimensions[k.slice(2)]?.options[v]) params[k.slice(2)] = v; });
@@ -82,6 +91,9 @@ export function createState(project) {
     state, set, project,
     on: (keys, fn) => listeners.push([keys, fn]),
     link: () => location.origin + location.pathname + toHash(),
+    hash: toHash,
+    /* Goes to a state saved as an address, such as a review's. */
+    open: (hash) => set({ preset: 'default', params: {}, viewport: 'fit', theme: 'light', textScale: 1, solo: null, ...fromHash(hash) }),
     work: () => work,
     update: (fn) => { fn(work); save(); listeners.forEach(([keys, f]) => { if (keys && keys.includes('work')) f(state, ['work']); }); },
     /* Resolves the scenario the frames should run: the app's parameters,

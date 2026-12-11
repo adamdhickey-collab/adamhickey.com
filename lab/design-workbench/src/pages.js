@@ -19,7 +19,7 @@ export function createPages(store, stage, bus, actions, host) {
     const flow = [
       ['Inspect a working experience', 'Walk a journey through the real screens.', go('Open a journey', () => actions.setView('journeys'))],
       ['Identify a problem', 'Write down what you saw, with its context.', go('Open notes', () => actions.openTab('notes'))],
-      ['Explore alternatives', 'Use other designs for the same task, side by side.', go('Compare alternatives', () => actions.setView('compare'))],
+      ['Explore alternatives', 'Use other designs for the same task, in the same conditions.', go('Compare alternatives', () => actions.setView('compare'))],
       ['Instruct a coding agent', 'Turn the problem into a prompt with the system’s constraints.', go('Write a prompt', () => actions.openTab('agent'))],
       ['Evaluate the result', 'Run the change through the scenarios and the checks.', go('Open scenarios', () => actions.setView('scenarios'))],
       ['Record the decision', 'What was chosen, what was not, and why.', go('Open decisions', () => actions.setView('decisions'))],
@@ -59,6 +59,7 @@ export function createPages(store, stage, bus, actions, host) {
   const FIELDS = [
     ['problem', 'The problem', 3, 'What needed deciding, and who it affects.'],
     ['alternatives', 'Alternatives considered', 3, 'One a line.'],
+    ['evidence', 'What was observed', 4, 'One a line, each saying where it was seen. A decision recorded from a review starts with what you wrote there.'],
     ['direction', 'The decision', 2, 'Written as an instruction, so it can stand alone.'],
     ['reasoning', 'Why', 3, 'The reason someone would need in order to apply it to a new case.'],
     ['constraints', 'Constraints', 2, 'One a line. What it must not break.'],
@@ -67,7 +68,7 @@ export function createPages(store, stage, bus, actions, host) {
   ];
 
   function blank(seed = {}) {
-    return { id: 'd' + Date.now(), title: '', status: 'proposed', date: today(), problem: '', alternatives: '', direction: '', reasoning: '', constraints: '', questions: '', criteria: '', ...seed };
+    return { id: 'd' + Date.now(), title: '', status: 'proposed', date: today(), problem: '', alternatives: '', evidence: '', direction: '', reasoning: '', constraints: '', questions: '', criteria: '', ...seed };
   }
 
   function decisions() {
@@ -106,7 +107,8 @@ export function createPages(store, stage, bus, actions, host) {
         h('div', { class: 'wb-grid2 wb-grid2--wide' },
           field('Title', h('input', { class: 'wb-input', id: 'wb-d-title', type: 'text', value: d.title, onInput: (e) => { patch('title', e.target.value); const t = el.querySelector(`.wb-decision-title[data-id="${d.id}"]`); if (t) t.textContent = e.target.value || 'Untitled decision'; } })),
           field('Status', select({ proposed: 'Proposed', accepted: 'Accepted', superseded: 'Superseded' }, d.status, (v) => { patch('status', v); render(); }), 'Only accepted decisions become agent guidelines.')),
-        FIELDS.map(([key, label, rows, hint]) => field(label, h('textarea', { class: 'wb-input', rows: String(rows), value: d[key], onInput: (e) => patch(key, e.target.value) }), hint)),
+        d.review ? h('p', { class: 'wb-note' }, icon('info'), h('span', {}, `From a review in ${d.review.conditions.join('; ') || 'conditions not recorded'}. `, h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => { store.open(d.review.link); announce('Back in the review.'); } }, 'Open the review'))) : null,
+        FIELDS.map(([key, label, rows, hint]) => field(label, h('textarea', { class: 'wb-input', rows: String(rows), value: d[key] || '', onInput: (e) => patch(key, e.target.value) }), hint)),
         h('div', { class: 'wb-actions' }, remove)))];
   }
 
