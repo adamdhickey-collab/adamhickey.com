@@ -110,7 +110,7 @@ export function createInspector(store, stage, bus, actions) {
     const write = (fn) => store.update((w) => {
       const all = w.evaluation.conditions;
       const r = (all[cond.key] = all[cond.key] || { ratings: {}, notes: {}, answers: {} });
-      Object.assign(r, { label: cond.label, context: cond.context, route: state.route, vs: [...state.vs], date: today(), link: store.hash() });
+      Object.assign(r, { label: cond.label, context: cond.context, route: state.route, vs: [...state.vs], date: today(), link: store.hash(), question: actions.evaluateQuestion?.() || '' });
       fn(r);
       if (!reviewed(r)) delete all[cond.key];
     });
@@ -128,6 +128,9 @@ export function createInspector(store, stage, bus, actions) {
       h('div', { class: 'wb-cond-now' }, h('p', { class: 'wb-hint' }, 'Reviewing in'), h('p', { class: 'wb-cond-label' }, cond.label),
         h('p', { class: 'wb-hint' }, 'What you record here is kept with these conditions. Change one and a separate record starts.')),
       h('h2', { class: 'wb-h' }, 'What you saw'),
+      /* The question the comparison asks in these conditions, over the
+         fields that answer it, and kept with what is written. */
+      actions.evaluateQuestion ? h('p', { class: 'wb-eval-q' }, actions.evaluateQuestion()) : null,
       alts.map((a) => field(`${a.letter}, ${a.name}`, h('textarea', { class: 'wb-input', rows: '3', value: rec.notes[a.id] || '', onInput: (e) => write((r) => { r.notes[a.id] = e.target.value; }) }), 'Watch for: ' + a.watch)),
       questions.length ? h('h2', { class: 'wb-h' }, 'Questions for this task') : null,
       questions.length ? h('p', { class: 'wb-hint' }, `${project.review.task ? project.review.task + '. ' : ''}Answer from what you saw. Not checked is not a no.`) : null,

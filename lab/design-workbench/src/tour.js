@@ -14,7 +14,7 @@ export function createTour(store, actions, project) {
   example.welcome = example.welcome || 'Behind this card is a working product. Use it, change the conditions it runs in, compare other designs for it, and tell a coding agent what to change.';
   example.steps = example.steps || [
     'This is a working product, not a picture of one. Use the screen, and note what you would question.',
-    'Another design for the same screen, with the same data and rules. Use either one and the other follows.',
+    'Another design for the same problem, with the same data and rules. Use either one and the other follows.',
     'Now both are on a smaller screen. The conditions above the previews apply to both designs.',
     'What was seen and where, what was chosen, and why. This one is an example, and it goes away when the tour ends unless you edit it.',
     'The decision becomes a change request for Claude Code, aimed at the screen and conditions it was observed in. Copy it from here. Nothing is sent.',

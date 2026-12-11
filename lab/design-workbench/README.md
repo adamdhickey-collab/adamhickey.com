@@ -24,8 +24,12 @@ application on synthetic data.
   that fails, a view-only role, 480 records) and any combination of them,
   applied to the running product. A combination can be named, kept, and linked.
 - **Design Comparison.** Two alternatives at once, or one at a time at full
-  size, on the same data and in the same conditions. The conditions sit above
-  the previews and apply to both. The designer writes down what they saw,
+  size, on the same data and in the same conditions. A strip above the
+  controls says what the designs have in common, what the person using the
+  product is trying to do, and what to look for in the scenario that is
+  running; each pane names its design and says in a line what that design is
+  trying. The display settings and the scenario sit above the previews and
+  apply to both. The designer writes down what they saw,
   answers the project's questions about the task, and chooses a direction: one
   alternative, a combination, or another iteration. Nothing is totaled, and
   nothing is chosen for them.
@@ -179,14 +183,24 @@ failed save recovers. Write `about` as the question to ask at that step.
    about the person using it) and what to `watch` for:
 
 ```js
-{ id: 'focus', letter: 'B', name: 'Queue',
+{ id: 'focus', letter: 'B', name: 'One payment at a time',
+  summary: 'A queue-based layout that shows one payment at a time.',
   hypothesis: 'Approving is a queue. One payment at a time.',
   watch: 'Whether one-press approval is too easy.',
   source: 'demo/alder/views/focus.js' }
 ```
 
-If two alternatives have the same hypothesis, they are one alternative with two
-paint jobs.
+`name` is the design strategy in plain words, so a pane reads "B, One payment
+at a time" to someone who has never seen the project; the letter stays for
+reference. `summary` is the one line over its preview. If two alternatives
+have the same hypothesis, they are one alternative with two paint jobs.
+
+**A comparison is only fair on the same facts.** Alternatives differ in where
+things are, what is shown first, what is one press away, and where the
+decision sits. They do not differ in what a reviewer can find out. Alder's
+suite holds that for the flagged payment: all three give the bank change,
+both account numbers, what to confirm, the record, and the same three
+decisions under the same rule.
 
 A comparison asks the project's own questions before any general rating. They
 go in `review`, and each is answered Yes, Partly, No, or Not checked for each
@@ -195,17 +209,24 @@ alternative:
 ```js
 review: {
   task: 'Decide on a payment whose bank details changed',
+  same: 'The same payment, the same information, and the same decision, presented through different design patterns.',
+  goal: 'Review a payment and decide whether to approve it, request changes, or reject it.',
+  evaluate: 'Which approach helps you notice the bank-account change?',
   questions: [{ id: 'meets', ask: 'Does the reviewer meet the bank change before they can approve?' }],
 }
 ```
 
-Leave `review` out and the comparison asks only for observations. The tour's
+`same`, `goal`, and `evaluate` are the strip above a comparison. A scenario
+preset can carry an `evaluate` of its own, which replaces the review's while
+that scenario runs, and the question is kept with whatever is recorded under
+it. Leave `review` out and the comparison asks only for observations. The tour's
 words come from `example` (`welcome`, `steps`, a `decision`, and a `prompt`),
 and a project without them gets words that are true of any product.
 
 **What Sync mirrors.** Navigation, and actions the application reports through
-`action()`, such as a decision. It does not mirror typing or a ticked box,
-which stay in the alternative they were made in.
+`action()`, such as a decision, so both designs are compared under the same
+conditions. It does not mirror typed input or selections, which stay in the
+alternative they were made in.
 
 ## Exporting decisions
 

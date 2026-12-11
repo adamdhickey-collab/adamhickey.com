@@ -1,9 +1,16 @@
-/* classic.js -- Alternative A, "Record": the traditional enterprise layout.
+/* classic.js -- Alternative A, "Payment details first": the traditional
+   enterprise layout.
 
    HYPOTHESIS. A reviewer trusts a payment they can see all of. So every
    field has a place, the list is a sortable-looking table, the detail page
    is the whole record in fixed sections, and a decision is a dialog over
    it. Exceptions are one section among the others: present, not promoted.
+
+   SAME INFORMATION AS THE OTHER TWO. An exception here carries what it
+   carries in B and C: what changed, the two values that differ, and what to
+   confirm before deciding. Until 2026-12-11 this view left the last of
+   those out, which made it lose a comparison on what it withheld rather
+   than on where it put things. The difference under test is placement.
 
    What to watch for when comparing: how long it takes to notice that a
    payment's bank details changed, and what the dialog hides while it is
@@ -54,7 +61,7 @@ function detail(ctx) {
     ${outcome(p)}
     <section class="al-section" aria-labelledby="s-details"><h2 id="s-details">Payment details</h2>${facts(p, ['vendor', 'amount', 'invoice', 'due', 'po', 'submitted', 'memo', 'decided'])}</section>
     <section class="al-section" aria-labelledby="s-lines"><h2 id="s-lines">Line items</h2>${lines(p)}</section>
-    <section class="al-section" aria-labelledby="s-exc"><h2 id="s-exc">Exceptions</h2>${p.flags.length ? `<ul class="al-exceptions">${p.flags.map((f) => exception(p, f, { check: false })).join('')}</ul>` : '<p class="al-quiet">None.</p>'}</section>
+    <section class="al-section" aria-labelledby="s-exc"><h2 id="s-exc">Exceptions</h2>${p.flags.length ? `<ul class="al-exceptions">${p.flags.map((f) => exception(p, f)).join('')}</ul>` : '<p class="al-quiet">None.</p>'}</section>
     <section class="al-section" aria-labelledby="s-hist"><h2 id="s-hist">History</h2><ol class="al-history"><li>${day(p.submittedAt)}: submitted by ${esc(p.submittedBy)}</li>${p.decidedAt ? `<li>${day(p.decidedAt)}: ${status(p.status)} by ${esc(p.decidedBy)}</li>` : ''}</ol></section>
     ${dialog}`;
 }

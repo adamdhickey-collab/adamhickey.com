@@ -93,7 +93,7 @@
   <link rel="stylesheet" href="../reveal.css?v=2" />
   <link rel="stylesheet" href="../read-aloud.css?v=7" />
   <link rel="stylesheet" href="../lab/try-lead.css?v=2" />
-  <link rel="stylesheet" href="design-workbench.css?v=1" />
+  <link rel="stylesheet" href="design-workbench.css?v=2" />
   <script src="../site-nav.js?v=20260906a" defer></script>
   <script src="../reveal.js?v=1" defer></script>
   <script src="../read-aloud.js?v=7" defer></script>
@@ -230,7 +230,7 @@
           <div class="dw-live-frame">
             <iframe src="../lab/design-workbench/index.html?embed#view=compare&amp;vs=classic%2Csignal&amp;route=%2Fpayments%2FPAY-2041" title="Design Workbench, the live application, comparing two designs for one flagged payment"></iframe>
           </div>
-          <figcaption>One payment in two designs, under the same conditions. Triage puts the bank change above Approve; Record puts it three sections down</figcaption>
+          <figcaption>One payment in two designs, under the same conditions. Design C puts the bank change above Approve; design A puts it three sections down</figcaption>
         </figure>
       </div>
     </header>
@@ -238,7 +238,7 @@
     <section class="case-section case-overview build-chapter ground-white">
       <div class="container case-narrow">
         <h2>What it caught: a screen that only looked finished</h2>
-        <p>I ran Record, the first design, with nothing left to approve. It showed three tiles reading zero, and nothing told the reviewer they were done. <strong>It had looked finished until the list was empty.</strong></p>
+        <p>I ran design A, Payment details first, with nothing left to approve. It showed three tiles reading zero, and nothing told the reviewer they were done. <strong>It had looked finished until the list was empty.</strong></p>
         <ul class="build-list">
           <li><strong>Condition:</strong> the approval queue is empty</li>
           <li><strong>Problem:</strong> a zero doesn&rsquo;t say whether the work is done or the page is broken</li>
@@ -248,7 +248,7 @@
         <figure class="build-shot dw-small">
           <img src="../img/lab/design-workbench-empty.webp?v=2" width="1356" height="712" loading="lazy" decoding="async"
                alt="The sample product&rsquo;s dashboard with an empty queue. A panel reads Nothing is waiting for you, explains that new payments show up as they are submitted, and offers a button to See what you decided." />
-          <figcaption>Record with an empty queue, after the change</figcaption>
+          <figcaption>Design A with an empty queue, after the change</figcaption>
         </figure>
         <p>A review of the first version found a second one. At 320 pixels wide with text at 200 percent, the navigation ran off the screen. The Workbench&rsquo;s own check flagged it, and now nothing scrolls sideways in any of the three designs.</p>
         <figure class="build-pair dw-pair">
@@ -289,11 +289,11 @@
         <h2>How it works: the same task, the same conditions, a different design</h2>
         <p>I wanted the whole task: a person, a payment, a decision, and what goes wrong on the way. The sample product has three versions, each with a different idea about what a reviewer should see first:</p>
         <ul class="build-list">
-          <li><strong>Record:</strong> everything about the payment, in order</li>
-          <li><strong>Queue:</strong> one payment at a time, then the next</li>
-          <li><strong>Triage:</strong> whatever looks wrong, before the rest</li>
+          <li><strong>A, Payment details first:</strong> everything about the payment, in order</li>
+          <li><strong>B, One payment at a time:</strong> one payment, then the next</li>
+          <li><strong>C, Issues to review first:</strong> whatever looks wrong, before the rest</li>
         </ul>
-        <p>All three share the same payments, permissions, and rules, so the design is the only difference. Around them, the Workbench does three things:</p>
+        <p>All three share the same payments, permissions, and rules, so the design is the only difference. The Workbench says so above the two designs, along with the reviewer&rsquo;s goal and what to look for. Around them, it does three things:</p>
         <ul class="build-list">
           <li><strong>Journey Explorer:</strong> press a step and the product goes there. Use the product, and the map follows.</li>
           <li><strong>Scenario Simulator:</strong> thirteen conditions, from a first-time user to a save that fails, and any mix of them.</li>
@@ -302,14 +302,15 @@
         <figure class="build-shot">
           <div class="build-laptop build-laptop--adapts"><div class="build-laptop-lid">
             <picture>
-              <source media="(max-width: 640px)" srcset="../img/lab/design-workbench-journey-phone.webp?v=3" width="1170" height="2040" />
-              <img src="../img/lab/design-workbench-journey.webp?v=3" width="2560" height="1600" loading="lazy" decoding="async"
+              <source media="(max-width: 640px)" srcset="../img/lab/design-workbench-journey-phone.webp?v=4" width="1170" height="2040" />
+              <img src="../img/lab/design-workbench-journey.webp?v=4" width="2560" height="1600" loading="lazy" decoding="async"
                    alt="Design Workbench with a payment approval journey open. A map across the top reads Land, Find it, Read it, Decide, and Confirmation, with three ways to decide. Under it, the working payment screen for Kessler Fastener Supply, and on the right, the scenario it is running in." />
             </picture>
           </div></div>
           <figcaption>The journey on top, the working product under it, and its conditions on the right</figcaption>
         </figure>
         <p>What the designer writes down stays with the conditions it was seen in. A rating given on a full queue doesn&rsquo;t follow to an empty one. The Workbench never adds anything up or picks.</p>
+        <p>Making three versions is the cheap part. <strong>The Workbench is for the evidence:</strong> which design held up with an empty queue, a failed save, or a 320-pixel screen, in the words of the designer who used it.</p>
       </div>
     </section>
 
@@ -326,8 +327,8 @@
         <figure class="build-shot">
           <div class="build-laptop build-laptop--adapts"><div class="build-laptop-lid">
             <picture>
-              <source media="(max-width: 640px)" srcset="../img/lab/design-workbench-decision-phone.webp?v=2" width="1170" height="2040" />
-              <img src="../img/lab/design-workbench-decision.webp?v=2" width="2560" height="1600" loading="lazy" decoding="async"
+              <source media="(max-width: 640px)" srcset="../img/lab/design-workbench-decision-phone.webp?v=3" width="1170" height="2040" />
+              <img src="../img/lab/design-workbench-decision.webp?v=3" width="2560" height="1600" loading="lazy" decoding="async"
                    alt="A recorded design decision titled Example: lead with the exception. It names the two sets of conditions it was reviewed in, the problem, the two alternatives considered, and what was observed in each, with a link to open the review." />
             </picture>
           </div></div>

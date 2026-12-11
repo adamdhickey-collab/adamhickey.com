@@ -131,8 +131,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--wb-accent); wi
 .wb-viewlink:hover { color: var(--wb-ink); }
 .wb-viewlink[aria-current="page"] { color: var(--wb-ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--wb-accent); }
 .wb-viewlink:focus-visible { outline-offset: -2px; }
-.wb-workspace-end { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 0.75rem; min-width: 0; }
-.wb-workspace-end:empty { display: none; }
 .wb-record { flex: none; }
 .wb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 0.5rem 0.75rem; background: var(--wb-ground); border-bottom: 1px solid var(--wb-line); }
 .wb-bar-group { display: flex; align-items: center; gap: 0.375rem; }
@@ -140,7 +138,27 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--wb-accent); wi
 .wb-bar-end { margin-left: auto; gap: 0; }
 .wb-bar-title { font-weight: 600; }
 .wb-bar-alternatives, .wb-bar-viewports, .wb-bar-utilities { flex: none; }
-.wb-bar-alternatives > .wb-seg { margin-left: 0.375rem; }
+.wb-bar-alternatives .wb-select { max-width: 13.5rem; }
+.wb-bar-alt { font-weight: 500; white-space: nowrap; }
+/* The second group, how the two designs behave together, is set off from
+   the first by the same hairline the utilities have. Its sentence takes the
+   room left on the row; where there is none it is the line over the
+   previews instead (.wb-about--sync). */
+.wb-bar-together { flex: 1; min-width: 0; padding-left: 0.75rem; border-left: 1px solid var(--wb-line); }
+.wb-bar-together > * { flex: none; }
+.wb-bar-together > .wb-bar-note { flex: 1; min-width: 0; margin-left: 0.375rem; line-height: 1.35; text-wrap: balance; }
+.wb-about--sync { display: none; }
+/* Narrower than that, the sentence is the Sync button's own words and its
+   description: a line of its own cost the previews a row at every width
+   that needed the room most. */
+@container wb-center (max-width: 82rem) {
+  .wb-bar-together { flex: none; }
+  .wb-bar-together > .wb-bar-note { display: none; }
+}
+@container wb-center (min-width: 82rem) { .wb-bar-together .wb-bar-long { display: none; } }
+/* Between a phone, whose toolbar scrolls sideways, and a laptop, the long
+   label is what pushed the toolbar onto a second row. */
+@container wb-center (min-width: 46.01rem) and (max-width: 66rem) { .wb-bar-together .wb-bar-long { display: none; } }
 .wb-bar-utilities { padding-left: 0.375rem; border-left: 1px solid var(--wb-line); }
 /* Both panels open on a laptop leaves the toolbar under 720px, and the
    comparison's controls wrapped to a second row there. */
@@ -148,7 +166,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--wb-accent); wi
 @container wb-center (max-width: 54rem) {
   .wb-workspace-head { flex-wrap: wrap; row-gap: 0; }
   .wb-viewnav { flex-basis: 100%; }
-  .wb-workspace-end { width: 100%; padding: 0.5rem 0; }
 }
 @container wb-center (max-width: 46rem) {
   .wb-bar { flex-wrap: nowrap; overflow-x: auto; column-gap: 0.5rem; }
@@ -164,11 +181,23 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--wb-accent); wi
 .wb-frame { display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; }
 .wb-stage[data-viewport="fit"] .wb-frame { flex: 1; align-items: stretch; }
 .wb-stage[data-stacked="true"][data-viewport="fit"] .wb-frame { flex: 0 0 32rem; align-self: stretch; }
-.wb-frame-cap { display: flex; flex: 0 0 1.75rem; align-items: center; justify-content: space-between; gap: 1rem; align-self: stretch; min-width: 0; height: 1.75rem; padding: 0 0.75rem; border: 1px solid var(--wb-line-control); border-bottom-color: var(--wb-line); border-radius: 6px 6px 0 0; background: var(--wb-surface); font-size: 0.75rem; color: var(--wb-muted); white-space: nowrap; overflow: hidden; }
-[data-view="components"] .wb-frame-name { visibility: hidden; }
-.wb-frame-name { flex: none; color: var(--wb-ink); font-weight: 500; }
-.wb-frame-name b { margin-right: 0.375rem; }
-.wb-frame-size { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* A pane's header: the letter and the design's name, the size it is shown
+   at, and one line saying what the design is trying. The line is under the
+   name in a pane too narrow for one row (data-cap, set in stage.js). */
+.wb-frame-cap { display: flex; flex: none; flex-direction: column; justify-content: flex-start; gap: 0.125rem; align-self: stretch; min-width: 0; min-height: 1.75rem; padding: 0.3125rem 0.75rem; border: 1px solid var(--wb-line-control); border-bottom-color: var(--wb-line); border-radius: 6px 6px 0 0; background: var(--wb-surface); font-size: 0.75rem; line-height: 1.35; color: var(--wb-muted); }
+.wb-frame-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; min-width: 0; }
+[data-view="components"] .wb-frame-name, [data-view="components"] .wb-frame-about { display: none; }
+.wb-frame-name { min-width: 0; color: var(--wb-ink); font-size: 0.875rem; font-weight: 600; }
+.wb-frame-name b { display: inline-block; margin-right: 0.375rem; color: var(--wb-accent); }
+.wb-frame-size { min-width: 0; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wb-frame[data-cap="row"] .wb-frame-cap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; column-gap: 1rem; }
+.wb-frame[data-cap="row"] .wb-frame-head { display: contents; }
+.wb-frame[data-cap="row"] .wb-frame-name { grid-column: 1; grid-row: 1; }
+.wb-frame[data-cap="row"] .wb-frame-about { grid-column: 2; grid-row: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wb-frame[data-cap="row"] .wb-frame-size { grid-column: 3; grid-row: 1; }
+.wb-frame[data-cap="bare"] .wb-frame-about { display: none; }
+.wb-frame[data-loose] .wb-frame-cap { margin-bottom: 0.5rem; border-color: var(--wb-line); border-radius: 6px; }
+.wb-frame[data-loose] .wb-frame-box { border-radius: 6px; }
 .wb-frame-box { overflow: hidden; background: #fff; border: 1px solid var(--wb-line-control); border-radius: 0 0 6px 6px; }
 .wb-stage[data-viewport="fit"] .wb-frame-box { flex: 1; min-height: 0; }
 .wb-iframe { display: block; width: 100%; height: 100%; border: 0; transform-origin: 0 0; color-scheme: normal; }
@@ -310,7 +339,43 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--wb-accent); wi
 }
 
 /* ---------- Comparison: shared conditions, and what was recorded ---------- */
-.wb-cond { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.5rem 0.875rem; padding: 0.5rem 0.75rem; background: var(--wb-ground); border-bottom: 1px solid var(--wb-line); overflow-x: auto; scrollbar-width: thin; }
+/* The row under the toolbar holds what applies to every design shown, in
+   two groups: how the previews are displayed, then the scenario. */
+.wb-cond { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 0.5rem 0.75rem; background: var(--wb-ground); border-bottom: 1px solid var(--wb-line); overflow-x: auto; scrollbar-width: thin; }
+.wb-cond-group { display: flex; flex: none; align-items: center; gap: 0.375rem 0.75rem; }
+.wb-cond-group + .wb-cond-group { padding-left: 0.75rem; border-left: 1px solid var(--wb-line); }
+.wb-cond-parts { display: flex; flex: 0 0 100%; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; }
+.wb-cond-more { padding: 0 0.5rem; color: var(--wb-muted); }
+.wb-cond-more .wb-icon svg { width: 0.875rem; height: 0.875rem; }
+.wb-cond-more[aria-expanded="true"] { color: var(--wb-ink); }
+.wb-cond-more .wb-icon { transform: rotate(90deg); }
+.wb-cond-more[aria-expanded="true"] .wb-icon { transform: rotate(-90deg); }
+
+/* ---------- Comparison: what is being compared, and what for ---------- */
+.wb-brief { display: flex; align-items: center; gap: 0.375rem 1rem; padding: 0.375rem 0.75rem; background: var(--wb-ground); border-bottom: 1px solid var(--wb-line); line-height: 1.35; }
+.wb-brief-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.125rem; }
+.wb-brief-title { font-weight: 600; margin-right: 0.375rem; }
+.wb-brief-facts { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
+.wb-brief-facts div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: baseline; column-gap: 0.5rem; }
+.wb-brief-end { display: flex; flex: none; align-items: center; gap: 0.5rem; }
+.wb-brief-toggle { color: var(--wb-muted); }
+.wb-brief-toggle .wb-icon { transform: rotate(90deg); }
+.wb-brief-toggle[aria-expanded="true"] .wb-icon { transform: rotate(-90deg); }
+.wb-eval-q { font-weight: 500; }
+@container wb-center (max-width: 54rem) {
+  .wb-bar-alternatives > .wb-hint { display: none; }
+  .wb-bar-alternatives .wb-select { max-width: 9.5rem; }
+}
+@container wb-center (max-width: 40rem) {
+  .wb-brief { flex-direction: column; align-items: stretch; }
+  .wb-brief-end { flex-direction: row-reverse; }
+  .wb-brief-title { display: block; }
+  .wb-brief-facts div { display: block; }
+  .wb-brief-facts dt { display: inline; margin-right: 0.375rem; }
+  .wb-brief-facts dd { display: inline; }
+  .wb-brief-end { justify-content: space-between; }
+}
+}
 .wb-cond-item { display: inline-flex; flex: none; align-items: center; gap: 0.375rem; }
 .wb-cond-item .wb-select { width: auto; max-width: 11rem; }
 .wb-cond-end { display: flex; flex: none; align-items: center; margin-left: auto; white-space: nowrap; }
@@ -321,8 +386,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--wb-accent); wi
 .wb-more summary { padding: 0.25rem 0; }
 .wb-more-body { gap: 0.875rem; padding-top: 0.625rem; }
 .wb-frame[hidden] { display: none; }
-@container wb-center (max-width: 46rem) { .wb-bar-long { display: none; } }
-@media (max-width: 720px) {
+@container wb-center (max-width: 54rem) {
   .wb-cond { flex-wrap: nowrap; overflow-x: auto; }
   .wb-cond > * { flex: none; }
 }
