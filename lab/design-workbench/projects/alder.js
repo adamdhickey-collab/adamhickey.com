@@ -1,0 +1,193 @@
+/* alder.js -- the project file. This is everything Design Workbench knows
+   about the application it is showing: where it loads from, which screens,
+   journeys, scenarios, and alternatives it has, how it should be judged,
+   and what a coding agent must respect when changing it.
+
+   To put your own application in the Workbench, write a file like this one
+   and import it in src/main.js. Nothing in src/ names Alder.
+
+   Paths are relative to the Workbench's index.html. */
+
+export default {
+  id: 'alder',
+  name: 'Alder approvals',
+  kind: 'Sample project',
+  summary: 'Alder is a made-up payment approvals product for a made-up manufacturer. Every vendor, person, and amount is synthetic.',
+
+  /* How the application gets into a frame. `document` builds a page around
+     a module and its stylesheets, which suits an application that lives
+     beside the Workbench. An application that is already served somewhere
+     uses `url: 'http://localhost:5173/'` instead. */
+  app: {
+    document: { title: 'Alder', lang: 'en', styles: ['demo/alder/alder.css'], module: 'demo/alder/app.js' },
+    tokenPrefix: '--al-',
+  },
+  home: '/',
+
+  screens: [
+    { id: 'home', name: 'Home', route: '/', about: 'Where a reviewer lands. Each alternative answers “what is waiting for me?” differently.', source: 'demo/alder/views/' },
+    { id: 'list', name: 'Payment list', route: '/payments', about: 'Every payment, filtered by what state it is in.', source: 'demo/alder/ui.js → table()' },
+    { id: 'detail', name: 'Payment details', route: '/payments/PAY-2041', about: 'One payment, with the exceptions on it and the three decisions.', source: 'demo/alder/views/' },
+    { id: 'approve', name: 'Approve', route: '/payments/PAY-2041/approve', about: 'Approval of a payment whose bank details changed, which needs a confirmation first.', source: 'demo/alder/ui.js → decisionForm()' },
+    { id: 'changes', name: 'Request changes', route: '/payments/PAY-2046/request-changes', about: 'Sending a payment back to its submitter with a note.', source: 'demo/alder/ui.js → decisionForm()' },
+    { id: 'reject', name: 'Reject', route: '/payments/PAY-2042/reject', about: 'Rejecting a possible duplicate, with a reason.', source: 'demo/alder/ui.js → decisionForm()' },
+    { id: 'escalate', name: 'Over the limit', route: '/payments/PAY-2043/approve', about: 'A payment above the reviewer’s limit. Approving it sends it to the controller.', source: 'demo/alder/store.js → can()' },
+    { id: 'decided', name: 'Already decided', route: '/payments/PAY-2036', about: 'A payment with a decision on it: status, who, when, and the note.', source: 'demo/alder/ui.js → outcome()' },
+  ],
+
+  alternatives: [
+    {
+      id: 'classic', letter: 'A', name: 'Record',
+      hypothesis: 'A reviewer trusts a payment they can see all of. Every field has a place, the list is a table, and a decision is a dialog over the full record.',
+      watch: 'How long it takes to notice the bank details changed, and what the dialog hides while it is open.',
+      source: 'demo/alder/views/classic.js',
+    },
+    {
+      id: 'focus', letter: 'B', name: 'Queue',
+      hypothesis: 'Approving is a queue. One payment at a time, the decisions in the same place every time, a routine approval in one press, and the next payment arrives by itself.',
+      watch: 'Whether one-press approval is too easy on a payment that deserved a second look.',
+      source: 'demo/alder/views/focus.js',
+    },
+    {
+      id: 'signal', letter: 'C', name: 'Triage',
+      hypothesis: 'Most payments are routine and a few are not. The product sorts first: exceptions lead with the reason and the evidence, and the clean ones can be approved together.',
+      watch: 'Whether “ready to approve” earns more trust than the product can back.',
+      source: 'demo/alder/views/signal.js',
+    },
+  ],
+
+  /* A scenario is a set of parameters. `dimensions` says which parameters
+     the application understands; the Workbench draws a control for each and
+     passes the values through without reading them. `presets` are named
+     combinations. A preset may also ask for a viewport, a text size, or a
+     route where it is best seen. */
+  scenarios: {
+    dimensions: {
+      user: { label: 'Person', options: { returning: 'Returning', 'first-time': 'First-time', restricted: 'View-only' } },
+      data: { label: 'Data', options: { default: 'A typical week', returning: 'With a resubmission', empty: 'Nothing waiting', large: '480 payments', long: 'Very long content' } },
+      network: { label: 'Network', options: { ok: 'Working', slow: 'Slow', hold: 'Never finishes', fail: 'Failing', drop: 'Drops when saving' } },
+      validation: { label: 'Form errors', options: { off: 'After submitting', eager: 'Shown on open' } },
+    },
+    presets: [
+      { id: 'default', name: 'Default', about: 'A returning approver, a typical week, a working network.' },
+      { id: 'first-time', name: 'First-time user', about: 'Someone who has never approved here. Each alternative introduces itself.', params: { user: 'first-time' }, route: '/' },
+      { id: 'returning', name: 'Returning user', about: 'A payment this person sent back has been resubmitted with a reply.', params: { data: 'returning' }, route: '/payments/PAY-2031' },
+      { id: 'empty', name: 'Empty state', about: 'Nothing is waiting for a decision.', params: { data: 'empty' }, route: '/' },
+      { id: 'loading', name: 'Loading state', about: 'The request never finishes, so the loading state can be looked at.', params: { network: 'hold' }, route: '/payments' },
+      { id: 'network-failure', name: 'Network failure', about: 'Every request fails. Lists cannot load and decisions cannot save.', params: { network: 'fail' }, route: '/payments' },
+      { id: 'save-failure', name: 'Failed save', about: 'Payments load, then the connection drops when a decision is sent.', params: { network: 'drop' }, route: '/payments/PAY-2046/request-changes' },
+      { id: 'validation', name: 'Validation errors', about: 'Forms open showing what an empty submit would say.', params: { validation: 'eager' }, route: '/payments/PAY-2042/reject' },
+      { id: 'restricted', name: 'Restricted permissions', about: 'A view-only role. Decisions are explained instead of offered.', params: { user: 'restricted' }, route: '/payments/PAY-2041' },
+      { id: 'long-content', name: 'Unusually long content', about: 'The longest vendor name, invoice number, amount, and memo a ledger produces.', params: { data: 'long' }, route: '/payments/PAY-2041' },
+      { id: 'large-data', name: 'Large dataset', about: '480 payments waiting, instead of 9.', params: { data: 'large' }, route: '/payments' },
+      { id: 'small-viewport', name: 'Small viewport', about: 'A 320-pixel-wide screen, the narrowest WCAG reflow asks for.', viewport: 'small' },
+      { id: 'large-text', name: 'Increased text size', about: 'Text at 200 percent.', textScale: 2 },
+    ],
+  },
+
+  /* A journey is an ordered list of steps. A step has a route to go to; a
+     step with `branches` is a fork, and each branch names the event that
+     completes it. A step with `after: 'branch'` is reached by finishing one. */
+  journeys: [
+    {
+      id: 'flagged', name: 'Decide on a flagged payment',
+      about: 'From the home screen to a decision on a payment whose bank details changed three days before it was submitted.',
+      steps: [
+        { id: 'land', name: 'Land', route: '/', about: 'What is waiting, and does anything stand out?' },
+        { id: 'find', name: 'Find it', route: '/payments?filter=flagged', about: 'Can the reviewer tell which payments need care?' },
+        { id: 'read', name: 'Read it', route: '/payments/PAY-2041', about: 'Is the bank change noticed before the amount is approved?' },
+        {
+          id: 'decide', name: 'Decide', about: 'Three ways out. Each is a different conversation with the submitter.',
+          branches: [
+            { id: 'approve', name: 'Approve', route: '/payments/PAY-2041/approve', done: 'payment.approved', outcome: 'Approved, after confirming the new bank account by phone.' },
+            { id: 'changes', name: 'Request changes', route: '/payments/PAY-2041/request-changes', done: 'payment.changes_requested', outcome: 'Sent back to the submitter with a note.' },
+            { id: 'reject', name: 'Reject', route: '/payments/PAY-2041/reject', done: 'payment.rejected', outcome: 'Rejected, with a reason.' },
+          ],
+        },
+        { id: 'confirm', name: 'Confirmation', after: 'branch', about: 'Does the product say what happened, and can it be undone?' },
+      ],
+    },
+    {
+      id: 'over-limit', name: 'Approve above the limit',
+      about: 'A $48,900 payment and a $25,000 limit. The approval is real, and it is not the last one.',
+      steps: [
+        { id: 'read', name: 'Read it', route: '/payments/PAY-2043', about: 'Is it clear before deciding that someone else decides after?' },
+        {
+          id: 'decide', name: 'Decide', about: 'Approving sends it on. The other two end it here.',
+          branches: [
+            { id: 'escalate', name: 'Approve and send on', route: '/payments/PAY-2043/approve', done: 'payment.escalated', outcome: 'Approved and sent to the controller.' },
+            { id: 'reject', name: 'Reject', route: '/payments/PAY-2043/reject', done: 'payment.rejected', outcome: 'Rejected, with a reason.' },
+          ],
+        },
+        { id: 'confirm', name: 'Confirmation', after: 'branch', about: 'Does the status say who has it now?' },
+      ],
+    },
+    {
+      id: 'recover', name: 'Recover from a failed save',
+      about: 'The network drops while a reviewer is sending a payment back. What happens to what they typed?',
+      scenario: 'save-failure',
+      steps: [
+        { id: 'write', name: 'Write the note', route: '/payments/PAY-2046/request-changes', about: 'Type a note and send it. The network is failing.' },
+        { id: 'fail', name: 'The save fails', after: 'event', done: 'submit.failed', about: 'Is the note still there? Does the message say nothing was saved?' },
+        { id: 'restore', name: 'Network returns', scenario: 'default', keepState: true, about: 'Switch the network back on without touching the form.' },
+        { id: 'retry', name: 'Send again', after: 'event', done: 'payment.changes_requested', about: 'One press, without retyping.' },
+      ],
+    },
+  ],
+
+  /* What a comparison is judged on. The Workbench records the designer's
+     reading of each and never adds them up. */
+  criteria: [
+    { id: 'clarity', name: 'Clarity', ask: 'Can the reviewer tell what they are looking at and what state it is in?' },
+    { id: 'usability', name: 'Usability', ask: 'Can they complete the task without help or backtracking?' },
+    { id: 'accessibility', name: 'Accessibility', ask: 'Does it work by keyboard, by screen reader, at 200 percent text, and at 320 pixels?' },
+    { id: 'consistency', name: 'Consistency', ask: 'Does it use the system’s components and behave the way the rest of the product does?' },
+    { id: 'efficiency', name: 'Efficiency', ask: 'How many presses and how much reading does a routine decision take?' },
+    { id: 'recovery', name: 'Error recovery', ask: 'After a failed save or a wrong decision, how hard is it to get back?' },
+    { id: 'fit', name: 'Fit for the person', ask: 'Does it suit an accounts payable manager deciding on dozens of payments a day?' },
+  ],
+
+  /* What a coding agent is told about this product every time. These lines
+     go into every generated prompt, so they are written as instructions. */
+  guidelines: {
+    designSystem: [
+      'Use only the --al-* custom properties declared in demo/alder/alder.css for color, type size, spacing, and radius. Do not add a literal value.',
+      'Build from the components in demo/alder/ui.js (button, status, flag, exception, decisionForm, notice). Do not restyle one in place; add a variant if one is missing.',
+      'Sizes are in rem so the product scales with the root font size. Do not introduce px for text or spacing.',
+      'A status or a flag is an icon and words before it is a color.',
+    ],
+    accessibility: [
+      'Every control is reachable and operable by keyboard, with a visible focus indicator.',
+      'Text contrast is at least 4.5:1 (3:1 for text 24px and larger), in light and in dark.',
+      'An error names the field, says how to fix it, and is tied to the field with aria-describedby.',
+      'A status change is announced through the existing role="status" region without moving focus.',
+      'Nothing scrolls sideways at 320px wide or at 200 percent text size.',
+    ],
+    unchanged: [
+      'Business rules in demo/alder/store.js (who may decide, the approval limit, the bank-change confirmation, validation).',
+      'The other design alternatives in demo/alder/views/.',
+      'The route addresses and the events the store emits, which the Workbench’s journeys depend on.',
+    ],
+  },
+
+  /* What the guided tour shows. Written as a designer would write it. */
+  example: {
+    journey: 'flagged', scenario: 'restricted', route: '/payments/PAY-2041', compare: ['classic', 'signal'],
+    decision: {
+      title: 'Example: lead with the exception',
+      problem: 'A changed bank account sits in the third section of the payment record, under the line items. A reviewer can open the approval dialog without having seen it.',
+      alternatives: 'A, Record: every field in fixed sections\nB, Queue: one payment at a time\nC, Triage: exceptions first, with the evidence',
+      direction: 'Show every exception, with the two values that differ, above the payment record and above the decision.',
+      reasoning: 'The exception is the reason a person is reviewing at all. Placed after the record, it depends on the reviewer scrolling.',
+      constraints: 'The bank-change confirmation stays required before approval',
+      questions: 'Does leading with exceptions make a clean payment look safer than it is?',
+      criteria: 'On a 390-pixel screen, the exception is visible without scrolling',
+    },
+    prompt: {
+      title: 'Move exceptions above the payment record',
+      problem: 'On a payment with changed bank details, the exception is in the third section, below the line items. A reviewer can reach the approval dialog without having seen it.',
+      outcome: 'The reviewer sees what is unusual about a payment, and the two values that differ, before the rest of the record.',
+      criteria: 'The Exceptions section is the first section under the payment heading\nA payment with no exceptions does not show an empty section there\nOn a 390-pixel-wide screen the first exception is visible without scrolling',
+    },
+  },
+};
