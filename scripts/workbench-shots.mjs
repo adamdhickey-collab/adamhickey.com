@@ -52,7 +52,9 @@ async function session(width, height, scale) {
 
 for (const [suffix, width, height, scale] of [['', 1280, 800, 2], ['-phone', 390, 680, 3]]) {
   const { context, page, open } = await session(width, height, scale);
-  await open(`view=compare&vs=classic,signal&route=${PAYMENT}`);
+  /* A phone has room for one design, so its picture shows Triage alone:
+   * the caption is about where the bank change sits. */
+  await open(`view=compare&vs=classic,signal&route=${PAYMENT}${suffix ? '&show=signal' : ''}`);
   await webp(await page.screenshot(), `design-workbench-compare${suffix}`);
   await open('view=journeys&alt=classic');
   await page.locator('.wb-journey').getByRole('button', { name: /Read it/ }).click();
