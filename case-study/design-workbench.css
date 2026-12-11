@@ -33,3 +33,41 @@
 .dw-pair .build-pair-row { max-width: 22rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
 .dw-pair .build-pair-item { display: flex; flex-direction: column; }
 .dw-pair .build-pair-label { position: static; order: -1; border-radius: 0; background: var(--color-warm); }
+
+/* WHAT THE CAPTION NAMES, ON THE PICTURE. The two full-Workbench pictures
+   each carry a caption that names regions of a dense screen ("the journey on
+   top, the working product under it"). Each region gets one mark: a square
+   outline, and its name in the caption's words on a block of the same color,
+   always set into the outline's bottom-right corner. One shape and one
+   corner for every mark, so a reader learns the rule once; bottom-right
+   because that is where every one of these regions has empty space. The
+   block sits on the outline's outer corner, over the border, so the two read
+   as one shape.
+
+   The outlines are the application's own boxes, measured in the state the
+   capture takes (scripts/workbench-shots.mjs) and written as percentages of
+   the picture, so retaking a picture means measuring again. The phone
+   picture is a different layout with its own set, switched where the
+   <picture> switches its source. The marks repeat the caption and the alt
+   text, so they are hidden from assistive technology. */
+.dw-marked { position: relative; }
+.dw-marks { position: absolute; inset: 0; pointer-events: none; }
+.dw-marks--phone { display: none; }
+@media (max-width: 40rem) {
+  .dw-marks--wide { display: none; }
+  .dw-marks--phone { display: block; }
+}
+.dw-mark {
+  position: absolute;
+  border: 2px solid var(--color-accent-on-dark);
+}
+.dw-mark-tag {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  padding: 0 var(--space-xs);
+  background: var(--color-accent-on-dark);
+  color: var(--color-charcoal);
+  font: var(--weight-semibold) var(--text-2xs) / var(--leading-tight) var(--font-sans);
+  white-space: nowrap;
+}

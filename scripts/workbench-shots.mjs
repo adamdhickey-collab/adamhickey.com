@@ -63,8 +63,9 @@ for (const [suffix, width, height, scale] of [['', 1280, 800, 2], ['-phone', 390
   await page.waitForTimeout(700);
   await page.locator('.wb-tour').evaluate((el) => { el.style.visibility = 'hidden'; });
   await page.locator('[data-lit]').evaluate((el) => el.removeAttribute('data-lit'));
-  /* Down to what was observed, which is what the picture is for. */
-  await page.locator('.wb-page').evaluate((el) => { el.scrollTop = el.querySelector('.wb-note').offsetTop - 24; });
+  /* Down to what was observed, which is what the picture is for, with the
+   * line naming the review it came from clear of the sticky tabs above it. */
+  await page.locator('.wb-page').evaluate((el) => { el.scrollTop = el.querySelector('.wb-note').offsetTop - 56; });
   await webp(await page.screenshot(), `design-workbench-decision${suffix}`);
   await context.close();
 }
