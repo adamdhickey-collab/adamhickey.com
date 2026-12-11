@@ -205,6 +205,12 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .al-form-lede { font-size: var(--al-text-sm); }
 .al-field { display: flex; flex-direction: column; gap: var(--al-space-2); font-size: var(--al-text-sm); }
 .al-field > label, .al-field > legend { font-weight: 600; margin-bottom: var(--al-space-1); }
+/* A group of choices: a legend is not a flex item, so the gap above never
+   reaches it and its margin does not push the first row down. The legend
+   brings its own space as padding, and the rows, which already have a
+   height of their own, sit without a second gap between them. */
+fieldset.al-field { gap: 0; }
+.al-field > legend { margin-bottom: 0; padding-bottom: var(--al-space-2); }
 .al-field textarea { width: 100%; padding: var(--al-space-2) var(--al-space-3); background: var(--al-surface); border: 1px solid var(--al-line-strong); border-radius: var(--al-radius); resize: vertical; }
 .al-field textarea[aria-invalid="true"] { border-color: var(--al-danger); border-width: 2px; }
 .al-checkbox, .al-radio { display: flex; align-items: flex-start; gap: var(--al-space-3); min-height: 2rem; padding: var(--al-space-1) 0; font-weight: 400; cursor: pointer; }
