@@ -14,7 +14,7 @@
 import { h, clear } from './dom.js';
 
 export const VIEWPORTS = {
-  fit: { name: 'Fit', hint: 'Fills the space available' },
+  fit: { name: 'Fit', hint: 'The product lays itself out for the width of the pane' },
   desktop: { name: 'Desktop', w: 1280, h: 800 },
   tablet: { name: 'Tablet', w: 768, h: 1024 },
   mobile: { name: 'Mobile', w: 390, h: 844 },
@@ -93,7 +93,11 @@ export function createStage(store, bus) {
   function size() {
     const vp = VIEWPORTS[state.viewport] || VIEWPORTS.fit;
     el.dataset.viewport = state.viewport;
-    const n = frames.length || 1;
+    /* One at a time: both alternatives keep running, and the one not shown
+       keeps its place, so switching is a flip between two live screens. */
+    const solo = state.view === 'compare' && frames.some((f) => f.alt?.id === state.solo) ? state.solo : null;
+    frames.forEach((f) => { f.el.hidden = !!solo && f.alt.id !== solo; });
+    const n = solo ? 1 : frames.length || 1;
     const gap = 16, pad = 16, cap = 28;
     const stacked = n > 1 && el.clientWidth < 620;
     el.dataset.stacked = String(stacked);
@@ -103,13 +107,13 @@ export function createStage(store, bus) {
       if (!vp.w) {
         Object.assign(f.box.style, { width: '', height: '' });
         Object.assign(f.iframe.style, { width: '', height: '', transform: '' });
-        f.size.textContent = `${Math.round(f.box.clientWidth)} × ${Math.round(f.box.clientHeight)}`;
+        f.size.textContent = f.el.hidden ? '' : `Pane width, ${Math.round(f.box.clientWidth)} px`;
         return;
       }
       const s = Math.min(1, availW / vp.w, availH / vp.h);
       Object.assign(f.box.style, { width: Math.floor(vp.w * s) + 'px', height: Math.floor(vp.h * s) + 'px' });
       Object.assign(f.iframe.style, { width: vp.w + 'px', height: vp.h + 'px', transform: s < 1 ? `scale(${s})` : '' });
-      f.size.textContent = `${vp.w} × ${vp.h}${s < 1 ? ` at ${Math.round(s * 100)}%` : ''}`;
+      f.size.textContent = `${vp.name}, ${vp.w} × ${vp.h}${s < 1 ? `, shown at ${Math.round(s * 100)}%` : ''}`;
     });
   }
 

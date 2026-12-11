@@ -105,7 +105,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .al-top { display: flex; align-items: center; gap: var(--al-space-5); min-height: 3.5rem; padding: var(--al-space-2) var(--al-space-5); background: var(--al-surface); border-bottom: 1px solid var(--al-line); flex-wrap: wrap; }
 .al-brand { display: inline-flex; align-items: center; gap: var(--al-space-2); font-weight: 700; font-size: var(--al-text-md); text-decoration: none; min-height: var(--al-control); }
 .al-brand svg { width: 1.375rem; height: 1.375rem; color: var(--al-accent); }
-.al-nav { display: flex; gap: var(--al-space-1); flex: 1; }
+/* The links wrap before they push the page wider than the screen, which
+   they did at 320 pixels with text at 200 percent. */
+.al-nav { display: flex; flex-wrap: wrap; gap: var(--al-space-1); flex: 1 1 auto; min-width: 0; }
 .al-nav a { display: inline-flex; align-items: center; min-height: var(--al-control); padding: 0 var(--al-space-3); border-radius: var(--al-radius); font-size: var(--al-text-sm); font-weight: 500; text-decoration: none; color: var(--al-muted); white-space: nowrap; }
 .al-nav a:hover { color: var(--al-ink); background: var(--al-canvas); }
 .al-nav a[aria-current] { color: var(--al-ink); background: var(--al-accent-soft); }
@@ -144,7 +146,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .al-flag { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.125rem var(--al-space-2); margin-right: var(--al-space-1); border-radius: var(--al-radius); background: var(--al-warn-bg); color: var(--al-warn); font-size: var(--al-text-xs); font-weight: 600; white-space: nowrap; }
 
 /* ---------- Tiles, tables, filters ---------- */
-.al-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--al-space-4); }
+.al-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: var(--al-space-4); }
 .al-tile { display: flex; flex-direction: column; gap: 0.125rem; height: 100%; padding: var(--al-space-4); background: var(--al-surface); border: 1px solid var(--al-line); border-radius: var(--al-radius); text-decoration: none; font-size: var(--al-text-sm); }
 .al-tile:hover { border-color: var(--al-line-strong); }
 .al-tile-n { font-size: var(--al-text-2xl); font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -170,7 +172,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 /* ---------- Record ---------- */
 .al-record-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--al-space-4); flex-wrap: wrap; }
-.al-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--al-space-4) var(--al-space-5); padding: var(--al-space-4); background: var(--al-surface); border: 1px solid var(--al-line); border-radius: var(--al-radius); }
+.al-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--al-space-4) var(--al-space-5); padding: var(--al-space-4); background: var(--al-surface); border: 1px solid var(--al-line); border-radius: var(--al-radius); }
 .al-facts > div { min-width: 0; }
 .al-facts dt { font-size: var(--al-text-xs); font-weight: 600; color: var(--al-muted); }
 .al-facts dd { font-size: var(--al-text-sm); overflow-wrap: anywhere; }
@@ -190,7 +192,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .al-exception-title { font-weight: 650; color: var(--al-warn); }
 .al-exception .al-quiet, .al-case-flag .al-quiet { color: var(--al-ink); }
 .al-check { padding-top: var(--al-space-2); border-top: 1px solid var(--al-line); }
-.al-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--al-space-2); }
+.al-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: var(--al-space-2); }
 .al-compare > div { padding: var(--al-space-2) var(--al-space-3); background: var(--al-surface); border: 1px solid var(--al-line); border-radius: var(--al-radius); min-width: 0; }
 .al-compare dt { font-size: var(--al-text-xs); color: var(--al-muted); font-weight: 600; }
 .al-compare dd { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -261,7 +263,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .al-more[open] { display: flex; flex-direction: column; gap: var(--al-space-3); }
 
 /* ---------- C: triage ---------- */
-.al-cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: var(--al-space-4); }
+.al-cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: var(--al-space-4); }
 .al-case { display: flex; flex-direction: column; gap: var(--al-space-2); padding: var(--al-space-4); background: var(--al-surface); border: 1px solid var(--al-line); border-radius: var(--al-radius); min-width: 0; }
 .al-case-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--al-space-3); }
 .al-case-head h3 { font-size: var(--al-text-md); font-weight: 650; min-width: 0; overflow-wrap: anywhere; }
@@ -286,6 +288,21 @@ button, input, textarea, select { font: inherit; color: inherit; }
 @media (max-width: 760px) {
   .al-top { gap: var(--al-space-2) var(--al-space-3); padding: var(--al-space-2) var(--al-space-4); }
   .al-user .al-quiet, .al-wide-only { display: none; }
+  /* Nothing here may be wider than the screen, at any text size: labels
+     wrap, and the progress bar gives way. */
+  .al-btn, .al-status, .al-nav a { white-space: normal; text-align: left; }
+  .al-btn { padding-block: var(--al-space-2); }
+  .al-progress { flex-wrap: wrap; margin-right: 0; }
+  .al-progress progress { max-width: 100%; }
+  /* A heading stops growing with the text size once one word of it would
+     no longer fit the screen. */
+  .al-head h1, h1[data-main] { font-size: min(var(--al-text-2xl), 10vw); }
+  .al-btn--large { max-width: 100%; }
+  /* Two columns of a ledger still fit a narrow screen once the padding
+     comes in and the amount may sit under a long item name. */
+  .al-lines { table-layout: fixed; }
+  .al-lines th, .al-lines td { padding: var(--al-space-2) var(--al-space-3); overflow-wrap: anywhere; }
+  .al-lines .al-num { white-space: normal; width: 45%; }
   .al-main { padding: var(--al-space-4); gap: var(--al-space-4); }
   .al-focus-grid { grid-template-columns: minmax(0, 1fr); }
   .al-rail { display: none; }

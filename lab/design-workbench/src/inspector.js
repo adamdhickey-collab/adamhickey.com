@@ -4,12 +4,18 @@
    other three are the same everywhere: accessibility findings, the
    designer's notes, and the prompt for a coding agent.
 
+   WHAT IS WRITTEN DOWN STAYS WHERE IT WAS SEEN. A review is filed under
+   the conditions on screen (conditions.js), a hand check under its screen
+   and conditions, and a brief started from a note is aimed at the note's
+   screen and conditions, not at wherever the designer has gone since.
+
    A panel is drawn when its tab opens and edits its own fields in place
    after that, so typing in one never redraws it. */
 
 import { h, clear, icon, field, select, copy, download, announce } from './dom.js';
 import { audit, mark, MANUAL, RULES } from './a11y.js';
 import { agentPrompt, rationale } from './exports.js';
+import { conditionOf, reviewed } from './conditions.js';
 import { VIEWPORTS } from './stage.js';
 
 const TABS = { context: 'Scenario', a11y: 'Accessibility', notes: 'Notes', agent: 'Agent' };
@@ -22,7 +28,8 @@ export function createInspector(store, stage, bus, actions) {
   const panel = h('div', { class: 'wb-panel', role: 'tabpanel', id: 'wb-panel', tabindex: '0' });
   const el = h('aside', { class: 'wb-inspector', 'aria-label': 'Design inspector' }, tablist, panel);
   const events = [];
-  const agentForm = { title: '', problem: '', outcome: '', criteria: '', unchanged: '', useSystem: true, useA11y: true, useFindings: true, useDecisions: true };
+  const agentForm = { title: '', problem: '', outcome: '', criteria: '', unchanged: '', useSystem: true, useA11y: true, useFindings: true, useDecisions: true, target: null, from: null };
+  const here = () => conditionOf(project, state);
   let findings = [];
 
   const altName = (id) => { const a = project.alternatives.find((x) => x.id === id); return a ? `${a.letter}, ${a.name}` : ''; };
@@ -94,28 +101,51 @@ export function createInspector(store, stage, bus, actions) {
   /* ---------- Evaluate ---------- */
   function evaluatePanel() {
     const ev = store.work().evaluation;
+    const cond = here();
+    const rec = ev.conditions[cond.key] || { ratings: {}, notes: {}, answers: {} };
     const alts = state.vs.map((id) => project.alternatives.find((a) => a.id === id)).filter(Boolean);
-    const rate = (alt, c, value) => store.update((w) => { const r = (w.evaluation.ratings[alt.id] = w.evaluation.ratings[alt.id] || {}); if (value) r[c.id] = value; else delete r[c.id]; });
+    const questions = project.review?.questions || [];
+    /* Every edit is filed under the conditions on screen. A record that
+       ends up empty is dropped, so the list of what was reviewed stays true. */
+    const write = (fn) => store.update((w) => {
+      const all = w.evaluation.conditions;
+      const r = (all[cond.key] = all[cond.key] || { ratings: {}, notes: {}, answers: {} });
+      Object.assign(r, { label: cond.label, context: cond.context, route: state.route, vs: [...state.vs], date: today(), link: store.hash() });
+      fn(r);
+      if (!reviewed(r)) delete all[cond.key];
+    });
+    const put = (group, id, alt, value) => write((r) => { const x = (r[group][id] = r[group][id] || {}); if (value) x[alt] = value; else delete x[alt]; if (!Object.keys(x).length) delete r[group][id]; });
+    const scale = (name, a, key, options, value, onPick) => h('div', { class: 'wb-rate', role: 'radiogroup', 'aria-label': `${name}, ${a.letter}, ${a.name}` }, h('span', { class: 'wb-rate-alt' }, a.letter),
+      options.map(([v, label]) => h('label', { class: 'wb-rate-opt' }, h('input', { type: 'radio', name: `${key}-${a.id}`, value: v, checked: (value || '') === v, onChange: () => onPick(v) }), h('span', {}, label))));
+    const question = (q) => h('fieldset', { class: 'wb-criterion wb-question' }, h('legend', {}, q.ask),
+      alts.map((a) => scale(q.ask, a, 'q-' + q.id, [['', 'Not checked'], ['no', 'No'], ['partly', 'Partly'], ['yes', 'Yes']], rec.answers[q.id]?.[a.id], (v) => put('answers', q.id, a.id, v))));
     const criterion = (c) => h('fieldset', { class: 'wb-criterion' }, h('legend', {}, c.name), h('p', { class: 'wb-hint' }, c.ask),
-      alts.map((a) => h('div', { class: 'wb-rate', role: 'radiogroup', 'aria-label': `${c.name}, ${a.letter}, ${a.name}` }, h('span', { class: 'wb-rate-alt' }, a.letter),
-        [['', 'Not rated'], ['weak', 'Weak'], ['mixed', 'Mixed'], ['strong', 'Strong']].map(([value, label]) => h('label', { class: 'wb-rate-opt' },
-          h('input', { type: 'radio', name: `r-${c.id}-${a.id}`, value, checked: (ev.ratings[a.id]?.[c.id] || '') === value, onChange: () => rate(a, c, value) }), h('span', {}, label))))));
-    const doc = () => rationale(project, store.work().evaluation, state.vs, { date: today(), scenario: state.preset === 'custom' ? 'custom' : store.preset().name, viewport: VIEWPORTS[state.viewport].name });
+      alts.map((a) => scale(c.name, a, 'r-' + c.id, [['', 'Not checked'], ['weak', 'Weak'], ['mixed', 'Mixed'], ['strong', 'Strong']], rec.ratings[a.id]?.[c.id], (v) => put('ratings', a.id, c.id, v))));
+    const doc = () => rationale(project, store.work().evaluation, state.vs, { date: today() });
+    const others = Object.entries(ev.conditions).filter(([k, r]) => k !== cond.key && reviewed(r));
+    const directions = [[null, 'Not chosen yet'], ...project.alternatives.map((a) => [a.id, `${a.letter}, ${a.name}`]), ['combine', 'Combine elements'], ['iterate', 'Needs another iteration']];
     return [
-      h('p', { class: 'wb-lede' }, 'Use each alternative, then record how it read. These are your readings. The Workbench does not add them up or pick one.'),
-      h('div', { class: 'wb-stack' }, alts.map((a) => h('div', { class: 'wb-alt' }, h('p', { class: 'wb-alt-name' }, h('b', {}, a.letter), ' ', a.name), h('p', { class: 'wb-hint' }, a.hypothesis), h('p', { class: 'wb-hint' }, h('strong', {}, 'Watch for: '), a.watch)))),
-      h('h2', { class: 'wb-h' }, 'Criteria'),
-      project.criteria.map(criterion),
+      h('div', { class: 'wb-cond-now' }, h('p', { class: 'wb-hint' }, 'Reviewing in'), h('p', { class: 'wb-cond-label' }, cond.label),
+        h('p', { class: 'wb-hint' }, 'What you record here is kept with these conditions. Change one and a separate record starts.')),
       h('h2', { class: 'wb-h' }, 'What you saw'),
-      alts.map((a) => field(`${a.letter}, ${a.name}`, h('textarea', { class: 'wb-input', rows: '3', value: ev.notes[a.id] || '', onInput: (e) => store.update((w) => { w.evaluation.notes[a.id] = e.target.value; }) }))),
-      h('h2', { class: 'wb-h' }, 'Preferred direction'),
-      h('div', { class: 'wb-stack', role: 'radiogroup', 'aria-label': 'Preferred direction' }, [[null, 'Not chosen yet'], ...project.alternatives.map((a) => [a.id, `${a.letter}, ${a.name}`])].map(([id, label]) => h('label', { class: 'wb-check' },
+      alts.map((a) => field(`${a.letter}, ${a.name}`, h('textarea', { class: 'wb-input', rows: '3', value: rec.notes[a.id] || '', onInput: (e) => write((r) => { r.notes[a.id] = e.target.value; }) }), 'Watch for: ' + a.watch)),
+      questions.length ? h('h2', { class: 'wb-h' }, 'Questions for this task') : null,
+      questions.length ? h('p', { class: 'wb-hint' }, `${project.review.task ? project.review.task + '. ' : ''}Answer from what you saw. Not checked is not a no.`) : null,
+      questions.map(question),
+      h('h2', { class: 'wb-h' }, 'Direction'),
+      h('p', { class: 'wb-hint' }, 'Across everything you reviewed. The Workbench does not add anything up or pick one.'),
+      h('div', { class: 'wb-stack', role: 'radiogroup', 'aria-label': 'Direction' }, directions.map(([id, label]) => h('label', { class: 'wb-check' },
         h('input', { type: 'radio', name: 'preferred', checked: ev.preferred === id, onChange: () => store.update((w) => { w.evaluation.preferred = id; }) }), h('span', {}, label)))),
-      field('Why', h('textarea', { class: 'wb-input', rows: '4', value: ev.rationale || '', onInput: (e) => store.update((w) => { w.evaluation.rationale = e.target.value; }) }), 'In your words. This goes into the exported rationale and the decision.'),
+      field('Why', h('textarea', { class: 'wb-input', rows: '4', value: ev.rationale || '', onInput: (e) => store.update((w) => { w.evaluation.rationale = e.target.value; }) }), 'In your words. For a combination, say which parts of which.'),
       h('div', { class: 'wb-actions' },
         h('button', { type: 'button', class: 'wb-btn wb-btn--primary', onClick: () => actions.decisionFromEvaluation() }, 'Record as a decision'),
         h('button', { type: 'button', class: 'wb-btn', onClick: async () => { announce((await copy(doc())) ? 'Rationale copied.' : 'Copy failed.'); } }, icon('copy'), 'Copy rationale'),
         h('button', { type: 'button', class: 'wb-btn', onClick: () => download(`${project.id}-comparison.md`, doc(), 'text/markdown') }, icon('down'), 'Download .md')),
+      h('details', { class: 'wb-details wb-more' }, h('summary', {}, `Broader criteria (${project.criteria.length})`),
+        h('div', { class: 'wb-stack wb-more-body' }, h('p', { class: 'wb-hint' }, 'A wider check of each alternative, in these conditions. Not checked is not a pass.'), project.criteria.map(criterion))),
+      others.length ? h('h2', { class: 'wb-h' }, 'Also reviewed') : null,
+      others.length ? h('ul', { class: 'wb-notes' }, others.map(([, r]) => h('li', { class: 'wb-notecard' }, h('p', { class: 'wb-note-text' }, r.label),
+        r.link ? h('div', { class: 'wb-actions' }, h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => { store.open(r.link); announce('Back in ' + r.label + '.'); } }, 'Go there')) : h('p', { class: 'wb-hint' }, 'Recorded before reviews were kept by condition.')))) : null,
     ];
   }
 
@@ -135,20 +165,32 @@ export function createInspector(store, stage, bus, actions) {
         h('span', { class: 'wb-finding-level' }, icon(f.level === 'fail' ? 'alert' : 'info'), f.level === 'fail' ? 'Fix' : 'Review'),
         h('span', { class: 'wb-finding-title' }, f.title), h('span', { class: 'wb-finding-where' }, f.where), h('span', { class: 'wb-finding-detail' }, f.detail + ' WCAG ' + f.wcag + '.'))));
     };
-    const key = state.view === 'compare' ? state.vs[0] : state.alt;
+    const alt = state.view === 'compare' ? state.vs[0] : state.alt;
+    /* A check done by hand covers the screen and conditions it was done
+       in, and nothing else. */
+    const key = [alt, screenName(state.route), here().key].join('|');
     const marks = store.work().checklist[key] || {};
     run();
     return [
-      h('p', { class: 'wb-lede' }, `Checks run on the live screen in ${altName(key)}, in whatever scenario, viewport, and text size it is in now.`),
+      h('p', { class: 'wb-lede' }, `Checks run on the live screen in ${altName(alt)}, in whatever scenario, viewport, and text size it is in now.`),
       h('div', { class: 'wb-actions' }, h('button', { type: 'button', class: 'wb-btn', onClick: () => { run(); announce(summary.textContent); } }, icon('reset'), 'Run again')),
       summary, list,
       h('p', { class: 'wb-note' }, icon('info'), h('span', {}, `${RULES} automated rules. Automated checks catch a minority of accessibility problems, so a clean result is not conformance.`)),
       h('h2', { class: 'wb-h' }, 'Check by hand'),
+      h('p', { class: 'wb-hint' }, `Marks are kept for ${screenName(state.route)} in ${here().label}, and do not carry to another screen or condition.`),
       h('div', { class: 'wb-stack' }, MANUAL.map((m) => h('label', { class: 'wb-check' }, h('input', { type: 'checkbox', checked: !!marks[m.id], onChange: (e) => store.update((w) => { (w.checklist[key] = w.checklist[key] || {})[m.id] = e.target.checked; }) }), h('span', {}, m.text)))),
     ];
   }
 
   /* ---------- Notes ---------- */
+  const briefStarted = () => ['title', 'problem', 'outcome', 'criteria'].some((k) => agentForm[k].trim());
+  /* A brief from a note starts clean and is aimed at where the note was
+     written. Leftovers from another problem would make a brief whose
+     parts describe different things. */
+  function briefFrom(n) {
+    Object.assign(agentForm, { title: '', problem: n.text, outcome: '', criteria: '', unchanged: '', target: { ...n.context }, from: { date: n.date, kind: n.kind } });
+    store.set({ tab: 'agent' }); announce('New brief started, aimed at where the note was written.');
+  }
   function context() {
     return { view: state.view, alt: state.view === 'compare' ? state.vs.join(',') : state.alt, route: state.route, preset: state.preset, params: state.params, viewport: state.viewport, theme: state.theme, textScale: state.textScale, component: state.view === 'components' ? state.component : null };
   }
@@ -164,7 +206,8 @@ export function createInspector(store, stage, bus, actions) {
         h('p', { class: 'wb-hint' }, [n.context.component ? 'Component ' + n.context.component : screenName(n.context.route), altName(n.context.alt.split(',')[0]), n.context.preset !== 'default' ? project.scenarios.presets.find((p) => p.id === n.context.preset)?.name || 'Custom scenario' : null, VIEWPORTS[n.context.viewport]?.name].filter(Boolean).join(' · ')),
         h('div', { class: 'wb-actions' },
           h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => actions.restore(n.context) }, 'Go there'),
-          h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => { agentForm.problem = n.text; store.set({ tab: 'agent' }); } }, 'Send to agent'),
+          h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => briefFrom(n) }, 'Send to agent'),
+          briefStarted() && agentForm.problem.trim() !== n.text ? h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => { agentForm.problem = [agentForm.problem.trim(), n.text].filter(Boolean).join('\n\n'); store.set({ tab: 'agent' }); announce('Note added to the brief you had started.'); } }, 'Add to current brief') : null,
           h('button', { type: 'button', class: 'wb-linkbtn', 'aria-label': 'Delete note: ' + n.text.slice(0, 40), onClick: () => { store.update((w) => { w.notes = w.notes.filter((x) => x.id !== n.id); }); draw(); announce('Note deleted.'); } }, 'Delete')))) : [h('li', { class: 'wb-empty' }, h('p', {}, h('strong', {}, 'No notes yet.')), h('p', {}, 'When something on the screen looks wrong, write it here. The note keeps the screen, alternative, scenario, and viewport you were looking at.'))]));
     };
     const add = () => {
@@ -183,16 +226,23 @@ export function createInspector(store, stage, bus, actions) {
 
   /* ---------- Agent ---------- */
   function promptContext() {
-    const alt = project.alternatives.find((a) => a.id === (state.view === 'compare' ? state.vs[0] : state.alt));
+    /* Where the brief is aimed: a saved screen and conditions if it has
+       them, and otherwise the screen the designer is on. */
+    const now = context();
+    const c = agentForm.target || now;
+    const live = !agentForm.target || (c.route === now.route && c.alt.split(',')[0] === now.alt.split(',')[0] && (c.component || null) === (now.component || null) && conditionOf(project, c).key === here().key);
+    const comp = c.view === 'components' ? components().find((x) => x.id === c.component) || component() : null;
     const doc = stage.primary?.doc;
-    const vp = VIEWPORTS[state.viewport];
+    const vp = VIEWPORTS[c.viewport] || VIEWPORTS.fit;
     return {
-      project, form: agentForm, alternative: state.view === 'components' ? null : alt,
-      component: state.view === 'components' ? component() : null,
-      screen: screenName(state.route), route: state.route,
-      scenario: state.preset === 'custom' ? { name: 'Custom scenario' } : store.preset(), params: state.params,
-      viewport: vp.w ? `${vp.name}, ${vp.w} × ${vp.h}` : 'Desktop, full width', theme: state.theme, textScale: state.textScale,
-      findings: doc && doc.body ? audit(doc).filter((f) => f.level === 'fail') : [],
+      project, form: agentForm, live, from: agentForm.target ? agentForm.from : null,
+      alternative: comp ? null : project.alternatives.find((a) => a.id === c.alt.split(',')[0]), component: comp,
+      screen: screenName(c.route), route: c.route,
+      scenario: c.preset === 'custom' ? { name: 'Custom scenario' } : project.scenarios.presets.find((p) => p.id === c.preset) || project.scenarios.presets[0], params: c.params,
+      viewport: vp.w ? `${vp.name}, ${vp.w} × ${vp.h}` : 'Desktop, full width', theme: c.theme, textScale: c.textScale,
+      /* Findings are read off the live screen, so they belong in the brief
+         only while the live screen is the one the brief is aimed at. */
+      findings: live && doc && doc.body ? audit(doc).filter((f) => f.level === 'fail') : [],
       decisions: store.work().decisions.filter((d) => d.status === 'accepted'),
     };
   }
@@ -210,6 +260,11 @@ export function createInspector(store, stage, bus, actions) {
         ctx.alternative ? h('div', {}, h('dt', {}, 'Alternative'), h('dd', {}, `${ctx.alternative.letter}, ${ctx.alternative.name}`)) : null,
         h('div', {}, h('dt', {}, 'Scenario'), h('dd', {}, ctx.scenario.name)),
         h('div', {}, h('dt', {}, 'Viewport'), h('dd', {}, ctx.viewport))),
+      agentForm.target
+        ? h('p', { class: 'wb-note' }, icon('info'), h('span', {}, ctx.live ? 'Aimed at a saved screen and conditions, which are the ones you are on. ' : 'Aimed at a saved screen and conditions, not at the screen you are on now. ',
+          h('span', { class: 'wb-actions wb-note-actions' }, ctx.live ? null : h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => actions.restore(agentForm.target) }, 'Go there'),
+            h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => { agentForm.target = null; agentForm.from = null; render(); announce('The brief now follows the screen you are on.'); } }, 'Use the current screen instead'))))
+        : h('p', { class: 'wb-hint' }, 'Aimed at the screen you are on, and it follows you. A brief started from a note stays where the note was written.'),
       field('Short title', h('input', { class: 'wb-input', type: 'text', value: agentForm.title, onInput: (e) => { agentForm.title = e.target.value; refresh(); } })),
       text('problem', 'The problem', 3, 'What is wrong, for whom, and where you saw it.'),
       text('outcome', 'The outcome you want', 3, 'What should be true afterward. Leave the how to the agent.'),
@@ -218,7 +273,7 @@ export function createInspector(store, stage, bus, actions) {
       h('fieldset', { class: 'wb-criterion' }, h('legend', {}, 'Include'),
         toggle('useSystem', `Design system constraints (${project.guidelines.designSystem.length})`),
         toggle('useA11y', `Accessibility requirements (${project.guidelines.accessibility.length})`),
-        toggle('useFindings', `Findings on this screen (${ctx.findings.length})`),
+        toggle('useFindings', ctx.live ? `Findings on this screen (${ctx.findings.length})` : 'Findings on that screen (go there to include them)'),
         toggle('useDecisions', `Accepted decisions (${ctx.decisions.length})`)),
       h('h2', { class: 'wb-h' }, 'Prompt'),
       out,
@@ -250,5 +305,10 @@ export function createInspector(store, stage, bus, actions) {
     if (state.tab === 'a11y') setTimeout(render, 500); else render();
   });
 
-  return { el, render, agentForm };
+  /* The tour's example brief. It is left alone if the designer has started
+     one, and removed afterward unless they changed it. */
+  function fillExample(values) { if (briefStarted()) return null; Object.assign(agentForm, values); return JSON.stringify(agentForm); }
+  function clearExample(was) { if (was && JSON.stringify(agentForm) === was) Object.assign(agentForm, { title: '', problem: '', outcome: '', criteria: '', unchanged: '', target: null, from: null }); if (state.tab === 'agent') render(); }
+
+  return { el, render, agentForm, fillExample, clearExample };
 }

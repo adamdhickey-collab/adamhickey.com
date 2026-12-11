@@ -18,6 +18,7 @@ export function agentPrompt(ctx) {
   const { project, form } = ctx;
   const section = (title, body) => (body && body.trim() ? `## ${title}\n\n${body.trim()}\n` : '');
   const where = [
+    ctx.from ? `Observed on ${ctx.from.date}, and recorded as a ${ctx.from.kind} in the designer’s notes. The details below are where it was observed.` : null,
     ctx.component ? `Component: **${ctx.component.name}** (${ctx.component.source})` : `Screen: **${ctx.screen}** at route \`${ctx.route}\``,
     ctx.alternative ? `Design alternative: **${ctx.alternative.letter}, ${ctx.alternative.name}** (${ctx.alternative.source})` : null,
     `Scenario: ${scenarioLine(ctx)}`,
@@ -49,23 +50,56 @@ const RATING = { strong: 'Strong', mixed: 'Mixed', weak: 'Weak' };
 /* The comparison, as the designer left it. No totals and no winner by
    arithmetic: the preferred direction is whatever they chose, with the
    reasons they wrote. */
+const ANSWER = { yes: 'Yes', partly: 'Partly', no: 'No' };
+export const DIRECTIONS = { combine: 'Combine elements of the alternatives', iterate: 'Needs another iteration' };
+const table = (first, alts, rows) => `| ${first} | ${alts.map((a) => `${a.letter}, ${a.name}`).join(' | ')} |\n|---|${alts.map(() => '---').join('|')}|\n${rows.join('\n')}`;
+const altsIn = (project, records, compared) => project.alternatives.filter((a) => compared.includes(a.id) || records.some((r) => r.notes?.[a.id]?.trim() || Object.keys(r.ratings?.[a.id] || {}).length || Object.values(r.answers || {}).some((q) => q[a.id])));
+
+/* One review, as the designer left it, under the conditions it was made
+   in. Empty parts are left out. */
+function reviewSection(project, record, alts) {
+  const seen = alts.filter((a) => record.notes?.[a.id]?.trim()).map((a) => `**${a.letter}, ${a.name}.** ${record.notes[a.id].trim()}`);
+  const asked = (project.review?.questions || []).filter((q) => alts.some((a) => record.answers?.[q.id]?.[a.id]));
+  const rated = project.criteria.filter((c) => alts.some((a) => record.ratings?.[a.id]?.[c.id]));
+  return [
+    `### In: ${record.label}\n`,
+    seen.length ? '**What I saw.**\n\n' + seen.join('\n\n') + '\n' : '',
+    asked.length ? table('Question', alts, asked.map((q) => `| ${q.ask} | ${alts.map((a) => ANSWER[record.answers[q.id][a.id]] || 'Not checked').join(' | ')} |`)) + '\n' : '',
+    rated.length ? table('Criterion', alts, rated.map((c) => `| ${c.name} | ${alts.map((a) => RATING[record.ratings?.[a.id]?.[c.id]] || 'Not checked').join(' | ')} |`)) + '\n' : '',
+  ].filter(Boolean).join('\n');
+}
+
+/* The comparison, as the designer left it. No totals and no winner by
+   arithmetic: the direction is whatever they chose, with the reasons they
+   wrote. Every reading is printed under the conditions it was made in. */
 export function rationale(project, evaluation, compared, context) {
-  const alts = compared.map((id) => project.alternatives.find((a) => a.id === id)).filter(Boolean);
+  const records = Object.values(evaluation.conditions || {});
+  const alts = altsIn(project, records, compared);
   const pref = project.alternatives.find((a) => a.id === evaluation.preferred);
-  const head = `| Criterion | ${alts.map((a) => `${a.letter}, ${a.name}`).join(' | ')} |\n|---|${alts.map(() => '---').join('|')}|`;
-  const rows = project.criteria.map((c) => `| ${c.name} | ${alts.map((a) => RATING[evaluation.ratings?.[a.id]?.[c.id]] || 'Not rated').join(' | ')} |`).join('\n');
+  const why = evaluation.rationale?.trim() ? ' ' + evaluation.rationale.trim() : '';
   return [
     `# Design comparison: ${project.name}\n`,
-    `Compared on ${context.date} in the ${context.scenario} scenario at the ${context.viewport} viewport.\n`,
+    `Exported on ${context.date}.${project.review?.task ? ` The task: ${project.review.task}.` : ''}\n`,
     '## Alternatives\n',
-    alts.map((a) => `### ${a.letter}, ${a.name}\n\n**Hypothesis.** ${a.hypothesis}\n\n**What to watch for.** ${a.watch}${evaluation.notes?.[a.id]?.trim() ? `\n\n**What I saw.** ${evaluation.notes[a.id].trim()}` : ''}`).join('\n\n') + '\n',
-    '## Reading by criterion\n',
-    'These are the designer’s readings, not scores. They are not added up.\n',
-    head + '\n' + rows + '\n',
-    '## Preferred direction\n',
-    pref ? `**${pref.letter}, ${pref.name}.**${evaluation.rationale?.trim() ? ' ' + evaluation.rationale.trim() : ''}` : 'Not chosen yet.' + (evaluation.rationale?.trim() ? ' ' + evaluation.rationale.trim() : ''),
+    alts.map((a) => `### ${a.letter}, ${a.name}\n\n**Hypothesis.** ${a.hypothesis}\n\n**What to watch for.** ${a.watch}`).join('\n\n') + '\n',
+    '## What was observed\n',
+    records.length ? 'These are the designer’s readings, not scores. They are not added up. Each set belongs to the conditions named above it.\n' : 'Nothing recorded yet.\n',
+    ...records.map((r) => reviewSection(project, r, alts)),
+    '## Direction\n',
+    pref ? `**${pref.letter}, ${pref.name}.**${why}` : DIRECTIONS[evaluation.preferred] ? `**${DIRECTIONS[evaluation.preferred]}.**${why}` : 'Not chosen yet.' + why,
     '',
   ].join('\n');
+}
+
+/* What a decision carries over from a review: one line for each thing
+   observed, each starting with where it was observed. */
+export function evidence(project, evaluation, compared) {
+  const records = Object.values(evaluation.conditions || {});
+  const alts = altsIn(project, records, compared);
+  return records.flatMap((r) => [
+    ...alts.filter((a) => r.notes?.[a.id]?.trim()).map((a) => `In ${r.label}, ${a.letter}, ${a.name}: ${r.notes[a.id].trim().replace(/\s*\n\s*/g, ' ')}`),
+    ...(project.review?.questions || []).filter((q) => alts.some((a) => r.answers?.[q.id]?.[a.id])).map((q) => `In ${r.label}, ${q.ask} ${alts.filter((a) => r.answers[q.id][a.id]).map((a) => `${a.name}: ${ANSWER[r.answers[q.id][a.id]].toLowerCase()}`).join(', ')}.`),
+  ]).join('\n');
 }
 
 const STATUS = { proposed: 'Proposed', accepted: 'Accepted', superseded: 'Superseded' };
@@ -77,6 +111,7 @@ export function decisionMarkdown(d) {
     `${STATUS[d.status] || 'Proposed'} on ${d.date}.\n`,
     part('Problem', d.problem),
     part('Alternatives considered', d.alternatives, true),
+    part('What was observed', d.evidence, true),
     part('Decision', d.direction),
     part('Why', d.reasoning),
     part('Constraints', d.constraints, true),
