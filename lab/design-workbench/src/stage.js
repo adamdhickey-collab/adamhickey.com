@@ -53,7 +53,12 @@ class AppFrame {
     if (project.app.document) this.iframe.srcdoc = documentFor(project.app, config);
     else this.iframe.src = urlFor(project.app, config);
     this.size = h('span', { class: 'wb-frame-size' });
-    this.caption = h('figcaption', { class: 'wb-frame-cap' }, alt ? h('span', { class: 'wb-frame-name' }, h('b', {}, alt.letter), ' ', alt.name) : null, this.size);
+    /* The pane says which design it is and, in a line under the name, what
+       that design is trying: the letter alone assumed the visitor already
+       knew the three strategies. */
+    this.caption = h('figcaption', { class: 'wb-frame-cap' },
+      h('div', { class: 'wb-frame-head' }, alt ? h('span', { class: 'wb-frame-name' }, h('b', {}, alt.letter), ' ', alt.name) : null, this.size),
+      alt?.summary ? h('p', { class: 'wb-frame-about' }, alt.summary) : null);
     this.box = h('div', { class: 'wb-frame-box' }, this.iframe);
     this.el = h('figure', { class: 'wb-frame', dataset: { alt: alt ? alt.id : '' } }, this.caption, this.box);
   }
@@ -98,19 +103,45 @@ export function createStage(store, bus) {
     const solo = state.view === 'compare' && frames.some((f) => f.alt?.id === state.solo) ? state.solo : null;
     frames.forEach((f) => { f.el.hidden = !!solo && f.alt.id !== solo; });
     const n = solo ? 1 : frames.length || 1;
-    const gap = 16, pad = 16, cap = 28;
+    const gap = 16, pad = 16;
     const stacked = n > 1 && el.clientWidth < 620;
     el.dataset.stacked = String(stacked);
     const availW = Math.max(120, stacked ? el.clientWidth - pad * 2 : (el.clientWidth - pad * 2 - gap * (n - 1)) / n);
+    /* A caption wide enough holds the name, the line about the design, and
+       the size on one row; a narrower one puts the line under the name. A
+       fixed viewport's caption is as wide as its screen, not as its words. */
+    const visible = frames.filter((f) => !f.el.hidden);
+    /* A phone-sized screen is narrower than the words over it, so its
+       header may be wider than the screen (data-loose) rather than wrap
+       into a column. */
+    const widthFor = (boxW) => Math.max(boxW, Math.min(Math.floor(availW), 416));
+    frames.forEach((f) => { f.el.style.width = vp.w ? widthFor(Math.floor(vp.w * Math.min(1, availW / vp.w))) + 'px' : ''; });
+    /* One design on its own keeps a one-row header, so a screen or a journey
+       gives up no height to it; there the line is shown only if it fits. */
+    const about = (f) => f.caption.querySelector('.wb-frame-about');
+    frames.forEach((f) => {
+      if (about(f)) about(f).title = about(f).textContent;
+      f.el.dataset.cap = state.view !== 'compare' || f.caption.clientWidth >= 900 ? 'row' : 'stack';
+      if (f.el.dataset.cap === 'row' && about(f) && about(f).scrollWidth > about(f).clientWidth + 1) f.el.dataset.cap = 'bare';
+    });
+    /* Headers side by side are one height, so the two screens start on one
+       line whichever design's sentence runs longer. */
+    frames.forEach((f) => { f.caption.style.minHeight = ''; });
+    const tallest = Math.max(28, ...visible.map((f) => f.caption.offsetHeight));
+    if (!stacked) visible.forEach((f) => { f.caption.style.minHeight = tallest + 'px'; });
+    const cap = tallest + (vp.w ? 8 : 0);
     const availH = Math.max(120, stacked ? 520 : el.clientHeight - pad * 2 - cap);
     frames.forEach((f) => {
       if (!vp.w) {
+        f.el.style.width = ''; delete f.el.dataset.loose;
         Object.assign(f.box.style, { width: '', height: '' });
         Object.assign(f.iframe.style, { width: '', height: '', transform: '' });
         f.size.textContent = f.el.hidden ? '' : `Pane width, ${Math.round(f.box.clientWidth)} px`;
         return;
       }
       const s = Math.min(1, availW / vp.w, availH / vp.h);
+      f.el.style.width = widthFor(Math.floor(vp.w * s)) + 'px';
+      if (widthFor(Math.floor(vp.w * s)) > Math.floor(vp.w * s)) f.el.dataset.loose = ''; else delete f.el.dataset.loose;
       Object.assign(f.box.style, { width: Math.floor(vp.w * s) + 'px', height: Math.floor(vp.h * s) + 'px' });
       Object.assign(f.iframe.style, { width: vp.w + 'px', height: vp.h + 'px', transform: s < 1 ? `scale(${s})` : '' });
       f.size.textContent = `${vp.name}, ${vp.w} × ${vp.h}${s < 1 ? `, shown at ${Math.round(s * 100)}%` : ''}`;

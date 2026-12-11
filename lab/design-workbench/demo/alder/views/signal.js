@@ -1,4 +1,5 @@
-/* signal.js -- Alternative C, "Triage": the decision-focused layout.
+/* signal.js -- Alternative C, "Issues to review first": the
+   decision-focused layout.
 
    HYPOTHESIS. Most payments are routine and a few are not, and a
    reviewer's attention belongs on the few. So the product sorts first:

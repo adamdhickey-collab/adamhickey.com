@@ -63,6 +63,7 @@ function reviewSection(project, record, alts) {
   const rated = project.criteria.filter((c) => alts.some((a) => record.ratings?.[a.id]?.[c.id]));
   return [
     `### In: ${record.label}\n`,
+    record.question ? `**What was evaluated.** ${record.question}\n` : '',
     seen.length ? '**What I saw.**\n\n' + seen.join('\n\n') + '\n' : '',
     asked.length ? table('Question', alts, asked.map((q) => `| ${q.ask} | ${alts.map((a) => ANSWER[record.answers[q.id][a.id]] || 'Not checked').join(' | ')} |`)) + '\n' : '',
     rated.length ? table('Criterion', alts, rated.map((c) => `| ${c.name} | ${alts.map((a) => RATING[record.ratings?.[a.id]?.[c.id]] || 'Not checked').join(' | ')} |`)) + '\n' : '',
@@ -79,9 +80,9 @@ export function rationale(project, evaluation, compared, context) {
   const why = evaluation.rationale?.trim() ? ' ' + evaluation.rationale.trim() : '';
   return [
     `# Design comparison: ${project.name}\n`,
-    `Exported on ${context.date}.${project.review?.task ? ` The task: ${project.review.task}.` : ''}\n`,
+    `Exported on ${context.date}.${project.review?.task ? ` The task: ${project.review.task}.` : ''}${project.review?.same ? ' ' + project.review.same : ''}\n`,
     '## Alternatives\n',
-    alts.map((a) => `### ${a.letter}, ${a.name}\n\n**Hypothesis.** ${a.hypothesis}\n\n**What to watch for.** ${a.watch}`).join('\n\n') + '\n',
+    alts.map((a) => `### ${a.letter}, ${a.name}\n\n${a.summary ? a.summary + '\n\n' : ''}**Hypothesis.** ${a.hypothesis}\n\n**What to watch for.** ${a.watch}`).join('\n\n') + '\n',
     '## What was observed\n',
     records.length ? 'These are the designer’s readings, not scores. They are not added up. Each set belongs to the conditions named above it.\n' : 'Nothing recorded yet.\n',
     ...records.map((r) => reviewSection(project, r, alts)),
@@ -98,7 +99,7 @@ export function evidence(project, evaluation, compared) {
   const alts = altsIn(project, records, compared);
   return records.flatMap((r) => [
     ...alts.filter((a) => r.notes?.[a.id]?.trim()).map((a) => `In ${r.label}, ${a.letter}, ${a.name}: ${r.notes[a.id].trim().replace(/\s*\n\s*/g, ' ')}`),
-    ...(project.review?.questions || []).filter((q) => alts.some((a) => r.answers?.[q.id]?.[a.id])).map((q) => `In ${r.label}, ${q.ask} ${alts.filter((a) => r.answers[q.id][a.id]).map((a) => `${a.name}: ${ANSWER[r.answers[q.id][a.id]].toLowerCase()}`).join(', ')}.`),
+    ...(project.review?.questions || []).filter((q) => alts.some((a) => r.answers?.[q.id]?.[a.id])).map((q) => `In ${r.label}, ${q.ask} ${alts.filter((a) => r.answers[q.id][a.id]).map((a) => `${a.letter}, ${a.name}: ${ANSWER[r.answers[q.id][a.id]].toLowerCase()}`).join(', ')}.`),
   ]).join('\n');
 }
 

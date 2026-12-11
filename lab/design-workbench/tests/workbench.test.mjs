@@ -127,7 +127,7 @@ test('journey: map drives the app, the app drives the map, and a branch complete
 });
 
 test('journey: each alternative can finish approval of the flagged payment', async ({ page, app, step, settle }) => {
-  for (const alt of ['A, Record', 'B, Queue', 'C, Triage']) {
+  for (const alt of ['A, Payment details first', 'B, One payment at a time', 'C, Issues to review first']) {
     await page.getByRole('button', { name: alt }).click(); await settle(900);
     await page.getByRole('button', { name: 'Restart' }).click(); await settle();
     await page.locator('.wb-fork .wb-step', { hasText: 'Approve' }).click(); await settle(300);
@@ -170,7 +170,7 @@ test('scenarios: every preset changes the running app, in every alternative', as
     'Loading state': ['Loading payments'], 'Network failure': ['Payments could not load'], 'Restricted permissions': ['View only.'],
     'Unusually long content': ['formerly Kessler-Vandenhoek'], 'Validation errors': ['Choose a reason for rejecting'], 'Failed save': ['What needs to change?'],
   };
-  for (const alt of ['A, Record', 'B, Queue', 'C, Triage']) {
+  for (const alt of ['A, Payment details first', 'B, One payment at a time', 'C, Issues to review first']) {
     await page.getByRole('button', { name: alt }).click(); await settle(600);
     for (const [name, parts] of Object.entries(expect)) { await scenario(name); for (const p of parts) has(await appText(), p, `${alt} / ${name}`); }
     await scenario('Large dataset'); has(await appText(), '480', `${alt} / Large dataset`);
@@ -236,45 +236,48 @@ test('compare: evaluation exports, and nothing is scored or chosen for you', asy
   /* Observations and the task's questions come before the general criteria. */
   const order = await page.locator('.wb-panel').evaluate((el) => [...el.querySelectorAll('h2, summary')].map((x) => x.textContent));
   eq(order, ['What you saw', 'Questions for this task', 'Direction', 'Broader criteria (7)'], 'order of the evaluation');
-  await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Record' }).fill('The change is below the line items.');
-  await page.getByRole('radiogroup', { name: 'Does the reviewer meet the bank change before they can approve?, A, Record' }).getByLabel('No', { exact: true }).check();
+  await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Payment details first' }).fill('The change is below the line items.');
+  await page.getByRole('radiogroup', { name: 'Does the reviewer meet the bank change before they can approve?, A, Payment details first' }).getByLabel('No', { exact: true }).check();
   await page.locator('.wb-panel summary').click();
   eq(await page.locator('.wb-more .wb-criterion legend').allInnerTexts(), ['Clarity', 'Usability', 'Accessibility', 'Consistency', 'Efficiency', 'Error recovery', 'Fit for the person'], 'criteria');
-  await page.getByRole('radiogroup', { name: 'Clarity, A, Record' }).getByLabel('Mixed').check();
+  await page.getByRole('radiogroup', { name: 'Clarity, A, Payment details first' }).getByLabel('Mixed').check();
   eq(await page.getByRole('radiogroup', { name: 'Direction' }).getByRole('radio').count(), 6, 'three alternatives, a combination, another iteration, or not yet');
-  await page.getByRole('radiogroup', { name: 'Direction' }).getByLabel('C, Triage').check();
+  await page.getByRole('radiogroup', { name: 'Direction' }).getByLabel('C, Issues to review first').check();
   await page.getByLabel('Why').fill('The exception is the reason someone is looking.');
   md = await copyIt();
-  has(md, '### In: Default · Pane width · 100% text'); has(md, '**A, Record.** The change is below the line items.');
+  has(md, '### In: Default · Pane width · 100% text'); has(md, '**A, Payment details first.** The change is below the line items.');
   has(md, '| Does the reviewer meet the bank change before they can approve? | No | Not checked |');
-  has(md, '| Clarity | Mixed | Not checked |'); has(md, '**C, Triage.** The exception is the reason someone is looking.');
+  has(md, '| Clarity | Mixed | Not checked |'); has(md, '**C, Issues to review first.** The exception is the reason someone is looking.');
   await page.getByRole('button', { name: 'Record as a decision' }).click(); await settle(200);
-  eq(await page.getByLabel('Title').inputValue(), 'Direction: C, Triage', 'decision seeded');
+  eq(await page.getByLabel('Title').inputValue(), 'Direction: C, Issues to review first', 'decision seeded');
   const seen = await page.getByLabel('What was observed').inputValue();
-  has(seen, 'In Default · Pane width · 100% text, A, Record: The change is below the line items.', 'evidence carried into the decision');
-  has(seen, 'Record: no', 'answers carried into the decision');
-  not(await page.getByLabel('Alternatives considered').inputValue(), 'B, Queue', 'only the alternatives that were reviewed');
+  has(seen, 'In Default · Pane width · 100% text, A, Payment details first: The change is below the line items.', 'evidence carried into the decision');
+  has(seen, 'A, Payment details first: no', 'answers carried into the decision');
+  not(await page.getByLabel('Alternatives considered').inputValue(), 'B, One payment at a time', 'only the alternatives that were reviewed');
   await page.getByRole('button', { name: 'Open the review' }).click(); await settle(500);
   eq(await page.locator('.wb-iframe').count(), 2, 'the decision links back to its review');
 });
 
 test('compare: a review belongs to its conditions, and each condition keeps its own', async ({ page, nav, scenario, settle }) => {
   await nav('Design alternatives'); await settle(600);
-  eq(await page.locator('.wb-cond').getByRole('combobox').count(), 6, 'scenario, its four parts, and text size, over the previews');
+  eq(await page.locator('.wb-cond').getByRole('combobox').count(), 2, 'text size and the scenario, over the previews');
+  await page.getByRole('button', { name: 'Scenario details' }).click();
+  eq(await page.locator('.wb-cond').getByRole('combobox').count(), 6, 'and the scenario’s four parts, one press away');
+  await page.getByRole('button', { name: 'Scenario details' }).click();
   await page.getByRole('button', { name: 'Record what you saw' }).click(); await settle(200);
-  const clarity = page.getByRole('radiogroup', { name: 'Clarity, A, Record' });
+  const clarity = page.getByRole('radiogroup', { name: 'Clarity, A, Payment details first' });
   await page.locator('.wb-panel summary').click();
   await clarity.getByLabel('Strong').check();
-  await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Record' }).fill('Reads well with a full queue.');
+  await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Payment details first' }).fill('Reads well with a full queue.');
   /* Change the scenario without leaving the comparison. */
   await scenario('Empty state'); await settle(400);
   has(await page.locator('.wb-cond-now').innerText(), 'Empty state · Pane width · 100% text');
-  eq(await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Record' }).inputValue(), '', 'the observation did not follow into another scenario');
+  eq(await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Payment details first' }).inputValue(), '', 'the observation did not follow into another scenario');
   await page.locator('.wb-panel summary').click();
   eq(await clarity.getByLabel('Not checked').isChecked(), true, 'nor did the rating');
   has(await page.locator('.wb-panel').innerText(), 'Also reviewed');
   has(await page.locator('.wb-cond').innerText(), '1 set of conditions reviewed');
-  await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Record' }).fill('Says nothing is waiting.');
+  await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Payment details first' }).fill('Says nothing is waiting.');
   const [d] = await Promise.all([page.waitForEvent('download'), page.locator('.wb-panel').getByRole('button', { name: 'Download .md' }).click()]);
   const md = fs.readFileSync(await d.path(), 'utf8');
   const full = md.indexOf('### In: Default · Pane width · 100% text'); const empty = md.indexOf('### In: Empty state · Pane width · 100% text');
@@ -282,7 +285,44 @@ test('compare: a review belongs to its conditions, and each condition keeps its 
   has(md.slice(full, empty), 'Reads well with a full queue.'); has(md.slice(full, empty), '| Clarity | Strong |'); has(md.slice(empty), 'Says nothing is waiting.');
   not(md.slice(empty), 'Strong', 'the empty state');
   await page.locator('.wb-panel').getByRole('button', { name: 'Go there' }).click(); await settle(600);
-  eq(await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Record' }).inputValue(), 'Reads well with a full queue.', 'going back restores the conditions and what was written in them');
+  eq(await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Payment details first' }).inputValue(), 'Reads well with a full queue.', 'going back restores the conditions and what was written in them');
+});
+
+test('compare: says what is compared, what each design is trying, and what to look for', async ({ page, nav, scenario, settle }) => {
+  await nav('Design alternatives'); await settle(700);
+  const brief = async () => (await page.locator('.wb-brief').innerText()).replace(/\s+/g, ' ');
+  has(await brief(), 'Compare approaches to the same problem');
+  has(await brief(), 'The same payment, the same information, and the same decision');
+  has(await brief(), 'User goal Review a payment and decide whether to approve it, request changes, or reject it.');
+  has(await brief(), 'What to evaluate Which approach helps you notice the bank-account change');
+  eq(await page.locator('.wb-frame-name').allInnerTexts(), ['A Payment details first', 'B One payment at a time'], 'each pane keeps its letter and says its strategy');
+  eq(await page.locator('.wb-frame-about').allInnerTexts(), ['A conventional record-based layout that gives the reviewer a complete view of the payment.', 'A queue-based layout that shows one payment at a time, with the checks and the decision in the same place on every payment.'], 'and what it is trying, under the name');
+  eq(await page.locator('.wb-bar').getByLabel('Right alternative').locator('option').allInnerTexts(), ['A, Payment details first', 'B, One payment at a time', 'C, Issues to review first'], 'the same names in the pickers');
+  has(await page.getByRole('button', { name: 'Sync' }).getAttribute('title'), 'Navigation and decisions stay synchronized', 'the sync sentence');
+  /* The question follows the scenario, and is kept with what is recorded. */
+  await scenario('Empty state'); await settle(300);
+  has(await brief(), 'Which approach makes it clear that nothing is waiting, and what to do next?');
+  await page.getByRole('button', { name: 'Record what you saw' }).click(); await settle(200);
+  has(await page.locator('.wb-eval-q').innerText(), 'Which approach makes it clear that nothing is waiting', 'the inspector asks the same question over the observation fields');
+  await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Payment details first' }).fill('Says nothing is waiting.');
+  const [d] = await Promise.all([page.waitForEvent('download'), page.locator('.wb-panel').getByRole('button', { name: 'Download .md' }).click()]);
+  has(fs.readFileSync(await d.path(), 'utf8'), '**What was evaluated.** Which approach makes it clear that nothing is waiting, and what to do next?', 'the export');
+  await page.getByRole('button', { name: 'Maximize the preview' }).click(); await settle(200);
+  eq(await page.locator('.wb-brief').isVisible(), false, 'maximizing gives the strip’s room to the previews');
+});
+
+test('compare: every alternative gives the reviewer the same facts about the flagged payment', async ({ page, settle }) => {
+  /* Placement differs by design. What is available must not: the change, both
+     accounts, when and how it changed, what to confirm, and the record. */
+  const facts = ['Bank details changed', 'First Prairie Bank •••• 4821', 'Coastline Federal •••• 7730', 'Changed Dec 1', 'vendor portal', 'Call the vendor on a number already on file and confirm the new account.',
+    'INV-88213', 'PO-5521', 'Marcus Bell', '$18,450.00', 'Q4 restock of M8 and M10 hardware for line 3.', 'M8 hex bolts, zinc, 5,000 ct', 'Approve', 'Request changes', 'Reject'];
+  for (const alt of ['classic', 'focus', 'signal']) {
+    await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=screens&alt=${alt}&route=${encodeURIComponent('/payments/PAY-2041')}`); await settle(800);
+    const text = (await page.frameLocator('.wb-iframe').first().locator('body').evaluate((el) => el.textContent)).replace(/\s+/g, ' ');
+    for (const f of facts) has(text, f, `${alt}, on the payment`);
+    await page.frameLocator('.wb-iframe').first().getByRole('link', { name: /^Approve/ }).click(); await settle(300);
+    has((await page.frameLocator('.wb-iframe').first().locator('body').innerText()).replace(/\s+/g, ' '), 'I confirmed the new bank account with the vendor by phone.', `${alt}, the same confirmation before approval`);
+  }
 });
 
 test('compare: one alternative at a time keeps both running, at the same viewport', async ({ page, app, nav, settle, appText }) => {
@@ -290,11 +330,11 @@ test('compare: one alternative at a time keeps both running, at the same viewpor
   const widths = async () => page.locator('.wb-frame-box').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
   const [side] = await widths();
   has(await page.locator('.wb-frame-size').first().innerText(), `Pane width, ${side - 2} px`, 'the caption says the product is laid out for the pane');
-  await page.getByRole('button', { name: 'Show only B, Queue' }).click(); await settle(300);
+  await page.getByRole('button', { name: 'Show only B, One payment at a time' }).click(); await settle(300);
   eq(await page.locator('.wb-frame:visible').count(), 1, 'one frame shown');
   eq((await widths()).filter(Boolean)[0] > side * 1.8, true, 'and it has the whole width');
   await app(1).getByRole('link', { name: /Start reviewing/ }).click(); await settle(400);
-  await page.getByRole('button', { name: 'Show only A, Record' }).click(); await settle(300);
+  await page.getByRole('button', { name: 'Show only A, Payment details first' }).click(); await settle(300);
   not(await appText(0), 'Awaiting your approval', 'the hidden one followed, so the flip compares the same screen');
   await page.getByRole('button', { name: 'Desktop, 1280 by 800' }).click(); await settle(300);
   has(await page.locator('.wb-frame:visible .wb-frame-size').innerText(), 'Desktop, 1280 × 800, shown at', 'a fixed viewport says its size and its scale');
