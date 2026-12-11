@@ -122,7 +122,7 @@ const tour = createTour(store, actions, project);
 const leftBtn = iconButton('left', 'Project navigation', { 'aria-controls': 'wb-nav', onClick: () => store.set({ left: !state.left, ...(narrow.matches ? { right: false } : {}) }) });
 const rightBtn = iconButton('right', 'Design inspector', { 'aria-controls': 'wb-side', onClick: () => store.set({ right: !state.right, ...(narrow.matches ? { left: false } : {}) }) });
 const top = h('header', { class: 'wb-top' }, leftBtn,
-  h('h1', { class: 'wb-brand' }, h('span', { class: 'wb-mark', 'aria-hidden': 'true' }), 'Design Workbench'),
+  h('h1', { class: 'wb-brand' }, 'Design Workbench'),
   h('p', { class: 'wb-project' }, project.name, h('span', { class: 'wb-tag' }, project.kind)),
   h('div', { class: 'wb-top-end' },
     h('button', { type: 'button', class: 'wb-btn wb-btn--quiet', id: 'wb-tour-btn', onClick: () => tour.start() }, icon('help'), h('span', { class: 'wb-btn-label' }, 'Tour')),
