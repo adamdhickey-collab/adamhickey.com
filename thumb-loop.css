@@ -861,3 +861,25 @@
   .case-grid--lab .handoff-body .handoff-rail li { padding-block: 0; }
   .case-grid--lab .handoff-body .handoff-rail li:not(:last-child)::after { top: calc(var(--space-3xl) / 2); }
 }
+
+/* ---------- The lab row's third card ----------
+   Since 2026-12-11 Design Workbench stands under the pair, the row's full
+   width. A third card in a two-column row left a hole beside it, and a
+   three-column row would have taken a third of their width from Agent Review
+   and After Send, so the pair keeps its row and this one takes the next.
+   From 1024 its picture sits beside its words, the shape style.css gives a
+   lone lab card; under that it stacks like the other two. The pair's row
+   gap is 0 from 1024 (above), so this card brings the space itself. */
+@media (min-width: 1024px) {
+  .case-grid--lab .case-card--wide {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-3xl);
+    margin-top: var(--space-2xl);
+  }
+  .case-grid--lab .case-card--wide > .case-thumb { grid-column: 1; grid-row: 1 / -1; align-self: center; margin-bottom: 0; }
+  .case-grid--lab .case-card--wide > .case-app { grid-column: 2; grid-row: 1; }
+  .case-grid--lab .case-card--wide > .case-card-body { grid-column: 2; grid-row: 2; }
+}

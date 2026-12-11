@@ -113,6 +113,23 @@ export const REACHABLE = {
   ],
 
 
+  /* Design Workbench, since 2026-12-11: an application, drawn entirely by
+     script. At rest it is the journey, the scenario controls, and the welcome
+     card. What runs inside its preview is an iframe these checks do not enter;
+     lab/design-workbench/tests/ measures that with axe-core. */
+  'lab/design-workbench/index.html': [
+    { name: 'two alternatives compared, and the evaluation form',
+      press: ['[data-nav="compare"]'] },
+    { name: 'the prompt for a coding agent',
+      press: ['[data-nav="screens"]', '#wb-tab-agent'] },
+    { name: 'accessibility findings and the manual checklist',
+      press: ['[data-nav="accessibility"]'] },
+    { name: 'the overview', press: ['[data-nav="overview"]'] },
+    { name: 'design tokens', press: ['[data-nav="tokens"]'] },
+    { name: 'the decision log', press: ['[data-nav="decisions"]'] },
+    { name: 'the tour under way', press: ['#wb-tour-btn'] },
+  ],
+
   'prototype/dispatch-cockpit.html': [
     /* Switching situations at all: the comparison table, and the arrows saying
        which trucks changed rank, which only appear across a genuine switch. */

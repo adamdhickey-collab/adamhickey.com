@@ -1,0 +1,177 @@
+/* stage.js -- the live experience. Each alternative on screen is the real
+   application running in its own frame; the stage sizes the frames, tells
+   them what to show, and relays what they report.
+
+   WHY FRAMES. A frame is a real viewport, so the application's own media
+   queries answer a 390px preview the way they would answer a phone; its
+   styles and scripts cannot leak into the Workbench or the other way; and
+   two alternatives can run side by side without knowing about each other.
+   It is also the only arrangement that works for an application the
+   Workbench did not build.
+
+   The stage speaks the protocol in client.js and nothing else. */
+
+import { h, clear } from './dom.js';
+
+export const VIEWPORTS = {
+  fit: { name: 'Fit', hint: 'Fills the space available' },
+  desktop: { name: 'Desktop', w: 1280, h: 800 },
+  tablet: { name: 'Tablet', w: 768, h: 1024 },
+  mobile: { name: 'Mobile', w: 390, h: 844 },
+  small: { name: 'Small', w: 320, h: 568 },
+};
+
+const SOURCE = 'design-workbench';
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* The page built around an application that ships as a module. Relative
+   addresses resolve against the Workbench's own page. */
+function documentFor(app, config) {
+  const d = app.document;
+  return `<!doctype html><html lang="${esc(d.lang || 'en')}" data-theme="${esc(config.theme)}" style="font-size:${Math.round(config.textScale * 100)}%"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(d.title || 'Application')}</title>${(d.styles || []).map((s) => `<link rel="stylesheet" href="${esc(s)}">`).join('')}</head><body><script type="module" src="${esc(d.module)}"></script></body></html>`;
+}
+
+function urlFor(app, config) {
+  const u = new URL(app.url, location.href);
+  if (config.alternative) u.searchParams.set('alt', config.alternative);
+  u.searchParams.set('theme', config.theme);
+  u.searchParams.set('scale', String(config.textScale));
+  Object.entries(config.params || {}).forEach(([k, v]) => u.searchParams.set('s.' + k, v));
+  if (config.route) u.hash = '#' + config.route;
+  return u.toString();
+}
+
+class AppFrame {
+  constructor(project, alt, config) {
+    this.alt = alt;
+    this.config = config;
+    this.ready = false;
+    this.route = config.route;
+    this.manifest = null;
+    const title = `${project.name}${alt ? `, alternative ${alt.letter}: ${alt.name}` : ''}`;
+    this.iframe = h('iframe', { class: 'wb-iframe', title });
+    if (project.app.document) this.iframe.srcdoc = documentFor(project.app, config);
+    else this.iframe.src = urlFor(project.app, config);
+    this.size = h('span', { class: 'wb-frame-size' });
+    this.caption = h('figcaption', { class: 'wb-frame-cap' }, alt ? h('span', { class: 'wb-frame-name' }, h('b', {}, alt.letter), ' ', alt.name) : null, this.size);
+    this.box = h('div', { class: 'wb-frame-box' }, this.iframe);
+    this.el = h('figure', { class: 'wb-frame', dataset: { alt: alt ? alt.id : '' } }, this.caption, this.box);
+  }
+  post(type, payload = {}) { if (this.ready) this.iframe.contentWindow?.postMessage({ source: SOURCE, type, ...payload }, '*'); }
+  configure(config) { this.config = { ...this.config, ...config }; this.post('configure', { config: this.config }); }
+  /* Reachable only when the application is served from the Workbench's own
+     origin; the accessibility checks and the token reader need it. */
+  get doc() { try { return this.iframe.contentDocument; } catch { return null; } }
+}
+
+export function createStage(store, bus) {
+  const { state, project } = store;
+  const el = h('div', { class: 'wb-stage', dataset: { viewport: state.viewport } });
+  let frames = [];
+  let shown = '';
+
+  const alts = () => (state.view === 'compare' ? state.vs : [state.alt]).map((id) => project.alternatives.find((a) => a.id === id)).filter(Boolean);
+
+  const configFor = (alt) => ({
+    alternative: alt?.id, theme: state.theme, textScale: state.textScale, params: state.params,
+    route: state.view === 'components' ? '/~component/' + state.component : state.route,
+    props: state.props || {}, home: project.home,
+  });
+
+  function build() {
+    const list = alts();
+    const sig = list.map((a) => a.id).join(',');
+    if (sig === shown) return false;
+    shown = sig;
+    frames = list.map((alt) => new AppFrame(project, alt, configFor(alt)));
+    clear(el).append(...frames.map((f) => f.el));
+    el.dataset.count = String(frames.length);
+    size();
+    return true;
+  }
+
+  function size() {
+    const vp = VIEWPORTS[state.viewport] || VIEWPORTS.fit;
+    el.dataset.viewport = state.viewport;
+    const n = frames.length || 1;
+    const gap = 16, pad = 16, cap = 28;
+    const stacked = n > 1 && el.clientWidth < 620;
+    el.dataset.stacked = String(stacked);
+    const availW = Math.max(120, stacked ? el.clientWidth - pad * 2 : (el.clientWidth - pad * 2 - gap * (n - 1)) / n);
+    const availH = Math.max(120, stacked ? 520 : el.clientHeight - pad * 2 - cap);
+    frames.forEach((f) => {
+      if (!vp.w) {
+        Object.assign(f.box.style, { width: '', height: '' });
+        Object.assign(f.iframe.style, { width: '', height: '', transform: '' });
+        f.size.textContent = `${Math.round(f.box.clientWidth)} × ${Math.round(f.box.clientHeight)}`;
+        return;
+      }
+      const s = Math.min(1, availW / vp.w, availH / vp.h);
+      Object.assign(f.box.style, { width: Math.floor(vp.w * s) + 'px', height: Math.floor(vp.h * s) + 'px' });
+      Object.assign(f.iframe.style, { width: vp.w + 'px', height: vp.h + 'px', transform: s < 1 ? `scale(${s})` : '' });
+      f.size.textContent = `${vp.w} × ${vp.h}${s < 1 ? ` at ${Math.round(s * 100)}%` : ''}`;
+    });
+  }
+
+  /* When the Workbench asks a frame to navigate, the application may open
+     a dialog and take focus with it. The person pressed a Workbench
+     control, so focus goes back there. */
+  function guardFocus() {
+    const prev = document.activeElement;
+    if (!prev || prev === document.body) return;
+    [80, 500].forEach((ms) => setTimeout(() => {
+      if (frames.some((f) => f.iframe === document.activeElement) && prev.isConnected) prev.focus({ preventScroll: true });
+    }, ms));
+  }
+
+  function configure() {
+    const own = state.view === 'compare' && !state.sync;
+    if (!build()) frames.forEach((f, i) => f.configure({ ...configFor(f.alt), ...(own && i ? { route: f.route } : {}) }));
+    size();
+  }
+
+  function go(route) {
+    guardFocus();
+    store.set({ route });
+    frames.forEach((f) => { f.route = route; f.config.route = route; f.post('navigate', { route }); });
+  }
+
+  function reset() {
+    guardFocus();
+    frames.forEach((f) => f.post('reset'));
+    store.set({ route: project.home });
+    bus.emit('reset');
+  }
+
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    const f = frames.find((x) => x.iframe.contentWindow === e.source);
+    if (!f || !m || m.source !== SOURCE) return;
+    const peers = state.view === 'compare' && state.sync ? frames.filter((x) => x !== f) : [];
+    if (m.type === 'ready') {
+      f.ready = true; f.manifest = m.manifest || {};
+      f.post('configure', { config: f.config });
+      bus.emit('ready', f);
+    }
+    if (m.type === 'route') {
+      f.route = m.route; f.config.route = m.route;
+      if (f === frames[0] && state.view !== 'components') store.set({ route: m.route });
+      peers.forEach((p) => { p.route = m.route; p.config.route = m.route; p.post('navigate', { route: m.route }); });
+      bus.emit('route', { frame: f, route: m.route });
+    }
+    if (m.type === 'event') bus.emit('event', { frame: f, name: m.name, detail: m.detail || {} });
+    if (m.type === 'action') peers.forEach((p) => p.post('action', { action: m.action }));
+  });
+
+  new ResizeObserver(size).observe(el);
+
+  return { el, configure, go, reset, size, get frames() { return frames; }, get primary() { return frames[0]; } };
+}
+
+export function createBus() {
+  const map = new Map();
+  return {
+    on: (name, fn) => { map.set(name, [...(map.get(name) || []), fn]); },
+    emit: (name, payload) => (map.get(name) || []).forEach((fn) => fn(payload)),
+  };
+}

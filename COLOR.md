@@ -1188,9 +1188,10 @@ taxonomy**:
 | `color.css` | The palette, the alpha steps, the rings, the scrim |
 | `shell.css` | The frame: nav height, container width, radii, easing, elevation |
 
-`style.css` holds no shared token at all. It is loaded by forty-nine pages,
-and the token files are loaded by all forty-nine: since 2026-10-30 they are
-the same pages. Until that day six
+`style.css` holds no shared token at all. It is loaded by fifty pages,
+and the token files are loaded by all fifty: since 2026-10-30 they are
+the same pages. The fifty-first, the Design Workbench application, carries its
+own tokens (`--wb-*`, and `--al-*` for the product inside it) and loads neither. Until that day six
 case studies ran on a built Tailwind stylesheet instead, so anything defined in
 `style.css` was invisible to them. That single fact caused three
 separate bugs across this work and the type work before it: a regression that
