@@ -36,14 +36,20 @@
 
 /* WHAT THE CAPTION NAMES, ON THE PICTURE. The two full-Workbench pictures
    each carry a caption that names regions of a dense screen ("the journey on
-   top, the working product under it"). A ring around each region and a tag
-   in the caption's own words, set in empty space inside or beside it, let a
-   reader match the two at a glance. The positions are percentages of the
-   picture, measured from the application's own boxes in the state the
-   capture takes (scripts/workbench-shots.mjs), so retaking a picture means
-   checking them. The phone picture is a different layout, so it has its own
-   set, switched where the <picture> switches its source. The marks repeat the
-   caption and the alt text, so they are hidden from assistive technology. */
+   top, the working product under it"). Each region gets one mark: a square
+   outline, and its name in the caption's words on a block of the same color,
+   always set into the outline's bottom-right corner. One shape and one
+   corner for every mark, so a reader learns the rule once; bottom-right
+   because that is where every one of these regions has empty space. The
+   block sits on the outline's outer corner, over the border, so the two read
+   as one shape.
+
+   The outlines are the application's own boxes, measured in the state the
+   capture takes (scripts/workbench-shots.mjs) and written as percentages of
+   the picture, so retaking a picture means measuring again. The phone
+   picture is a different layout with its own set, switched where the
+   <picture> switches its source. The marks repeat the caption and the alt
+   text, so they are hidden from assistive technology. */
 .dw-marked { position: relative; }
 .dw-marks { position: absolute; inset: 0; pointer-events: none; }
 .dw-marks--phone { display: none; }
@@ -51,22 +57,17 @@
   .dw-marks--wide { display: none; }
   .dw-marks--phone { display: block; }
 }
-.dw-ring {
+.dw-mark {
   position: absolute;
   border: 2px solid var(--color-accent-on-dark);
-  border-radius: calc(var(--shell-radius) - var(--bezel));
-  box-shadow: 0 0 0 1px var(--color-charcoal);
 }
-.dw-tag {
+.dw-mark-tag {
   position: absolute;
-  z-index: 1;
-  padding: var(--space-2xs) var(--space-xs);
-  border-radius: var(--radius-pill);
+  right: -2px;
+  bottom: -2px;
+  padding: 0 var(--space-xs);
   background: var(--color-accent-on-dark);
   color: var(--color-charcoal);
-  font: var(--weight-semibold) var(--text-xs) / var(--leading-tight) var(--font-sans);
+  font: var(--weight-semibold) var(--text-2xs) / var(--leading-tight) var(--font-sans);
   white-space: nowrap;
-}
-@media (max-width: 40rem) {
-  .dw-tag { padding-block: 0; font-size: var(--text-2xs); }
 }
