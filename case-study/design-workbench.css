@@ -33,3 +33,40 @@
 .dw-pair .build-pair-row { max-width: 22rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
 .dw-pair .build-pair-item { display: flex; flex-direction: column; }
 .dw-pair .build-pair-label { position: static; order: -1; border-radius: 0; background: var(--color-warm); }
+
+/* WHAT THE CAPTION NAMES, ON THE PICTURE. The two full-Workbench pictures
+   each carry a caption that names regions of a dense screen ("the journey on
+   top, the working product under it"). A ring around each region and a tag
+   in the caption's own words, set in empty space inside or beside it, let a
+   reader match the two at a glance. The positions are percentages of the
+   picture, measured from the application's own boxes in the state the
+   capture takes (scripts/workbench-shots.mjs), so retaking a picture means
+   checking them. The phone picture is a different layout, so it has its own
+   set, switched where the <picture> switches its source. The marks repeat the
+   caption and the alt text, so they are hidden from assistive technology. */
+.dw-marked { position: relative; }
+.dw-marks { position: absolute; inset: 0; pointer-events: none; }
+.dw-marks--phone { display: none; }
+@media (max-width: 40rem) {
+  .dw-marks--wide { display: none; }
+  .dw-marks--phone { display: block; }
+}
+.dw-ring {
+  position: absolute;
+  border: 2px solid var(--color-accent-on-dark);
+  border-radius: calc(var(--shell-radius) - var(--bezel));
+  box-shadow: 0 0 0 1px var(--color-charcoal);
+}
+.dw-tag {
+  position: absolute;
+  z-index: 1;
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-on-dark);
+  color: var(--color-charcoal);
+  font: var(--weight-semibold) var(--text-xs) / var(--leading-tight) var(--font-sans);
+  white-space: nowrap;
+}
+@media (max-width: 40rem) {
+  .dw-tag { padding-block: 0; font-size: var(--text-2xs); }
+}
