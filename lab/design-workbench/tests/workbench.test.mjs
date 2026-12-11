@@ -71,6 +71,19 @@ test('opens on a working example, with a welcome that can be dismissed', async (
   eq(await page.locator('.wb-tour').isHidden(), true, 'welcome stays dismissed');
 }, { welcome: true });
 
+test('embedded in another page: no welcome card, and no link back to the page it is in', async ({ page }) => {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html?embed#view=compare&vs=classic,signal`); await page.waitForTimeout(700);
+  eq(await page.getByRole('button', { name: 'Look around' }).count(), 0, 'welcome card');
+  eq(await page.getByRole('link', { name: 'Case study' }).count(), 0, 'case study link');
+  eq(await page.locator('.wb-frame').count(), 2, 'both designs running');
+  /* A frame is laid out narrow first and widens: the comparison keeps its room. */
+  await page.setViewportSize({ width: 700, height: 800 }); await page.waitForTimeout(200);
+  await page.setViewportSize({ width: 1216, height: 760 }); await page.waitForTimeout(300);
+  eq(await page.locator('#wb-nav').isVisible(), false, 'navigation put away');
+  eq(await page.locator('#wb-side').isVisible(), false, 'inspector put away');
+});
+
 test('journey: map drives the app, the app drives the map, and a branch completes it', async ({ page, app, step, settle, appText }) => {
   eq(await step(), 'Land', 'first step');
   await page.locator('.wb-step', { hasText: 'Find it' }).click(); await settle(200);
