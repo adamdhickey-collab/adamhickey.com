@@ -16,6 +16,11 @@ import { reviewed } from './conditions.js';
 const root = document.getElementById('workbench');
 /* Links that belong to wherever the Workbench is hosted, not to it. */
 const host = { caseStudy: root.dataset.caseStudy, agentReview: root.dataset.agentReview, home: root.dataset.home };
+/* ?embed: the Workbench is running inside a page that already introduces it,
+   such as its own case study. No welcome card, no link back to that page, and
+   links that leave open in the whole window rather than inside the frame. */
+const embedded = new URLSearchParams(location.search).has('embed');
+if (embedded) { host.caseStudy = null; host.top = true; root.dataset.embed = ''; }
 
 const store = createState(project);
 const { state } = store;
@@ -240,7 +245,14 @@ document.addEventListener('keydown', (e) => {
   if (state.max) store.set({ max: false });
   else if (narrow.matches && (state.left || state.right)) closeDrawer();
 });
-narrow.addEventListener('change', () => store.set(narrow.matches ? { left: false, right: false } : { left: true, right: true }));
+/* Widening brings the panels back, except over a comparison, which keeps its
+   room. A frame in another page starts with no width and widens once it is
+   laid out, so this is also how an embedded comparison opens. */
+narrow.addEventListener('change', () => {
+  if (narrow.matches) return store.set({ left: false, right: false });
+  if (state.view === 'compare') { panels = { left: true, right: true }; return store.set({ left: false, right: false }); }
+  store.set({ left: true, right: true });
+});
 
 /* ---------- Redraw on change ---------- */
 store.on(['view', 'left', 'right', 'max', 'route', 'preset', 'sync'], layout);
@@ -257,5 +269,5 @@ stage.configure();
 pages.render();
 inspector.render();
 if (state.view === 'journeys') journeys.open();
-if (!store.work().tourSeen) tour.welcome();
+if (!store.work().tourSeen && !embedded) tour.welcome();
 root.removeAttribute('aria-busy');

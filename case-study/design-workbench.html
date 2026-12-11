@@ -92,6 +92,8 @@
   <link rel="stylesheet" href="../related.css?v=4" />
   <link rel="stylesheet" href="../reveal.css?v=2" />
   <link rel="stylesheet" href="../read-aloud.css?v=7" />
+  <link rel="stylesheet" href="../lab/try-lead.css?v=2" />
+  <link rel="stylesheet" href="design-workbench.css?v=1" />
   <script src="../site-nav.js?v=20260906a" defer></script>
   <script src="../reveal.js?v=1" defer></script>
   <script src="../read-aloud.js?v=7" defer></script>
@@ -214,14 +216,20 @@
           </dl>
         </div>
 
-        <figure class="build-shot">
-          <div class="build-laptop build-laptop--adapts"><div class="build-laptop-lid">
-            <picture>
-              <source media="(max-width: 640px)" srcset="../img/lab/design-workbench-compare-phone.webp?v=3" width="1170" height="2040" />
-              <img src="../img/lab/design-workbench-compare.webp?v=2" width="2560" height="1600" fetchpriority="high" decoding="async"
-                   alt="Design Workbench comparing two working versions of one flagged payment. Triage opens with a warning that the vendor&rsquo;s bank account changed, above the Approve button. The warning shows the old account beside the new one. On a wide screen, Record sits next to it and opens with Approve and the payment details. A row above sets the scenario and the person." />
-            </picture>
-          </div></div>
+        <!-- THE WORKBENCH ITSELF, since 2026-12-11 (Adam). A capture here
+             looked pressable and wasn't, so the hero runs the application,
+             under the site's lead-in for a live prototype (lab/try-lead.css).
+             ?embed drops its welcome card and its link back to this page. -->
+        <figure class="build-shot dw-live" id="try-it" data-read-aloud="skip">
+          <div class="try-lead">
+            <div class="try-lead-go">
+              <p class="try-live"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 9l11 4.5-4.6 1.7-1.7 4.6z"/><path d="M4 4l2 2M9.5 2.5V5M2.5 9.5H5M15 4.5l-1.6 1.6M4.5 15l1.6-1.6"/></svg>Try it, it&rsquo;s live</p>
+              <p class="try-lead-press">Press Approve in either design, or change the scenario above them.</p>
+            </div>
+          </div>
+          <div class="dw-live-frame">
+            <iframe src="../lab/design-workbench/index.html?embed#view=compare&amp;vs=classic%2Csignal&amp;route=%2Fpayments%2FPAY-2041" title="Design Workbench, the live application, comparing two designs for one flagged payment"></iframe>
+          </div>
           <figcaption>One payment in two designs, under the same conditions. Triage puts the bank change above Approve; Record puts it three sections down</figcaption>
         </figure>
       </div>
@@ -237,21 +245,21 @@
           <li><strong>Change:</strong> the screen says nothing is waiting, says when more will arrive, and links to past decisions</li>
           <li><strong>Not proven:</strong> whether other reviewers read it the way I meant</li>
         </ul>
-        <figure class="build-shot">
-          <img src="../img/lab/design-workbench-empty.webp?v=1" width="1360" height="1228" loading="lazy" decoding="async"
-               alt="The sample product&rsquo;s dashboard with an empty queue. A panel reads Nothing is waiting for you, explains that new payments show up as they are submitted, and offers a button to See what you decided. Recently decided payments are listed under it." />
+        <figure class="build-shot dw-small">
+          <img src="../img/lab/design-workbench-empty.webp?v=2" width="1356" height="712" loading="lazy" decoding="async"
+               alt="The sample product&rsquo;s dashboard with an empty queue. A panel reads Nothing is waiting for you, explains that new payments show up as they are submitted, and offers a button to See what you decided." />
           <figcaption>Record with an empty queue, after the change</figcaption>
         </figure>
         <p>A review of the first version found a second one. At 320 pixels wide with text at 200 percent, the navigation ran off the screen. The Workbench&rsquo;s own check flagged it, and now nothing scrolls sideways in any of the three designs.</p>
-        <figure class="build-pair">
+        <figure class="build-pair dw-pair">
           <div class="build-pair-row">
             <div class="build-pair-item">
-              <img src="../img/lab/design-workbench-reflow-before.webp?v=1" width="960" height="1704" loading="lazy" decoding="async"
+              <img src="../img/lab/design-workbench-reflow-before.webp?v=2" width="954" height="1698" loading="lazy" decoding="async"
                    alt="The sample product on a 320-pixel screen with text at 200 percent. The second navigation link, Payments, is cut off at the right edge." />
               <span class="build-pair-label">Before</span>
             </div>
             <div class="build-pair-item is-after">
-              <img src="../img/lab/design-workbench-reflow-after.webp?v=1" width="960" height="1704" loading="lazy" decoding="async"
+              <img src="../img/lab/design-workbench-reflow-after.webp?v=2" width="954" height="1698" loading="lazy" decoding="async"
                    alt="The same screen after the fix. Dashboard and Payments sit on separate lines, and the Dashboard heading fits on one line." />
               <span class="build-pair-label">After</span>
             </div>

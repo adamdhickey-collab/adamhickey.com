@@ -122,7 +122,7 @@ export function createPages(store, stage, bus, actions, host) {
       h('p', {}, 'It is its own prototype, with its own case study, and it is not built into this workspace. Here it would become the last step of the loop, answering six questions about a change before it merges:'),
       h('ol', { class: 'wb-asks' }, asks.map((a) => h('li', {}, a))),
       h('p', { class: 'wb-note' }, icon('info'), h('span', {}, 'Not connected. No agent’s change is loaded in the Workbench today, and nothing here reads a repository.')),
-      host.agentReview ? h('div', { class: 'wb-actions' }, h('a', { class: 'wb-btn wb-btn--primary', href: host.agentReview }, 'Open the Agent Review case study', icon('out'))) : null,
+      host.agentReview ? h('div', { class: 'wb-actions' }, h('a', { class: 'wb-btn wb-btn--primary', href: host.agentReview, target: host.top ? '_top' : null }, 'Open the Agent Review case study', icon('out'))) : null,
     ];
   }
 
