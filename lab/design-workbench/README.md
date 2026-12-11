@@ -245,6 +245,12 @@ this has not had a screen reader review by someone who uses one.
 
 ## Decisions and tradeoffs
 
+**Graphite around the product.** The Workbench uses dark neutral surfaces and
+a violet accent for selection and primary actions. Its preview theme control
+changes the running application independently. The common working views stay
+available above the preview when the project tree is closed, and recording an
+observation opens the inspector from the comparison header.
+
 **Frames, so the preview is true.** An iframe has a real viewport, so a 390
 pixel preview answers media queries as a phone-width window does. It also
 isolates styles and works with software the Workbench didn't build. The cost is

@@ -62,6 +62,28 @@ function tools(page) {
 }
 
 /* ---------- The journey ---------- */
+test('graphite: workspace navigation, recording focus, and independent preview themes', async ({ page, app, settle }) => {
+  const shell = () => page.locator('#workbench').evaluate((el) => ({ background: getComputedStyle(document.body).backgroundColor, scheme: getComputedStyle(el).colorScheme }));
+  const before = await shell();
+  eq(before.scheme, 'dark', 'the shell uses native dark controls');
+  await page.getByRole('navigation', { name: 'Workspace views' }).getByRole('button', { name: 'Design alternatives', exact: true }).click();
+  await settle();
+  eq(await page.locator('.wb-frame').count(), 2, 'workspace navigation opens both alternatives');
+  eq(await page.locator('#wb-nav').isVisible(), false, 'comparison keeps the project tree collapsed');
+  await page.getByRole('button', { name: 'Record what you saw', exact: true }).click();
+  await settle(200);
+  eq(await page.locator('#wb-side').isVisible(), true, 'recording opens the inspector');
+  eq(await page.locator('.wb-panel textarea').first().evaluate((el) => document.activeElement === el), true, 'recording focuses the observation field');
+  await page.getByRole('button', { name: 'Show the preview in dark mode' }).click();
+  await settle(300);
+  eq(await app().locator('html').getAttribute('data-theme'), 'dark', 'preview can use dark mode');
+  eq(await shell(), before, 'preview dark mode does not restyle the shell');
+  await page.getByRole('button', { name: 'Show the preview in light mode' }).click();
+  await settle(300);
+  eq(await app().locator('html').getAttribute('data-theme'), 'light', 'preview returns to light mode');
+  eq(await shell(), before, 'preview light mode does not restyle the shell');
+});
+
 test('opens on a working example, with a welcome that can be dismissed', async ({ page, appText }) => {
   has(await appText(), 'Awaiting your approval');
   has(await page.locator('.wb-tour').innerText(), 'A new workspace for product designers.');
@@ -198,7 +220,7 @@ test('compare: synced frames follow each other, independent ones do not', async 
   await page.getByRole('button', { name: 'Sync' }).click(); await settle(300);
   await app(0).getByRole('link', { name: 'Dashboard' }).click(); await settle(300);
   has(await appText(1), 'Castell Industrial Gas', 'independent frame stays put');
-  await page.getByRole('button', { name: 'Show the dark theme' }).click(); await settle(300);
+  await page.getByRole('button', { name: 'Show the preview in dark mode' }).click(); await settle(300);
   has(await appText(1), 'Castell Industrial Gas', 'and stays put when the theme changes');
 });
 

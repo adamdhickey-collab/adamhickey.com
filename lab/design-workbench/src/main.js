@@ -169,14 +169,14 @@ function drawBar() {
   const alts = Object.fromEntries(project.alternatives.map((a) => [a.id, altName(a)]));
   const pick = (i) => select(alts, state.vs[i], (id) => { const vs = [...state.vs]; const other = vs.indexOf(id); if (other > -1) vs[other] = vs[i]; vs[i] = id; store.set({ vs, solo: null }); }, { 'aria-label': i ? 'Right alternative' : 'Left alternative', 'data-bar': 'pick' + i });
   const which = state.view === 'compare'
-    ? h('div', { class: 'wb-bar-group' }, pick(0), h('span', { class: 'wb-quiet' }, 'and'), pick(1), h('button', { type: 'button', class: 'wb-btn wb-toggle', 'aria-pressed': String(state.sync), 'data-bar': 'sync', title: 'Going somewhere or deciding in one alternative does the same in the other. Typing and ticked boxes stay where they were made.', onClick: () => { store.set({ sync: !state.sync }); announce(state.sync ? 'Navigation and decisions are synced.' : 'Each alternative moves on its own.'); } }, icon('sync'), h('span', {}, 'Sync'), h('span', { class: 'wb-bar-long' }, 'navigation and actions')),
+    ? h('div', { class: 'wb-bar-group wb-bar-alternatives' }, pick(0), h('span', { class: 'wb-quiet' }, 'and'), pick(1), h('button', { type: 'button', class: 'wb-btn wb-toggle', 'aria-pressed': String(state.sync), 'data-bar': 'sync', title: 'Going somewhere or deciding in one alternative does the same in the other. Typing and ticked boxes stay where they were made.', onClick: () => { store.set({ sync: !state.sync }); announce(state.sync ? 'Navigation and decisions are synced.' : 'Each alternative moves on its own.'); } }, icon('sync'), h('span', {}, 'Sync'), h('span', { class: 'wb-bar-long' }, 'navigation and actions'), h('span', { class: 'wb-sync-state' }, state.sync ? 'On' : 'Off')),
       segmented('Show', [['', 'Both', 'Show both, side by side'], ...state.vs.map((id) => { const a = project.alternatives.find((x) => x.id === id); return [id, a.letter, `Show only ${altName(a)}`]; })], state.solo && state.vs.includes(state.solo) ? state.solo : '', (id) => store.set({ solo: id || null })))
     : state.view === 'components' ? h('p', { class: 'wb-bar-title' }, stage.primary?.manifest?.components?.find((c) => c.id === state.component)?.name || 'Component')
       : segmented('Design alternative', project.alternatives.map((a) => [a.id, altName(a)]), state.alt, (id) => store.set({ alt: id }));
   clear(bar).append(which,
-    segmented('Viewport', Object.entries(VIEWPORTS).map(([id, v]) => [id, v.name, v.w ? `${v.name}, ${v.w} by ${v.h}` : 'Fit, the product lays itself out for the pane’s width']), state.viewport, (id) => store.set({ viewport: id })),
-    h('div', { class: 'wb-bar-group wb-bar-end' },
-      iconButton(state.theme === 'dark' ? 'sun' : 'moon', state.theme === 'dark' ? 'Show the light theme' : 'Show the dark theme', { 'data-bar': 'theme', onClick: () => store.set({ theme: state.theme === 'dark' ? 'light' : 'dark' }) }),
+    h('div', { class: 'wb-bar-group wb-bar-viewports' }, segmented('Viewport', Object.entries(VIEWPORTS).map(([id, v]) => [id, v.name, v.w ? `${v.name}, ${v.w} by ${v.h}` : 'Fit, the product lays itself out for the pane’s width']), state.viewport, (id) => store.set({ viewport: id }))),
+    h('div', { class: 'wb-bar-group wb-bar-end wb-bar-utilities' },
+      iconButton(state.theme === 'dark' ? 'sun' : 'moon', state.theme === 'dark' ? 'Show the preview in light mode' : 'Show the preview in dark mode', { 'data-bar': 'theme', onClick: () => store.set({ theme: state.theme === 'dark' ? 'light' : 'dark' }) }),
       iconButton('reset', 'Reset the experience', { 'data-bar': 'reset', onClick: () => { stage.reset(); announce('Experience reset.'); } }),
       iconButton('link', 'Copy a link to this screen and scenario', { 'data-bar': 'link', onClick: async () => announce((await copy(store.link())) ? 'Link copied. It opens this screen and scenario, not what was typed or decided.' : 'Copy failed.') }),
       iconButton(state.max ? 'min' : 'max', state.max ? 'Show the panels' : 'Maximize the preview', { 'data-bar': 'max', onClick: () => store.set({ max: !state.max }) })));
@@ -199,13 +199,22 @@ function drawCond() {
     item('Scenario', select(presets, state.preset, (v) => actions.applyPreset(v), { 'data-cond': 'preset' })),
     ...Object.entries(project.scenarios.dimensions).map(([key, dim]) => item(dim.label, select(dim.options, state.params[key] || Object.keys(dim.options)[0], (v) => actions.setParam(key, v), { 'data-cond': key }))),
     item('Text size', select({ 1: '100%', 1.5: '150%', 2: '200%' }, String(state.textScale), (v) => store.set({ textScale: Number(v) }), { 'data-cond': 'text' })),
-    h('div', { class: 'wb-cond-end' }, n ? h('span', { class: 'wb-hint' }, n === 1 ? '1 set of conditions reviewed' : `${n} sets of conditions reviewed`) : null,
-      h('button', { type: 'button', class: 'wb-btn', 'data-cond': 'record', onClick: () => { store.set({ tab: 'context', right: true, max: false, ...(narrow.matches ? { left: false } : {}) }); setTimeout(() => document.querySelector('.wb-panel textarea')?.focus(), 60); } }, 'Record what you saw')));
+    ...(n ? [h('div', { class: 'wb-cond-end' }, h('span', { class: 'wb-hint' }, n === 1 ? '1 set of conditions reviewed' : `${n} sets of conditions reviewed`))] : []));
   if (focus) cond.querySelector(`[data-cond="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
 }
 
+/* These are routes, not tabs within a panel. Keep the project tree for the
+   full inventory, and the common working views in reach when it is closed. */
+const viewNav = h('nav', { class: 'wb-viewnav', 'aria-label': 'Workspace views' },
+  ['journeys', 'scenarios', 'compare', 'decisions'].map((view) => h('button', { type: 'button', class: 'wb-viewlink', dataset: { view }, onClick: () => actions.setView(view) }, VIEW_NAME[view])));
+const recordBtn = h('button', { type: 'button', class: 'wb-btn wb-btn--primary wb-record', 'data-cond': 'record', onClick: () => {
+  store.set({ tab: 'context', right: true, max: false, ...(narrow.matches ? { left: false } : {}) });
+  setTimeout(() => document.querySelector('.wb-panel textarea')?.focus(), 60);
+} }, 'Record what you saw');
+const workspaceEnd = h('div', { class: 'wb-workspace-end' }, recordBtn);
+const workspaceHead = h('div', { class: 'wb-workspace-head' }, viewNav, workspaceEnd);
 const about = h('p', { class: 'wb-about' });
-const center = h('main', { class: 'wb-center', id: 'wb-center', tabindex: '-1' }, bar, cond, journeys.el, about, stage.el, pages.el);
+const center = h('main', { class: 'wb-center', id: 'wb-center', tabindex: '-1' }, workspaceHead, bar, cond, journeys.el, about, stage.el, pages.el);
 
 function aboutText() {
   if (state.view === 'screens') return project.screens.find((s) => s.route === state.route)?.about || 'Somewhere between the listed screens. Pick one on the left to jump.';
@@ -226,6 +235,12 @@ function layout() {
   nav.inert = !state.left || state.max; inspector.el.inert = !side;
   leftBtn.setAttribute('aria-expanded', String(state.left && !state.max));
   rightBtn.setAttribute('aria-expanded', String(side)); rightBtn.hidden = doc;
+  workspaceHead.hidden = state.max;
+  workspaceEnd.hidden = state.view !== 'compare';
+  for (const button of viewNav.children) {
+    if (button.dataset.view === state.view) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
   bar.hidden = doc; stage.el.hidden = doc; pages.el.hidden = !doc;
   journeys.el.hidden = state.view !== 'journeys' || state.max;
   cond.hidden = state.view !== 'compare';
