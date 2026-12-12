@@ -248,6 +248,15 @@ not change. **It copies text. No agent is connected, no model is called, and
 no key is needed.** If a connection is ever added, it belongs on a local or
 server-side process, never in this page.
 
+A decision has a Create agent brief button. The brief starts from the
+decision's problem, direction, and acceptance criteria, and stays tied to it:
+the prompt reads the reason, what was observed, the constraints, and the open
+questions off the decision as it stands, and tells the agent to stop and ask
+when the change depends on an open question. A decision recorded from a
+review remembers the design it chose and the conditions it was recorded in
+(`chosen` and `target`), and its brief is aimed there. Other accepted
+decisions are listed as standing ones, each with what it must not break.
+
 ## Tests
 
 ```bash

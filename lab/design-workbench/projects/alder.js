@@ -221,6 +221,7 @@ export default {
       constraints: 'The bank-change confirmation stays required before approval',
       questions: 'Does leading with exceptions make a clean payment look safer than it is?',
       criteria: 'On a 390-pixel screen, the exception is visible without scrolling',
+      status: 'accepted',
     },
     prompt: {
       title: 'Move exceptions above the payment record',

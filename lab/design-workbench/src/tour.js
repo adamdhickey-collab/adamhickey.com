@@ -43,7 +43,8 @@ export function createTour(store, actions, project) {
     { title: 'Brief the agent', text: example.steps[4], target: '.wb-inspector',
       run: () => {
         store.set({ ...start0, viewport: example.viewport }); actions.setView('screens', { route: example.route, alt: example.compare[0] });
-        brief = brief || actions.fillAgent({ ...example.prompt, target: { view: 'screens', alt: example.compare[0], route: example.route, ...start0, viewport: example.viewport, component: null }, from: null });
+        const aim = { target: { view: 'screens', alt: example.compare[0], route: example.route, ...start0, viewport: example.viewport, component: null }, from: null };
+        brief = brief || (seeded && actions.fillAgentFrom(seeded.id, { ...example.prompt, ...aim })) || actions.fillAgent({ ...example.prompt, ...aim });
         actions.openTab('agent');
       } },
   ];
