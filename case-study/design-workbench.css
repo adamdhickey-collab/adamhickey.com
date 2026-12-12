@@ -6,7 +6,10 @@
    window: one hairline all the way round, the media shadow a capture takes,
    and a height the Workbench's own layout fills. On a laptop that is the
    16:10 of the capture it replaced; on a phone a ratio that wide would show
-   the toolbar and nothing else, so the frame takes a height instead.
+   the toolbar and nothing else, so the frame takes a height instead. Since
+   2026-12-11 a comparison opens by saying what is compared and what for,
+   above its controls, so the phone's height grew by that strip, and a tablet
+   takes a height too: at 16:10 its two screens were left 57 pixels tall.
 
    TWO SMALL PICTURES. The empty queue and the 320-pixel pair are pictures of
    a small screen. At the column's width they printed the product's text at
@@ -17,7 +20,7 @@
    picture instead. */
 .dw-live .try-lead { margin-bottom: var(--space-md); }
 .dw-live-frame {
-  height: 38rem;
+  height: 46rem;
   border: 1px solid var(--rule-card);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-media);
@@ -26,6 +29,9 @@
 }
 .dw-live-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
 @media (min-width: 48rem) {
+  .dw-live-frame { height: 44rem; }
+}
+@media (min-width: 72rem) {
   .dw-live-frame { height: auto; aspect-ratio: 16 / 10; }
 }
 

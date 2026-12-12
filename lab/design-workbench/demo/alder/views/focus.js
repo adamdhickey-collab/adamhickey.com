@@ -1,4 +1,5 @@
-/* focus.js -- Alternative B, "Queue": the task-focused review.
+/* focus.js -- Alternative B, "One payment at a time": the task-focused
+   review.
 
    HYPOTHESIS. Approving is a queue, not a database. So the reviewer sees
    one payment at a time with only what a decision needs, the three
@@ -10,7 +11,7 @@
    on a payment that deserved a second look, and what a reviewer loses by
    not seeing the whole list. */
 
-import { esc, icon, header, h1, notice, loading, loadFailed, emptyQueue, firstTime, rowsFor, total, facts, lines, exception, decisionForm, outcome, restricted, flags, money, day, dueIn, VERB } from '../ui.js';
+import { esc, icon, header, h1, notice, loading, loadFailed, emptyQueue, firstTime, rowsFor, total, facts, lines, exception, decisionForm, outcome, restricted, flags, money, day, dueIn, FLAGS, VERB } from '../ui.js';
 
 const INTRO = 'Payments come to you one at a time. Read what is on the screen, decide, and the next one opens. <strong>Undo</strong> takes back your last decision.';
 
@@ -24,7 +25,7 @@ function progress(state) {
 function queueList(state, currentId, limit = 40) {
   const open = rowsFor(state);
   const shown = open.slice(0, limit);
-  return `<ol class="al-queue">${shown.map((p) => `<li><a href="#/payments/${p.id}"${p.id === currentId ? ' aria-current="true"' : ''} data-fk="q-${p.id}"><span class="al-queue-vendor al-clip">${esc(p.vendor)}</span><span class="al-num">${money(p.amount)}</span>${p.flags.length ? `<span class="al-queue-flag">${icon('alert')}<span class="al-visually-hidden">Flagged</span></span>` : ''}</a></li>`).join('')}</ol>${open.length > limit ? `<p class="al-quiet al-queue-more">and ${(open.length - limit).toLocaleString('en-US')} more</p>` : ''}`;
+  return `<ol class="al-queue">${shown.map((p) => `<li><a href="#/payments/${p.id}"${p.id === currentId ? ' aria-current="true"' : ''} data-fk="q-${p.id}"><span class="al-queue-vendor al-clip">${esc(p.vendor)}</span><span class="al-num">${money(p.amount)}</span>${p.flags.length ? `<span class="al-queue-flag">${icon('alert')}<span class="al-visually-hidden">Flagged: ${p.flags.map((f) => esc(FLAGS[f].short)).join(', ')}</span></span>` : ''}</a></li>`).join('')}</ol>${open.length > limit ? `<p class="al-quiet al-queue-more">and ${(open.length - limit).toLocaleString('en-US')} more</p>` : ''}`;
 }
 
 function start(ctx) {

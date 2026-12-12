@@ -32,8 +32,8 @@ export function createPages(store, stage, bus, actions, host) {
       h('dl', { class: 'wb-counts' }, [[project.journeys.length, 'journeys'], [project.screens.length, 'screens'], [project.scenarios.presets.length, 'scenarios'], [project.alternatives.length, 'design alternatives'], [n ?? '…', 'components']].map(([v, k]) => h('div', {}, h('dt', {}, k), h('dd', {}, String(v))))),
       h('h3', { class: 'wb-h2' }, 'The workflow'),
       h('ol', { class: 'wb-flow' }, flow.map(([name, about, link], i) => h('li', {}, h('span', { class: 'wb-flow-n' }, String(i + 1)), h('div', {}, h('p', { class: 'wb-flow-name' }, name), h('p', { class: 'wb-hint' }, about)), link))),
-      h('h3', { class: 'wb-h2' }, 'Three bets on the same review'),
-      h('ul', { class: 'wb-alts' }, project.alternatives.map((a) => h('li', {}, h('p', { class: 'wb-alt-name' }, h('b', {}, a.letter), ' ', a.name), h('p', {}, a.hypothesis), h('p', { class: 'wb-hint' }, h('code', {}, a.source))))),
+      h('h3', { class: 'wb-h2' }, project.alternatives.length === 3 ? 'Three approaches to the same problem' : 'Approaches to the same problem'),
+      h('ul', { class: 'wb-alts' }, project.alternatives.map((a) => h('li', {}, h('p', { class: 'wb-alt-name' }, h('b', {}, a.letter), ' ', a.name), a.summary ? h('p', { class: 'wb-quiet' }, a.summary) : null, h('p', {}, a.hypothesis), h('p', { class: 'wb-hint' }, h('code', {}, a.source))))),
       h('div', { class: 'wb-actions' }, h('button', { type: 'button', class: 'wb-btn wb-btn--primary', onClick: () => actions.tour() }, icon('play'), 'Take the one-minute tour')),
     ];
   }

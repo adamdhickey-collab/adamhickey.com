@@ -115,7 +115,7 @@ const actions = {
 const stage = createStage(store, bus);
 const journeys = createJourneys(store, stage, bus, actions);
 const pages = createPages(store, stage, bus, actions, host);
-const inspector = createInspector(store, stage, bus, actions);
+const inspector = createInspector(store, stage, bus, { ...actions, evaluateQuestion: () => evaluateQuestion() });
 const tour = createTour(store, actions, project);
 
 /* ---------- Top bar ---------- */
@@ -164,19 +164,39 @@ const bar = h('div', { class: 'wb-bar', role: 'group', 'aria-label': 'Preview co
 const segmented = (label, options, value, onPick) => h('div', { class: 'wb-seg', role: 'group', 'aria-label': label }, options.map(([id, text, name]) => h('button', { type: 'button', 'aria-pressed': String(id === value), title: name || text, dataset: { bar: label + id }, 'aria-label': name || null, onClick: () => onPick(id) }, text)));
 const altName = (a) => `${a.letter}, ${a.name}`;
 
+/* What a comparison says about Sync. The words are held to what stage.js
+   does: a route and a reported action are passed to the other frame, and
+   nothing else is. */
+const SYNC_ON = 'Navigation and decisions stay synchronized so you can compare both designs under the same conditions. Typed input and selections remain independent.';
+const SYNC_OFF = 'Each design moves on its own, from the same conditions.';
+const viewports = () => segmented('Viewport', Object.entries(VIEWPORTS).map(([id, v]) => [id, v.name, v.w ? `${v.name}, ${v.w} by ${v.h}` : 'Fit, the product lays itself out for the pane’s width']), state.viewport, (id) => store.set({ viewport: id }));
+const themeButton = (key) => iconButton(state.theme === 'dark' ? 'sun' : 'moon', state.theme === 'dark' ? 'Show the preview in light mode' : 'Show the preview in dark mode', { [key]: 'theme', onClick: () => store.set({ theme: state.theme === 'dark' ? 'light' : 'dark' }) });
+
+/* THE COMPARISON'S CONTROLS ARE FOUR GROUPS, in the order a person asks
+   about them: which designs, how the two behave together, how they are
+   displayed, and the conditions they run in. The first two are this bar;
+   the last two are the row under it (drawCond), because both of those apply
+   to every design shown. */
 function drawBar() {
   const focus = bar.contains(document.activeElement) ? document.activeElement.dataset.bar : null;
+  const compare = state.view === 'compare';
   const alts = Object.fromEntries(project.alternatives.map((a) => [a.id, altName(a)]));
   const pick = (i) => select(alts, state.vs[i], (id) => { const vs = [...state.vs]; const other = vs.indexOf(id); if (other > -1) vs[other] = vs[i]; vs[i] = id; store.set({ vs, solo: null }); }, { 'aria-label': i ? 'Right alternative' : 'Left alternative', 'data-bar': 'pick' + i });
-  const which = state.view === 'compare'
-    ? h('div', { class: 'wb-bar-group wb-bar-alternatives' }, pick(0), h('span', { class: 'wb-quiet' }, 'and'), pick(1), h('button', { type: 'button', class: 'wb-btn wb-toggle', 'aria-pressed': String(state.sync), 'data-bar': 'sync', title: 'Going somewhere or deciding in one alternative does the same in the other. Typing and ticked boxes stay where they were made.', onClick: () => { store.set({ sync: !state.sync }); announce(state.sync ? 'Navigation and decisions are synced.' : 'Each alternative moves on its own.'); } }, icon('sync'), h('span', {}, 'Sync'), h('span', { class: 'wb-bar-long' }, 'navigation and actions'), h('span', { class: 'wb-sync-state' }, state.sync ? 'On' : 'Off')),
-      segmented('Show', [['', 'Both', 'Show both, side by side'], ...state.vs.map((id) => { const a = project.alternatives.find((x) => x.id === id); return [id, a.letter, `Show only ${altName(a)}`]; })], state.solo && state.vs.includes(state.solo) ? state.solo : '', (id) => store.set({ solo: id || null })))
-    : state.view === 'components' ? h('p', { class: 'wb-bar-title' }, stage.primary?.manifest?.components?.find((c) => c.id === state.component)?.name || 'Component')
-      : segmented('Design alternative', project.alternatives.map((a) => [a.id, altName(a)]), state.alt, (id) => store.set({ alt: id }));
-  clear(bar).append(which,
-    h('div', { class: 'wb-bar-group wb-bar-viewports' }, segmented('Viewport', Object.entries(VIEWPORTS).map(([id, v]) => [id, v.name, v.w ? `${v.name}, ${v.w} by ${v.h}` : 'Fit, the product lays itself out for the pane’s width']), state.viewport, (id) => store.set({ viewport: id }))),
+  const current = project.alternatives.find((a) => a.id === state.alt);
+  const which = compare
+    ? [h('div', { class: 'wb-bar-group wb-bar-alternatives', role: 'group', 'aria-label': 'Designs compared' }, h('span', { class: 'wb-hint' }, 'Compare'), pick(0), h('span', { class: 'wb-quiet' }, 'with'), pick(1)),
+      h('div', { class: 'wb-bar-group wb-bar-together', role: 'group', 'aria-label': 'How the two designs behave together' },
+        h('button', { type: 'button', class: 'wb-btn wb-toggle', 'aria-pressed': String(state.sync), 'aria-describedby': 'wb-sync-about', 'data-bar': 'sync', title: state.sync ? SYNC_ON : SYNC_OFF, onClick: () => { store.set({ sync: !state.sync }); announce(state.sync ? 'Navigation and decisions are synchronized.' : 'Each design moves on its own.'); } }, icon('sync'), h('span', {}, 'Sync'), h('span', { class: 'wb-bar-long' }, 'navigation and decisions'), h('span', { class: 'wb-sync-state' }, state.sync ? 'On' : 'Off')),
+        segmented('Show', [['', 'Both', 'Show both, side by side'], ...state.vs.map((id) => { const a = project.alternatives.find((x) => x.id === id); return [id, a.letter, `Show only ${altName(a)}`]; })], state.solo && state.vs.includes(state.solo) ? state.solo : '', (id) => store.set({ solo: id || null })),
+        h('span', { class: 'wb-visually-hidden', id: 'wb-sync-about' }, state.sync ? SYNC_ON : SYNC_OFF),
+        h('p', { class: 'wb-hint wb-bar-note', 'aria-hidden': 'true' }, state.sync ? SYNC_ON : SYNC_OFF))]
+    : state.view === 'components' ? [h('p', { class: 'wb-bar-title' }, stage.primary?.manifest?.components?.find((c) => c.id === state.component)?.name || 'Component')]
+      /* Three letters and the name of the one in use: three full names side
+         by side would not fit beside the viewports with both panels open. */
+      : [h('div', { class: 'wb-bar-group wb-bar-alternatives' }, segmented('Design alternative', project.alternatives.map((a) => [a.id, a.letter, altName(a)]), state.alt, (id) => store.set({ alt: id })), current ? h('p', { class: 'wb-bar-alt' }, current.name) : null)];
+  clear(bar).append(...which, ...(compare ? [] : [h('div', { class: 'wb-bar-group wb-bar-viewports' }, viewports())]),
     h('div', { class: 'wb-bar-group wb-bar-end wb-bar-utilities' },
-      iconButton(state.theme === 'dark' ? 'sun' : 'moon', state.theme === 'dark' ? 'Show the preview in light mode' : 'Show the preview in dark mode', { 'data-bar': 'theme', onClick: () => store.set({ theme: state.theme === 'dark' ? 'light' : 'dark' }) }),
+      compare ? null : themeButton('data-bar'),
       iconButton('reset', 'Reset the experience', { 'data-bar': 'reset', onClick: () => { stage.reset(); announce('Experience reset.'); } }),
       iconButton('link', 'Copy a link to this screen and scenario', { 'data-bar': 'link', onClick: async () => announce((await copy(store.link())) ? 'Link copied. It opens this screen and scenario, not what was typed or decided.' : 'Copy failed.') }),
       iconButton(state.max ? 'min' : 'max', state.max ? 'Show the panels' : 'Maximize the preview', { 'data-bar': 'max', onClick: () => store.set({ max: !state.max }) })));
@@ -189,18 +209,53 @@ function drawBar() {
    controls live here, over the previews, where a change to one visibly
    applies to both. */
 const cond = h('div', { class: 'wb-cond', role: 'group', 'aria-label': 'Conditions, for every alternative shown' });
+/* The parts a scenario is made of sit behind one button: the scenario's name
+   says most of it, and four more selects in the row pushed the previews'
+   own controls off a laptop's width. A combination of the designer's own
+   opens them, since its name says nothing. */
+let partsOpen = false;
 function drawCond() {
   const focus = cond.contains(document.activeElement) ? document.activeElement.dataset.cond : null;
   const item = (label, control) => h('label', { class: 'wb-cond-item' }, h('span', { class: 'wb-hint' }, label), control);
   const presets = Object.fromEntries(project.scenarios.presets.map((p) => [p.id, p.name]));
-  if (state.preset === 'custom') presets.custom = 'Custom';
+  if (state.preset === 'custom') { presets.custom = 'Custom'; partsOpen = true; }
   const n = Object.values(store.work().evaluation.conditions).filter(reviewed).length;
+  const dims = Object.entries(project.scenarios.dimensions);
   clear(cond).append(
-    item('Scenario', select(presets, state.preset, (v) => actions.applyPreset(v), { 'data-cond': 'preset' })),
-    ...Object.entries(project.scenarios.dimensions).map(([key, dim]) => item(dim.label, select(dim.options, state.params[key] || Object.keys(dim.options)[0], (v) => actions.setParam(key, v), { 'data-cond': key }))),
-    item('Text size', select({ 1: '100%', 1.5: '150%', 2: '200%' }, String(state.textScale), (v) => store.set({ textScale: Number(v) }), { 'data-cond': 'text' })),
-    ...(n ? [h('div', { class: 'wb-cond-end' }, h('span', { class: 'wb-hint' }, n === 1 ? '1 set of conditions reviewed' : `${n} sets of conditions reviewed`))] : []));
+    h('div', { class: 'wb-cond-group', role: 'group', 'aria-label': 'Display, for every design shown' },
+      viewports(),
+      item('Text size', select({ 1: '100%', 1.5: '150%', 2: '200%' }, String(state.textScale), (v) => store.set({ textScale: Number(v) }), { 'data-cond': 'text' })),
+      themeButton('data-cond')),
+    h('div', { class: 'wb-cond-group wb-cond-scenario', role: 'group', 'aria-label': 'Scenario, for every design shown' },
+      item('Scenario', select(presets, state.preset, (v) => actions.applyPreset(v), { 'data-cond': 'preset' })),
+      dims.length ? h('button', { type: 'button', class: 'wb-btn wb-btn--quiet wb-cond-more', 'aria-expanded': String(partsOpen), 'aria-controls': 'wb-cond-parts', 'data-cond': 'parts', onClick: () => { partsOpen = !partsOpen; drawCond(); stage.size(); } }, h('span', {}, 'Scenario details'), icon('chev')) : null),
+    ...(n ? [h('div', { class: 'wb-cond-end' }, h('span', { class: 'wb-hint' }, n === 1 ? '1 set of conditions reviewed' : `${n} sets of conditions reviewed`))] : []),
+    h('div', { class: 'wb-cond-parts', id: 'wb-cond-parts', role: 'group', 'aria-label': 'What the scenario is made of', hidden: !partsOpen }, dims.map(([key, dim]) => item(dim.label, select(dim.options, state.params[key] || Object.keys(dim.options)[0], (v) => actions.setParam(key, v), { 'data-cond': key })))));
   if (focus) cond.querySelector(`[data-cond="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
+}
+
+/* ---------- What a comparison is of ---------- */
+/* Two live screens side by side do not say they are one problem solved two
+   ways. This strip says it before anything is pressed: what the designs
+   have in common, what the person using the product is trying to do, and
+   what to look for in these conditions. The words are the project's
+   (review.same, .goal, .evaluate, and a preset's own `evaluate`); a project
+   without them gets words that are true of any comparison. */
+const evaluateQuestion = () => (state.preset !== 'custom' && store.preset().evaluate) || project.review?.evaluate || 'Which approach makes the task easier to finish correctly in these conditions?';
+const briefFacts = h('dl', { class: 'wb-brief-facts', id: 'wb-brief-facts' });
+/* The strip can be put away, which is remembered: it is for the first look,
+   and the previews want its room after that. Its heading and the recording
+   button stay. */
+const briefToggle = iconButton('chev', 'Hide what is being compared', { class: 'wb-iconbtn wb-brief-toggle', 'aria-controls': 'wb-brief-facts', onClick: () => { store.update((w) => { w.briefClosed = !w.briefClosed; }); drawBrief(); stage.size(); } });
+function drawBrief() {
+  const fact = (term, text) => h('div', {}, h('dt', { class: 'wb-hint' }, term), h('dd', {}, text));
+  const closed = !!store.work().briefClosed;
+  brief.dataset.open = String(!closed);
+  briefSame.hidden = closed; briefFacts.hidden = closed;
+  briefToggle.setAttribute('aria-expanded', String(!closed));
+  const label = closed ? 'Show what is being compared' : 'Hide what is being compared';
+  briefToggle.setAttribute('aria-label', label); briefToggle.title = label;
+  clear(briefFacts).append(...[project.review?.goal ? fact('User goal', project.review.goal) : null, fact('What to evaluate', evaluateQuestion())].filter(Boolean));
 }
 
 /* These are routes, not tabs within a panel. Keep the project tree for the
@@ -211,15 +266,18 @@ const recordBtn = h('button', { type: 'button', class: 'wb-btn wb-btn--primary w
   store.set({ tab: 'context', right: true, max: false, ...(narrow.matches ? { left: false } : {}) });
   setTimeout(() => document.querySelector('.wb-panel textarea')?.focus(), 60);
 } }, 'Record what you saw');
-const workspaceEnd = h('div', { class: 'wb-workspace-end' }, recordBtn);
-const workspaceHead = h('div', { class: 'wb-workspace-head' }, viewNav, workspaceEnd);
+const workspaceHead = h('div', { class: 'wb-workspace-head' }, viewNav);
+const briefSame = h('span', { class: 'wb-quiet' }, project.review?.same || 'The same task, the same data, and the same rules, presented through different designs.');
+const brief = h('section', { class: 'wb-brief', 'aria-labelledby': 'wb-brief-title' },
+  h('div', { class: 'wb-brief-text' }, h('p', { class: 'wb-brief-main' }, h('strong', { class: 'wb-brief-title', id: 'wb-brief-title' }, 'Compare approaches to the same problem'), ' ', briefSame), briefFacts),
+  h('div', { class: 'wb-brief-end' }, briefToggle, recordBtn));
 const about = h('p', { class: 'wb-about' });
-const center = h('main', { class: 'wb-center', id: 'wb-center', tabindex: '-1' }, workspaceHead, bar, cond, journeys.el, about, stage.el, pages.el);
+const center = h('main', { class: 'wb-center', id: 'wb-center', tabindex: '-1' }, workspaceHead, brief, bar, cond, journeys.el, about, stage.el, pages.el);
 
 function aboutText() {
   if (state.view === 'screens') return project.screens.find((s) => s.route === state.route)?.about || 'Somewhere between the listed screens. Pick one on the left to jump.';
   if (state.view === 'scenarios') return state.preset === 'custom' ? 'A combination of your own.' : store.preset().about;
-  if (state.view === 'compare') return state.sync ? 'Use either one. Where you go and what you decide happens in the other. What you type or tick stays where you did it.' : 'Each one moves on its own, from the same conditions.';
+  if (state.view === 'compare') return state.sync ? SYNC_ON : SYNC_OFF;
   if (state.view === 'components') return 'One component from the running application. Change its properties in the inspector.';
   if (state.view === 'accessibility') return 'Press a finding in the inspector to see it on the screen.';
   return '';
@@ -236,7 +294,7 @@ function layout() {
   leftBtn.setAttribute('aria-expanded', String(state.left && !state.max));
   rightBtn.setAttribute('aria-expanded', String(side)); rightBtn.hidden = doc;
   workspaceHead.hidden = state.max;
-  workspaceEnd.hidden = state.view !== 'compare';
+  brief.hidden = state.view !== 'compare' || state.max;
   for (const button of viewNav.children) {
     if (button.dataset.view === state.view) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
@@ -246,6 +304,10 @@ function layout() {
   cond.hidden = state.view !== 'compare';
   if (cond.hidden) clear(cond);
   about.hidden = doc || state.view === 'journeys' || state.max; about.textContent = aboutText();
+  /* In a comparison the line is the Sync sentence, which the Sync button
+     already carries as its description, so it is not read twice. */
+  about.classList.toggle('wb-about--sync', state.view === 'compare');
+  if (state.view === 'compare') about.setAttribute('aria-hidden', 'true'); else about.removeAttribute('aria-hidden');
   document.title = `${VIEW_NAME[state.view]} · Design Workbench`;
 }
 
@@ -273,13 +335,14 @@ narrow.addEventListener('change', () => {
 store.on(['view', 'left', 'right', 'max', 'route', 'preset', 'sync'], layout);
 store.on(['view', 'journey', 'route', 'component', 'preset'], drawNav);
 store.on(['view', 'alt', 'vs', 'sync', 'viewport', 'theme', 'max', 'component', 'solo'], drawBar);
-store.on(['view', 'preset', 'params', 'textScale', 'work'], () => { if (state.view === 'compare') drawCond(); });
+store.on(['view', 'preset', 'params', 'textScale', 'viewport', 'theme', 'work'], () => { if (state.view === 'compare') drawCond(); });
+store.on(['view', 'preset', 'params'], () => { if (state.view === 'compare') drawBrief(); });
 store.on(['view', 'alt', 'vs', 'params', 'preset', 'theme', 'textScale', 'component', 'props', 'sync'], () => { if (!pages.is(state.view)) stage.configure(); });
 store.on(['viewport', 'left', 'right', 'max', 'solo', 'view'], () => stage.size());
 store.on(['view'], () => pages.render());
 bus.on('ready', () => { drawNav(); drawBar(); });
 
-drawBar(); drawNav(); if (state.view === 'compare') drawCond(); layout();
+drawBar(); drawNav(); if (state.view === 'compare') { drawCond(); drawBrief(); } layout();
 stage.configure();
 pages.render();
 inspector.render();

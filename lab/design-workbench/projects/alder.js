@@ -35,21 +35,27 @@ export default {
     { id: 'decided', name: 'Already decided', route: '/payments/PAY-2036', about: 'A payment with a decision on it: status, who, when, and the note.', source: 'demo/alder/ui.js → outcome()' },
   ],
 
+  /* An alternative keeps its letter for reference. `name` says the design
+     strategy in plain words, `summary` is the one line over its preview, and
+     `hypothesis` is what it believes about the person using it. */
   alternatives: [
     {
-      id: 'classic', letter: 'A', name: 'Record',
+      id: 'classic', letter: 'A', name: 'Payment details first',
+      summary: 'A conventional record-based layout that gives the reviewer a complete view of the payment.',
       hypothesis: 'A reviewer trusts a payment they can see all of. Every field has a place, the list is a table, and a decision is a dialog over the full record.',
       watch: 'How long it takes to notice the bank details changed, and what the dialog hides while it is open.',
       source: 'demo/alder/views/classic.js',
     },
     {
-      id: 'focus', letter: 'B', name: 'Queue',
+      id: 'focus', letter: 'B', name: 'One payment at a time',
+      summary: 'A queue-based layout that shows one payment at a time, with the checks and the decision in the same place on every payment.',
       hypothesis: 'Approving is a queue. One payment at a time, the decisions in the same place every time, a routine approval in one press, and the next payment arrives by itself.',
       watch: 'Whether one-press approval is too easy on a payment that deserved a second look.',
       source: 'demo/alder/views/focus.js',
     },
     {
-      id: 'signal', letter: 'C', name: 'Triage',
+      id: 'signal', letter: 'C', name: 'Issues to review first',
+      summary: 'An exception-focused layout that brings potential concerns forward before the reviewer makes a decision.',
       hypothesis: 'Most payments are routine and a few are not. The product sorts first: exceptions lead with the reason and the evidence, and the clean ones can be approved together.',
       watch: 'Whether “ready to approve” earns more trust than the product can back.',
       source: 'demo/alder/views/signal.js',
@@ -60,7 +66,8 @@ export default {
      the application understands; the Workbench draws a control for each and
      passes the values through without reading them. `presets` are named
      combinations. A preset may also ask for a viewport, a text size, or a
-     route where it is best seen. */
+     route where it is best seen, and may say what a comparison should
+     `evaluate` in it; without that, the review's own question stands. */
   scenarios: {
     dimensions: {
       user: { label: 'Person', options: { returning: 'Returning', 'first-time': 'First-time', restricted: 'View-only' } },
@@ -70,18 +77,18 @@ export default {
     },
     presets: [
       { id: 'default', name: 'Default', about: 'A returning approver, a typical week, a working network.' },
-      { id: 'first-time', name: 'First-time user', about: 'Someone who has never approved here. Each alternative introduces itself.', params: { user: 'first-time' }, route: '/' },
-      { id: 'returning', name: 'Returning user', about: 'A payment this person sent back has been resubmitted with a reply.', params: { data: 'returning' }, route: '/payments/PAY-2031' },
-      { id: 'empty', name: 'Empty state', about: 'Nothing is waiting for a decision.', params: { data: 'empty' }, route: '/' },
-      { id: 'loading', name: 'Loading state', about: 'The request never finishes, so the loading state can be looked at.', params: { network: 'hold' }, route: '/payments' },
-      { id: 'network-failure', name: 'Network failure', about: 'Every request fails. Lists cannot load and decisions cannot save.', params: { network: 'fail' }, route: '/payments' },
-      { id: 'save-failure', name: 'Failed save', about: 'Payments load, then the connection drops when a decision is sent.', params: { network: 'drop' }, route: '/payments/PAY-2046/request-changes' },
-      { id: 'validation', name: 'Validation errors', about: 'Forms open showing what an empty submit would say.', params: { validation: 'eager' }, route: '/payments/PAY-2042/reject' },
-      { id: 'restricted', name: 'Restricted permissions', about: 'A view-only role. Decisions are explained instead of offered.', params: { user: 'restricted' }, route: '/payments/PAY-2041' },
-      { id: 'long-content', name: 'Unusually long content', about: 'The longest vendor name, invoice number, amount, and memo a ledger produces.', params: { data: 'long' }, route: '/payments/PAY-2041' },
-      { id: 'large-data', name: 'Large dataset', about: '480 payments waiting, instead of 9.', params: { data: 'large' }, route: '/payments' },
-      { id: 'small-viewport', name: 'Small viewport', about: 'A 320-pixel-wide screen, the narrowest WCAG reflow asks for.', viewport: 'small' },
-      { id: 'large-text', name: 'Increased text size', about: 'Text at 200 percent.', textScale: 2 },
+      { id: 'first-time', name: 'First-time user', about: 'Someone who has never approved here. Each alternative introduces itself.', evaluate: 'Which approach explains itself to someone who has never approved a payment here?', params: { user: 'first-time' }, route: '/' },
+      { id: 'returning', name: 'Returning user', about: 'A payment this person sent back has been resubmitted with a reply.', evaluate: 'Which approach brings the submitter’s reply forward, so you decide with it in view?', params: { data: 'returning' }, route: '/payments/PAY-2031' },
+      { id: 'empty', name: 'Empty state', about: 'Nothing is waiting for a decision.', evaluate: 'Which approach makes it clear that nothing is waiting, and what to do next?', params: { data: 'empty' }, route: '/' },
+      { id: 'loading', name: 'Loading state', about: 'The request never finishes, so the loading state can be looked at.', evaluate: 'Which approach tells you what is loading while you wait?', params: { network: 'hold' }, route: '/payments' },
+      { id: 'network-failure', name: 'Network failure', about: 'Every request fails. Lists cannot load and decisions cannot save.', evaluate: 'Which approach makes it clear what failed, that nothing was lost, and how to try again?', params: { network: 'fail' }, route: '/payments' },
+      { id: 'save-failure', name: 'Failed save', about: 'Payments load, then the connection drops when a decision is sent.', evaluate: 'Which approach keeps what you typed and makes it clear that nothing was saved?', params: { network: 'drop' }, route: '/payments/PAY-2046/request-changes' },
+      { id: 'validation', name: 'Validation errors', about: 'Forms open showing what an empty submit would say.', evaluate: 'Which approach makes it clear what is missing and how to fix it?', params: { validation: 'eager' }, route: '/payments/PAY-2042/reject' },
+      { id: 'restricted', name: 'Restricted permissions', about: 'A view-only role. Decisions are explained instead of offered.', evaluate: 'Which approach explains why you cannot decide, and still lets you read the payment?', params: { user: 'restricted' }, route: '/payments/PAY-2041' },
+      { id: 'long-content', name: 'Unusually long content', about: 'The longest vendor name, invoice number, amount, and memo a ledger produces.', evaluate: 'Which approach stays readable when names, numbers, and memos run long?', params: { data: 'long' }, route: '/payments/PAY-2041' },
+      { id: 'large-data', name: 'Large dataset', about: '480 payments waiting, instead of 9.', evaluate: 'Which approach helps you find the payments that need care among 480?', params: { data: 'large' }, route: '/payments' },
+      { id: 'small-viewport', name: 'Small viewport', about: 'A 320-pixel-wide screen, the narrowest WCAG reflow asks for.', evaluate: 'Which approach keeps the bank-account change and the decision in reach on a 320-pixel screen?', viewport: 'small' },
+      { id: 'large-text', name: 'Increased text size', about: 'Text at 200 percent.', evaluate: 'Which approach keeps the bank-account change and the decision in reach with text at 200 percent?', textScale: 2 },
     ],
   },
 
@@ -154,6 +161,12 @@ export default {
      only for observations. */
   review: {
     task: 'Decide on a payment whose bank details changed',
+    /* What a comparison says before anyone uses it: what every alternative
+       has in common, what the person in the product is trying to do, and
+       what to look for. None of it names a winner. */
+    same: 'The same payment, the same information, and the same decision, presented through different design patterns.',
+    goal: 'Review a payment and decide whether to approve it, request changes, or reject it.',
+    evaluate: 'Which approach helps you notice the bank-account change, understand its significance, and make an informed decision?',
     questions: [
       { id: 'meets', ask: 'Does the reviewer meet the bank change before they can approve?' },
       { id: 'what', ask: 'Can they tell what changed, from which account to which?' },
@@ -191,8 +204,8 @@ export default {
     route: '/payments/PAY-2041', compare: ['classic', 'signal'], viewport: 'mobile',
     welcome: 'Behind this card is a working payment approval product, built three ways. The tour follows one question through it: can a reviewer notice a changed bank account before they approve the payment?',
     steps: [
-      'This payment’s bank account changed three days before it was submitted. This is Record, the first design. Scroll the payment and find where it says so. Approve is at the top.',
-      'The same payment, with the same data and rules, in Triage. The change now sits above the decision, with both account numbers. Use either one and the other follows.',
+      'This payment’s bank account changed three days before it was submitted. This is design A, Payment details first. Scroll the payment and find where it says so. Approve is at the top.',
+      'The same payment, with the same data and rules, in design C, Issues to review first. The change now sits above the decision, with both account numbers. Use either one and the other follows.',
       'Now both are on a 390-pixel screen. The conditions above the previews apply to both designs, so the only difference left is the design.',
       'What was seen and where, what was chosen, and why. This one is an example, and it goes away when the tour ends unless you edit it.',
       'The decision becomes a change request for Claude Code, aimed at the screen and conditions it was observed in. Copy it from here. Nothing is sent.',
@@ -200,8 +213,8 @@ export default {
     decision: {
       title: 'Example: lead with the exception',
       problem: 'A changed bank account sits in the third section of the payment record, under the line items. A reviewer can open the approval dialog without having seen it.',
-      alternatives: 'A, Record: every field in fixed sections\nC, Triage: exceptions first, with the evidence',
-      evidence: 'In Default · Pane width · 100% text, A, Record: the bank change is in the third section, below the line items. Approve is above it.\nIn Default · Mobile, 390 px · 100% text, A, Record: Approve is on the first screen and the change is not. It is about 830 pixels further down.\nIn Default · Mobile, 390 px · 100% text, C, Triage: the change and both account numbers come before the decision.',
+      alternatives: 'A, Payment details first: every field in fixed sections\nC, Issues to review first: exceptions first, with the evidence',
+      evidence: 'In Default · Pane width · 100% text, A, Payment details first: the bank change is in the third section, below the line items. Approve is above it.\nIn Default · Mobile, 390 px · 100% text, A, Payment details first: Approve is on the first screen and the change is not. It is about 830 pixels further down.\nIn Default · Mobile, 390 px · 100% text, C, Issues to review first: the change and both account numbers come before the decision.',
       review: { link: '#view=compare&vs=classic%2Csignal&vp=mobile&route=%2Fpayments%2FPAY-2041', conditions: ['Default · Pane width · 100% text', 'Default · Mobile, 390 px · 100% text'] },
       direction: 'Show every exception, with the two values that differ, above the payment record and above the decision.',
       reasoning: 'The exception is the reason a person is reviewing at all. Placed after the record, it depends on the reviewer scrolling.',
