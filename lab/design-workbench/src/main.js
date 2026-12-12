@@ -96,18 +96,35 @@ const actions = {
       alternatives: looked.map((a) => `${a.letter}, ${a.name}: ${a.hypothesis}`).join('\n'),
       evidence: evidence(project, ev, state.vs),
       direction: pref ? `Build this task as alternative ${pref.letter}, ${pref.name}.` : '',
+      /* Where a brief made from this decision is aimed: the chosen design,
+         under the conditions the designer was in when they recorded it. */
+      chosen: pref ? pref.id : null,
+      target: pref ? { view: 'screens', alt: pref.id, route: state.route, preset: state.preset, params: state.params, viewport: state.viewport, theme: state.theme, textScale: state.textScale, component: null } : null,
       reasoning: later ? '' : ev.rationale || '', questions: later ? ev.rationale || '' : '',
       review: { link: store.hash(), conditions: records.map((r) => r.label) },
     });
     actions.setView('decisions');
     announce('Decision started from your evaluation.');
   },
+  /* A decision becomes a brief: the designer lands on the design and
+     conditions the brief is aimed at, with the brief open beside it. */
+  briefFromDecision(id) {
+    const d = store.work().decisions.find((x) => x.id === id);
+    if (!d) return;
+    inspector.briefFromDecision(d);
+    if (d.target) { const c = d.target; store.set({ view: 'screens', alt: c.alt, route: c.route, preset: c.preset, params: c.params, viewport: c.viewport, theme: c.theme, textScale: c.textScale }); }
+    actions.openTab('agent');
+    announce(d.target ? 'Brief started from the decision, aimed at the design it chose.' : 'Brief started from the decision, aimed at the screen you are on.');
+  },
+  openDecision(id) { pages.select(id); actions.setView('decisions'); },
+  briefStarted: () => inspector.briefStarted(),
   seedDecision(seed) { pages.addDecision(seed); const d = store.work().decisions[0]; return { id: d.id, was: JSON.stringify(d) }; },
   unseedDecision({ id, was }) {
     const d = store.work().decisions.find((x) => x.id === id);
     if (d && JSON.stringify(d) === was) { store.update((w) => { w.decisions = w.decisions.filter((x) => x.id !== id); }); pages.render(); }
   },
   fillAgent: (values) => inspector.fillExample(values),
+  fillAgentFrom: (id, over) => { const d = store.work().decisions.find((x) => x.id === id); return d && !inspector.briefStarted() ? inspector.briefFromDecision(d, over) : null; },
   clearAgent: (was) => inspector.clearExample(was),
   tour: () => tour.start(),
 };

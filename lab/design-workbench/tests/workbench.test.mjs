@@ -409,6 +409,43 @@ test('agent: a note becomes a prompt that carries its context', async ({ page, n
   not(await page.locator('#wb-prompt').inputValue(), '## Design system constraints', 'prompt');
 });
 
+test('agent: a decision becomes a brief that carries its reason, constraints, and open questions', async ({ page, settle }) => {
+  /* A review at a phone width, with C preferred, recorded as a decision. */
+  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=compare&vs=classic%2Csignal&vp=mobile&route=%2Fpayments%2FPAY-2041`); await settle(900);
+  await page.getByRole('button', { name: 'Record what you saw' }).click(); await settle(200);
+  await page.getByRole('radio', { name: /^C, / }).check();
+  await page.getByRole('button', { name: 'Record as a decision' }).click(); await settle(300);
+  await page.getByLabel('Why').fill('The bank change is the reason a person is reviewing at all.');
+  await page.getByLabel('Constraints').fill('The bank-change confirmation stays required before approval');
+  await page.getByLabel('Open questions').fill('Does leading with exceptions make a clean payment look safer than it is?');
+  await page.getByLabel('Acceptance criteria').fill('On a 390-pixel screen, the bank change is visible without scrolling');
+  await page.getByLabel('Status').selectOption('accepted');
+  has(await page.locator('.wb-page').innerText(), 'aimed at the design it chose', 'the decision says where its brief is aimed');
+  await page.getByRole('button', { name: 'Create agent brief' }).click(); await settle(500);
+  /* The designer lands on the chosen design, in the conditions of the review. */
+  has(await page.locator('.wb-panel').innerText(), 'From the decision “Direction: C, ', 'the brief names its decision');
+  has(await page.locator('.wb-panel').innerText(), '1 constraint and 1 open question', 'and says what it carries');
+  has(await page.locator('.wb-panel').innerText(), 'Other accepted decisions (0)', 'the decision is not counted twice');
+  has(await page.locator('.wb-context').innerText(), 'C, ', 'aimed at C');
+  has(await page.locator('.wb-context').innerText(), '390', 'at the phone width');
+  eq(await page.locator('.wb-panel').getByLabel('Acceptance criteria').inputValue(), 'On a 390-pixel screen, the bank change is visible without scrolling', 'criteria carried into the form');
+  const prompt = await page.locator('#wb-prompt').inputValue();
+  for (const part of ['Carries out a design decision recorded on', '(accepted)', 'Chosen design alternative: **C, ', 'demo/alder/views/signal.js', 'Mobile, 390', '## The outcome wanted\n\nBuild this task as alternative C', '## Why it was decided\n\nThe bank change is the reason', '## Acceptance criteria\n\n- [ ] On a 390-pixel screen', '## Constraints from the decision', '- The bank-change confirmation stays required before approval', '## Open questions', 'Do not settle them yourself', '- Does leading with exceptions']) has(prompt, part, 'prompt from a decision');
+  for (const part of ['undefined', '## Decisions already made', 'demo/alder/views/classic.js']) not(prompt, part, 'prompt from a decision');
+  /* The prompt reads the decision as it stands, and can let go of it. */
+  await page.getByRole('button', { name: 'Open the decision' }).click(); await settle(300);
+  await page.locator('.wb-page').getByLabel('Constraints').fill('The bank-change confirmation stays required before approval\nThe audit entry names who confirmed');
+  await page.getByRole('button', { name: 'Create agent brief' }).click();
+  has(await page.getByRole('button', { name: 'Replace the brief in progress' }).innerText(), 'Replace', 'a brief in progress is not replaced on one press');
+  await page.getByRole('button', { name: 'Replace the brief in progress' }).click(); await settle(500);
+  has(await page.locator('#wb-prompt').inputValue(), '- The audit entry names who confirmed', 'a later constraint reaches the prompt');
+  await page.getByRole('button', { name: 'Detach it' }).click();
+  const loose = await page.locator('#wb-prompt').inputValue();
+  for (const part of ['## Constraints from the decision', '## Open questions', 'Carries out a design decision']) not(loose, part, 'detached prompt');
+  has(loose, '## Decisions already made', 'detached, the accepted decision is a standing one again');
+  has(loose, 'Must not break: The bank-change confirmation stays required before approval; The audit entry names who confirmed.', 'and a standing decision keeps its constraints');
+});
+
 /* ---------- Components, tokens, accessibility ---------- */
 test('components and tokens come from the running application', async ({ page, app, nav, settle }) => {
   await nav('Components'); await settle(400);

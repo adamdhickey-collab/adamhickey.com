@@ -28,7 +28,7 @@ export function createInspector(store, stage, bus, actions) {
   const panel = h('div', { class: 'wb-panel', role: 'tabpanel', id: 'wb-panel', tabindex: '0' });
   const el = h('aside', { class: 'wb-inspector', 'aria-label': 'Design inspector' }, tablist, panel);
   const events = [];
-  const agentForm = { title: '', problem: '', outcome: '', criteria: '', unchanged: '', useSystem: true, useA11y: true, useFindings: true, useDecisions: true, target: null, from: null };
+  const agentForm = { title: '', problem: '', outcome: '', criteria: '', unchanged: '', useSystem: true, useA11y: true, useFindings: true, useDecisions: true, target: null, from: null, decision: null };
   const here = () => conditionOf(project, state);
   let findings = [];
 
@@ -191,9 +191,18 @@ export function createInspector(store, stage, bus, actions) {
      written. Leftovers from another problem would make a brief whose
      parts describe different things. */
   function briefFrom(n) {
-    Object.assign(agentForm, { title: '', problem: n.text, outcome: '', criteria: '', unchanged: '', target: { ...n.context }, from: { date: n.date, kind: n.kind } });
+    Object.assign(agentForm, { title: '', problem: n.text, outcome: '', criteria: '', unchanged: '', target: { ...n.context }, from: { date: n.date, kind: n.kind }, decision: null });
     store.set({ tab: 'agent' }); announce('New brief started, aimed at where the note was written.');
   }
+  /* A brief from a decision starts from what the decision already says, and
+     stays tied to it: the prompt reads the reason, the constraints, and the
+     open questions off the decision as it stands. It is aimed at the design
+     and conditions the decision was made in, when the decision has them. */
+  function briefFromDecision(d, over = {}) {
+    Object.assign(agentForm, { title: (d.title || '').replace(/^(Direction|Example): /, ''), problem: d.problem || '', outcome: d.direction || '', criteria: d.criteria || '', unchanged: '', target: d.target ? { ...d.target } : null, from: null, decision: d.id, ...over });
+    return JSON.stringify(agentForm);
+  }
+  const briefDecision = () => store.work().decisions.find((d) => d.id === agentForm.decision) || null;
   function context() {
     return { view: state.view, alt: state.view === 'compare' ? state.vs.join(',') : state.alt, route: state.route, preset: state.preset, params: state.params, viewport: state.viewport, theme: state.theme, textScale: state.textScale, component: state.view === 'components' ? state.component : null };
   }
@@ -246,6 +255,7 @@ export function createInspector(store, stage, bus, actions) {
       /* Findings are read off the live screen, so they belong in the brief
          only while the live screen is the one the brief is aimed at. */
       findings: live && doc && doc.body ? audit(doc).filter((f) => f.level === 'fail') : [],
+      decision: briefDecision(),
       decisions: store.work().decisions.filter((d) => d.status === 'accepted'),
     };
   }
@@ -255,6 +265,8 @@ export function createInspector(store, stage, bus, actions) {
     const text = (key, label, rows, hint) => field(label, h('textarea', { class: 'wb-input', rows: String(rows), value: agentForm[key], onInput: (e) => { agentForm[key] = e.target.value; refresh(); } }), hint);
     const toggle = (key, label) => h('label', { class: 'wb-check' }, h('input', { type: 'checkbox', checked: agentForm[key], onChange: (e) => { agentForm[key] = e.target.checked; refresh(); } }), h('span', {}, label));
     const ctx = promptContext();
+    const others = ctx.decisions.filter((d) => d.id !== ctx.decision?.id);
+    const carried = ctx.decision ? [['constraints', 'constraint'], ['questions', 'open question']].map(([k, word]) => { const n = (ctx.decision[k] || '').split('\n').filter((s) => s.trim()).length; return n ? `${n} ${word}${n === 1 ? '' : 's'}` : null; }).filter(Boolean) : [];
     refresh();
     return [
       h('p', { class: 'wb-lede' }, 'Turn what you saw into instructions for a coding agent. Nothing is sent from here: copy the prompt and paste it into Claude Code.'),
@@ -263,6 +275,9 @@ export function createInspector(store, stage, bus, actions) {
         ctx.alternative ? h('div', {}, h('dt', {}, 'Alternative'), h('dd', {}, `${ctx.alternative.letter}, ${ctx.alternative.name}`)) : null,
         h('div', {}, h('dt', {}, 'Scenario'), h('dd', {}, ctx.scenario.name)),
         h('div', {}, h('dt', {}, 'Viewport'), h('dd', {}, ctx.viewport))),
+      ctx.decision ? h('p', { class: 'wb-note', id: 'wb-brief-decision' }, icon('info'), h('span', {}, `From the decision “${ctx.decision.title || 'Untitled decision'}”. The prompt carries its reason, what was observed${carried.length ? ', and its ' + carried.join(' and ') : ''}. `,
+        h('span', { class: 'wb-actions wb-note-actions' }, h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => actions.openDecision(ctx.decision.id) }, 'Open the decision'),
+          h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => { agentForm.decision = null; render(); announce('The brief no longer carries the decision.'); } }, 'Detach it')))) : null,
       agentForm.target
         ? h('p', { class: 'wb-note' }, icon('info'), h('span', {}, ctx.live ? 'Aimed at a saved screen and conditions, which are the ones you are on. ' : 'Aimed at a saved screen and conditions, not at the screen you are on now. ',
           h('span', { class: 'wb-actions wb-note-actions' }, ctx.live ? null : h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => actions.restore(agentForm.target) }, 'Go there'),
@@ -277,7 +292,7 @@ export function createInspector(store, stage, bus, actions) {
         toggle('useSystem', `Design system constraints (${project.guidelines.designSystem.length})`),
         toggle('useA11y', `Accessibility requirements (${project.guidelines.accessibility.length})`),
         toggle('useFindings', ctx.live ? `Findings on this screen (${ctx.findings.length})` : 'Findings on that screen (go there to include them)'),
-        toggle('useDecisions', `Accepted decisions (${ctx.decisions.length})`)),
+        toggle('useDecisions', `${ctx.decision ? 'Other accepted decisions' : 'Accepted decisions'} (${others.length})`)),
       h('h2', { class: 'wb-h' }, 'Prompt'),
       out,
       h('div', { class: 'wb-actions' },
@@ -311,7 +326,7 @@ export function createInspector(store, stage, bus, actions) {
   /* The tour's example brief. It is left alone if the designer has started
      one, and removed afterward unless they changed it. */
   function fillExample(values) { if (briefStarted()) return null; Object.assign(agentForm, values); return JSON.stringify(agentForm); }
-  function clearExample(was) { if (was && JSON.stringify(agentForm) === was) Object.assign(agentForm, { title: '', problem: '', outcome: '', criteria: '', unchanged: '', target: null, from: null }); if (state.tab === 'agent') render(); }
+  function clearExample(was) { if (was && JSON.stringify(agentForm) === was) Object.assign(agentForm, { title: '', problem: '', outcome: '', criteria: '', unchanged: '', target: null, from: null, decision: null }); if (state.tab === 'agent') render(); }
 
-  return { el, render, agentForm, fillExample, clearExample };
+  return { el, render, agentForm, fillExample, clearExample, briefFromDecision, briefStarted };
 }

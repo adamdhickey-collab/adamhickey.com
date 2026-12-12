@@ -109,7 +109,14 @@ export function createPages(store, stage, bus, actions, host) {
           field('Status', select({ proposed: 'Proposed', accepted: 'Accepted', superseded: 'Superseded' }, d.status, (v) => { patch('status', v); render(); }), 'Only accepted decisions become agent guidelines.')),
         d.review ? h('p', { class: 'wb-note' }, icon('info'), h('span', {}, `From a review in ${d.review.conditions.join('; ') || 'conditions not recorded'}. `, h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => { store.open(d.review.link); announce('Back in the review.'); } }, 'Open the review'))) : null,
         FIELDS.map(([key, label, rows, hint]) => field(label, h('textarea', { class: 'wb-input', rows: String(rows), value: d[key] || '', onInput: (e) => patch(key, e.target.value) }), hint)),
-        h('div', { class: 'wb-actions' }, remove)))];
+        h('div', { class: 'wb-actions' },
+          h('button', { type: 'button', class: 'wb-btn wb-btn--primary', id: 'wb-d-brief', onClick: (e) => {
+            /* A brief already in progress is not replaced without a second press. */
+            if (actions.briefStarted() && !e.currentTarget.dataset.armed) { e.currentTarget.dataset.armed = '1'; e.currentTarget.textContent = 'Replace the brief in progress'; announce('A brief is already started. Press again to replace it with this decision.'); return; }
+            actions.briefFromDecision(d.id);
+          } }, 'Create agent brief'),
+          remove),
+        h('p', { class: 'wb-hint' }, d.target ? 'The brief starts from this decision and is aimed at the design it chose, in the conditions it was recorded in.' : 'The brief starts from this decision and is aimed at the screen you are on.')))];
   }
 
   /* ---------- Agent Review ---------- */
@@ -134,5 +141,5 @@ export function createPages(store, stage, bus, actions, host) {
 
   bus.on('ready', () => { if (state.view === 'tokens' || state.view === 'overview') render(); });
 
-  return { el, render, addDecision: (seed) => { const n = blank(seed); store.update((w) => { w.decisions.unshift(n); }); selected = n.id; }, is: (view) => ['overview', 'tokens', 'decisions', 'agent-review'].includes(view) };
+  return { el, render, select: (id) => { selected = id; }, addDecision: (seed) => { const n = blank(seed); store.update((w) => { w.decisions.unshift(n); }); selected = n.id; }, is: (view) => ['overview', 'tokens', 'decisions', 'agent-review'].includes(view) };
 }

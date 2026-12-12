@@ -17,10 +17,16 @@ const scenarioLine = (ctx) => [
 export function agentPrompt(ctx) {
   const { project, form } = ctx;
   const section = (title, body) => (body && body.trim() ? `## ${title}\n\n${body.trim()}\n` : '');
+  /* A brief started from a decision carries the decision: the reason, what
+     was seen, what it must not break, and what is still unknown. Without
+     them the agent gets the instruction and none of the judgment. */
+  const d = ctx.decision;
+  const others = (ctx.decisions || []).filter((x) => !d || x.id !== d.id);
   const where = [
+    d ? `Carries out a design decision recorded on ${d.date}: **${d.title || 'Untitled decision'}** (${(STATUS[d.status] || 'Proposed').toLowerCase()}).` : null,
     ctx.from ? `Observed on ${ctx.from.date}, and recorded as a ${ctx.from.kind} in the designer’s notes. The details below are where it was observed.` : null,
     ctx.component ? `Component: **${ctx.component.name}** (${ctx.component.source})` : `Screen: **${ctx.screen}** at route \`${ctx.route}\``,
-    ctx.alternative ? `Design alternative: **${ctx.alternative.letter}, ${ctx.alternative.name}** (${ctx.alternative.source})` : null,
+    ctx.alternative ? `${d && d.chosen === ctx.alternative.id ? 'Chosen design alternative' : 'Design alternative'}: **${ctx.alternative.letter}, ${ctx.alternative.name}** (${ctx.alternative.source})` : null,
     `Scenario: ${scenarioLine(ctx)}`,
     `Viewport: ${ctx.viewport}${ctx.theme === 'dark' ? ', dark theme' : ', light theme'}${ctx.textScale !== 1 ? `, text at ${Math.round(ctx.textScale * 100)} percent` : ''}`,
   ];
@@ -32,10 +38,13 @@ export function agentPrompt(ctx) {
     section('Where', list(where)),
     section('The problem', form.problem),
     section('The outcome wanted', form.outcome),
+    d ? section('Why it was decided', [d.reasoning?.trim(), lines(d.evidence).length ? 'What the designer observed:\n\n' + list(lines(d.evidence)) : ''].filter(Boolean).join('\n\n')) : '',
     section('Acceptance criteria', criteria.length ? list(criteria.map((c) => '[ ] ' + c)) : ''),
+    d ? section('Constraints from the decision', lines(d.constraints).length ? 'The change must not break these.\n\n' + list(lines(d.constraints)) : '') : '',
+    d ? section('Open questions', lines(d.questions).length ? 'The designer has not answered these. Do not settle them yourself. If the change depends on one, stop and ask.\n\n' + list(lines(d.questions)) : '') : '',
     form.useSystem ? section('Design system constraints', list(project.guidelines.designSystem)) : '',
     form.useA11y ? section('Accessibility requirements', list(project.guidelines.accessibility) + (findings.length && form.useFindings ? '\n\nThe Workbench’s automated checks found these on this screen. Fix the ones this change touches, and do not make any worse:\n\n' + list(findings) : '')) : '',
-    ctx.decisions?.length && form.useDecisions ? section('Decisions already made', 'These were decided by the designer and recorded. Do not reopen them.\n\n' + list(ctx.decisions.map((d) => `**${d.title}**: ${d.direction}${d.reasoning ? ' Because ' + d.reasoning.replace(/^[A-Z]/, (c) => c.toLowerCase()) : ''}`))) : '',
+    others.length && form.useDecisions ? section('Decisions already made', 'These were decided by the designer and recorded. Do not reopen them.\n\n' + list(others.map((x) => `**${x.title}**: ${x.direction}${x.reasoning ? ' Because ' + x.reasoning.replace(/^[A-Z]/, (ch) => ch.toLowerCase()) : ''}${lines(x.constraints).length ? ' Must not break: ' + lines(x.constraints).join('; ') + '.' : ''}`))) : '',
     section('Leave unchanged', list([...project.guidelines.unchanged, ...lines(form.unchanged)])),
     section('When you are done', list([
       'Say which files you changed and why, in one line each.',
