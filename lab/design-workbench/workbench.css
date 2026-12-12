@@ -116,6 +116,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--wb-accent); wi
 .wb-nav-group + .wb-nav-group { margin-top: 0.75rem; }
 .wb-nav-title { padding: 0.25rem 0.5rem; font-size: 0.75rem; font-weight: 500; color: var(--wb-muted); }
 .wb-nav-item, .wb-nav-child { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--wb-control); padding: 0.25rem 0.5rem; border: 0; border-radius: 4px; background: none; text-align: left; }
+/* Rows keep a sliver between them, so two highlighted rows in a column (an
+   open group and the child selected in it) read as two rows, not one block. */
+.wb-nav-group li + li, .wb-nav-sub { margin-top: 0.125rem; }
 .wb-nav-item:hover, .wb-nav-child:hover { background: var(--wb-surface); }
 .wb-nav-item[aria-current] { font-weight: 600; background: var(--wb-accent-soft); color: var(--wb-accent-hover); }
 .wb-nav-item .wb-icon svg { width: 0.875rem; height: 0.875rem; color: var(--wb-muted); }
