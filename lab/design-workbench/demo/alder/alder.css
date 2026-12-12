@@ -304,6 +304,9 @@ fieldset.al-field { gap: 0; }
      no longer fit the screen. */
   .al-head h1, h1[data-main] { font-size: min(var(--al-text-2xl), 10vw); }
   .al-btn--large { max-width: 100%; }
+  /* A dialog gives its room to its contents: at 320 pixels with text at
+     200 percent, full padding left a column too narrow for one word. */
+  .al-dialog { width: calc(100vw - 1rem); max-width: 34rem; padding: min(var(--al-space-5), 5vw); overflow-wrap: break-word; }
   /* Two columns of a ledger still fit a narrow screen once the padding
      comes in and the amount may sit under a long item name. */
   .al-lines { table-layout: fixed; }

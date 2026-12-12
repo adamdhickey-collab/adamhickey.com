@@ -112,6 +112,13 @@ export function audit(doc) {
     add('reflow', 'fail', `Content is ${root.scrollWidth - root.clientWidth}px wider than the screen`, `At ${root.clientWidth}px wide the page scrolls sideways.`, '1.4.10', wide || doc.body);
   }
 
+  /* A part of the screen can scroll sideways while the page itself does not:
+     a dialog whose padding leaves its contents no room, for one. A data
+     table and preformatted text are allowed to (1.4.10 excepts them). */
+  all.filter((el) => el !== root && el !== doc.body && el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 1
+    && /auto|scroll/.test(win.getComputedStyle(el).overflowX) && !el.matches('pre, table, textarea, input, select') && !el.querySelector('table, pre')).slice(0, 5)
+    .forEach((el) => add('reflow', 'fail', `Content is ${el.scrollWidth - el.clientWidth}px wider than the area it sits in`, `At ${root.clientWidth}px wide this part of the screen scrolls sideways, so some of it is cut off.`, '1.4.10', el));
+
   // 9. Truncated text
   all.filter((el) => { const cs = win.getComputedStyle(el); return cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1; }).slice(0, 5)
     .forEach((el) => add('truncated', 'review', 'Text is cut off', 'Is the hidden part available somewhere, and does the visible part still identify the thing?', '1.4.4', el));

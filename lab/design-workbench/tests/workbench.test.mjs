@@ -186,9 +186,17 @@ test('scenarios: small viewport and large text change the frame and put it back'
 });
 
 test('scenarios: 320 pixels with text at 200 percent scrolls nowhere, in every alternative', async ({ page, settle }) => {
-  for (const alt of ['classic', 'focus', 'signal']) for (const route of ['/', '/payments', '/payments/PAY-2041']) {
+  /* The decision forms are in the list because one of them is a dialog, and a
+     dialog can scroll sideways inside its own box while the page does not. */
+  const routes = ['/', '/payments', '/payments/PAY-2041', '/payments/PAY-2041/approve', '/payments/PAY-2046/request-changes', '/payments/PAY-2042/reject'];
+  for (const alt of ['classic', 'focus', 'signal']) for (const route of routes) {
     await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=screens&alt=${alt}&vp=small&scale=2&route=${encodeURIComponent(route)}`); await settle(800);
-    eq(await page.frameLocator('.wb-iframe').first().locator('html').evaluate((el) => el.scrollWidth - el.clientWidth), 0, `${alt} ${route} overflow`);
+    const html = page.frameLocator('.wb-iframe').first().locator('html');
+    eq(await html.evaluate((el) => el.scrollWidth - el.clientWidth), 0, `${alt} ${route} overflow`);
+    eq(await html.evaluate((el) => [...el.querySelectorAll('body *')].filter((x) => x.clientWidth > 1 && x.scrollWidth > x.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(x).overflowX) && !x.matches('pre, table, textarea, input, select') && !x.querySelector('table, pre')).map((x) => x.tagName.toLowerCase() + '.' + x.className)), [], `${alt} ${route} overflow inside the page`);
+    if (alt === 'classic' && route.endsWith('/approve')) {
+      eq(await html.evaluate((el) => !!el.querySelector('dialog[open]')), true, 'the approval dialog is open');
+    }
   }
 });
 
