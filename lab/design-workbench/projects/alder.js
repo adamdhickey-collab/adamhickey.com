@@ -76,7 +76,7 @@ export default {
       validation: { label: 'Form errors', options: { off: 'After submitting', eager: 'Shown on open' } },
     },
     presets: [
-      { id: 'default', name: 'Default', about: 'A returning approver, a typical week, a working network.' },
+      { id: 'default', name: 'Typical week', about: 'A returning approver, a typical week, a working network.' },
       { id: 'first-time', name: 'First-time user', about: 'Someone who has never approved here. Each alternative introduces itself.', evaluate: 'Which approach explains itself to someone who has never approved a payment here?', params: { user: 'first-time' }, route: '/' },
       { id: 'returning', name: 'Returning user', about: 'A payment this person sent back has been resubmitted with a reply.', evaluate: 'Which approach brings the submitter’s reply forward, so you decide with it in view?', params: { data: 'returning' }, route: '/payments/PAY-2031' },
       { id: 'empty', name: 'Empty state', about: 'Nothing is waiting for a decision.', evaluate: 'Which approach makes it clear that nothing is waiting, and what to do next?', params: { data: 'empty' }, route: '/' },
@@ -167,6 +167,24 @@ export default {
     same: 'The same payment, the same information, and the same decision, presented through different design patterns.',
     goal: 'Review a payment and decide whether to approve it, request changes, or reject it.',
     evaluate: 'Which approach helps you notice the bank-account change, understand its significance, and make an informed decision?',
+    /* A screen worth comparing on, and what to say about it there. On this
+       `route` (and in the data `when` names) the strip states the
+       `situation`, each pane says in a line where its design puts things
+       (`differs`, by alternative) in place of its general summary, and each
+       pane reports whether the thing to `find` is on screen or further down.
+       The Workbench measures that last part in the running page; the rest is
+       written here, because it does not read the designs. */
+    focus: [{
+      route: '/payments/PAY-2041',
+      when: { data: 'default' },
+      situation: 'Kessler Fastener Supply’s bank account changed 3 days before this $18,450 payment was submitted.',
+      find: { name: 'Bank change', selector: '.al-exception' },
+      differs: {
+        classic: 'Decision buttons first, then the full record. The bank change is in the third section, below the line items.',
+        focus: 'Invoice facts first, then the bank change. The decision buttons come after both.',
+        signal: 'The bank change first, with both accounts. The decision buttons follow it, and the full record opens below them.',
+      },
+    }],
     questions: [
       { id: 'meets', ask: 'Does the reviewer meet the bank change before they can approve?' },
       { id: 'what', ask: 'Can they tell what changed, from which account to which?' },
@@ -214,8 +232,8 @@ export default {
       title: 'Example: lead with the exception',
       problem: 'A changed bank account sits in the third section of the payment record, under the line items. A reviewer can open the approval dialog without having seen it.',
       alternatives: 'A, Payment details first: every field in fixed sections\nC, Issues to review first: exceptions first, with the evidence',
-      evidence: 'In Default · Pane width · 100% text, A, Payment details first: the bank change is in the third section, below the line items. Approve is above it.\nIn Default · Mobile, 390 px · 100% text, A, Payment details first: Approve is on the first screen and the change is not. It is about 830 pixels further down.\nIn Default · Mobile, 390 px · 100% text, C, Issues to review first: the change and both account numbers come before the decision.',
-      review: { link: '#view=compare&vs=classic%2Csignal&vp=mobile&route=%2Fpayments%2FPAY-2041', conditions: ['Default · Pane width · 100% text', 'Default · Mobile, 390 px · 100% text'] },
+      evidence: 'In Typical week · Pane width · 100% text, A, Payment details first: the bank change is in the third section, below the line items. Approve is above it.\nIn Typical week · Mobile, 390 px · 100% text, A, Payment details first: Approve is on the first screen and the change is not. It is about 830 pixels further down.\nIn Typical week · Mobile, 390 px · 100% text, C, Issues to review first: the change and both account numbers come before the decision.',
+      review: { link: '#view=compare&vs=classic%2Csignal&vp=mobile&route=%2Fpayments%2FPAY-2041', conditions: ['Typical week · Pane width · 100% text', 'Typical week · Mobile, 390 px · 100% text'] },
       direction: 'Show every exception, with the two values that differ, above the payment record and above the decision.',
       reasoning: 'The exception is the reason a person is reviewing at all. Placed after the record, it depends on the reviewer scrolling.',
       constraints: 'The bank-change confirmation stays required before approval',

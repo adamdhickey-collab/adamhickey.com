@@ -268,11 +268,20 @@ function drawBrief() {
   const fact = (term, text) => h('div', {}, h('dt', { class: 'wb-hint' }, term), h('dd', {}, text));
   const closed = !!store.work().briefClosed;
   brief.dataset.open = String(!closed);
-  briefSame.hidden = closed; briefFacts.hidden = closed;
+  briefFacts.hidden = closed;
   briefToggle.setAttribute('aria-expanded', String(!closed));
   const label = closed ? 'Show what is being compared' : 'Hide what is being compared';
   briefToggle.setAttribute('aria-label', label); briefToggle.title = label;
-  clear(briefFacts).append(...[project.review?.goal ? fact('User goal', project.review.goal) : null, fact('What to evaluate', evaluateQuestion())].filter(Boolean));
+  /* The question is the strip's heading, so it is what stays when the strip
+     is put away. Under it: the situation on this screen when the project
+     names one, and otherwise what every design shown has in common; then
+     what the person in the product is trying to do. Two lines, so the
+     strip takes no more of the previews' room than it did. */
+  briefTitle.textContent = evaluateQuestion();
+  const focus = (project.review?.focus || []).find((x) => String(state.route || '').startsWith(x.route)
+    && Object.entries(x.when || {}).every(([k, v]) => (state.params[k] || Object.keys(project.scenarios.dimensions[k]?.options || {})[0]) === v));
+  clear(briefFacts).append(...[focus?.situation ? fact('Situation', focus.situation) : fact('Kept the same', project.review?.same || 'The same task, the same data, and the same rules, presented through different designs.'),
+    project.review?.goal ? fact('User goal', project.review.goal) : null].filter(Boolean));
 }
 
 /* These are routes, not tabs within a panel. Keep the project tree for the
@@ -284,9 +293,9 @@ const recordBtn = h('button', { type: 'button', class: 'wb-btn wb-btn--primary w
   setTimeout(() => document.querySelector('.wb-panel textarea')?.focus(), 60);
 } }, 'Record what you saw');
 const workspaceHead = h('div', { class: 'wb-workspace-head' }, viewNav);
-const briefSame = h('span', { class: 'wb-quiet' }, project.review?.same || 'The same task, the same data, and the same rules, presented through different designs.');
+const briefTitle = h('strong', { class: 'wb-brief-title', id: 'wb-brief-title' });
 const brief = h('section', { class: 'wb-brief', 'aria-labelledby': 'wb-brief-title' },
-  h('div', { class: 'wb-brief-text' }, h('p', { class: 'wb-brief-main' }, h('strong', { class: 'wb-brief-title', id: 'wb-brief-title' }, 'Compare approaches to the same problem'), ' ', briefSame), briefFacts),
+  h('div', { class: 'wb-brief-text' }, h('p', { class: 'wb-brief-main' }, briefTitle), briefFacts),
   h('div', { class: 'wb-brief-end' }, briefToggle, recordBtn));
 const about = h('p', { class: 'wb-about' });
 const center = h('main', { class: 'wb-center', id: 'wb-center', tabindex: '-1' }, workspaceHead, brief, bar, cond, journeys.el, about, stage.el, pages.el);
@@ -353,7 +362,7 @@ store.on(['view', 'left', 'right', 'max', 'route', 'preset', 'sync'], layout);
 store.on(['view', 'journey', 'route', 'component', 'preset'], drawNav);
 store.on(['view', 'alt', 'vs', 'sync', 'viewport', 'theme', 'max', 'component', 'solo'], drawBar);
 store.on(['view', 'preset', 'params', 'textScale', 'viewport', 'theme', 'work'], () => { if (state.view === 'compare') drawCond(); });
-store.on(['view', 'preset', 'params'], () => { if (state.view === 'compare') drawBrief(); });
+store.on(['view', 'preset', 'params', 'route'], () => { if (state.view === 'compare') drawBrief(); });
 store.on(['view', 'alt', 'vs', 'params', 'preset', 'theme', 'textScale', 'component', 'props', 'sync'], () => { if (!pages.is(state.view)) stage.configure(); });
 store.on(['viewport', 'left', 'right', 'max', 'solo', 'view'], () => stage.size());
 store.on(['view'], () => pages.render());

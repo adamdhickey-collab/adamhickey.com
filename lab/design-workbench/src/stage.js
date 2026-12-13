@@ -53,12 +53,16 @@ class AppFrame {
     if (project.app.document) this.iframe.srcdoc = documentFor(project.app, config);
     else this.iframe.src = urlFor(project.app, config);
     this.size = h('span', { class: 'wb-frame-size' });
+    /* Whether the thing a comparison is about is on this pane's screen
+       (stage's `find`). Empty when the project names nothing to find. */
+    this.find = h('span', { class: 'wb-frame-find' });
+    this.about = alt?.summary ? h('p', { class: 'wb-frame-about' }, alt.summary) : null;
     /* The pane says which design it is and, in a line under the name, what
        that design is trying: the letter alone assumed the visitor already
        knew the three strategies. */
     this.caption = h('figcaption', { class: 'wb-frame-cap' },
-      h('div', { class: 'wb-frame-head' }, alt ? h('span', { class: 'wb-frame-name' }, h('b', {}, alt.letter), ' ', alt.name) : null, this.size),
-      alt?.summary ? h('p', { class: 'wb-frame-about' }, alt.summary) : null);
+      h('div', { class: 'wb-frame-head' }, alt ? h('span', { class: 'wb-frame-name' }, h('b', {}, alt.letter), ' ', alt.name) : null, h('span', { class: 'wb-frame-meta' }, this.find, this.size)),
+      this.about);
     this.box = h('div', { class: 'wb-frame-box' }, this.iframe);
     this.el = h('figure', { class: 'wb-frame', dataset: { alt: alt ? alt.id : '' } }, this.caption, this.box);
   }
@@ -95,7 +99,49 @@ export function createStage(store, bus) {
     return true;
   }
 
+  /* WHAT A COMPARISON IS ABOUT, PER PANE. The project may name a screen
+     worth comparing on (review.focus). On it, a pane's line says where its
+     design puts things in place of the design's general summary, and the
+     pane reports whether the thing to find is on its screen. The second is
+     measured in the running page, so it stays true at any viewport and
+     text size, and as the page is scrolled. */
+  const focusFor = (route) => state.view !== 'compare' ? null : (project.review?.focus || []).find((x) => String(route || '').startsWith(x.route)
+    && Object.entries(x.when || {}).every(([k, v]) => (state.params[k] || Object.keys(project.scenarios.dimensions[k]?.options || {})[0]) === v)) || null;
+  function annotate() {
+    frames.forEach((f) => {
+      const focus = focusFor(f.route);
+      const line = focus?.differs?.[f.alt?.id] || f.alt?.summary || '';
+      if (f.about && f.about.textContent !== line) f.about.textContent = line;
+    });
+  }
+  function find() {
+    frames.forEach((f) => {
+      const focus = focusFor(f.route);
+      const doc = focus?.find ? f.doc : null;
+      const target = doc?.querySelector(focus.find.selector);
+      let text = '';
+      if (target && !f.el.hidden) {
+        const r = target.getBoundingClientRect(); const vh = doc.documentElement.clientHeight;
+        text = r.top >= vh - 8 ? `${focus.find.name} is further down ↓` : r.bottom <= 8 ? `${focus.find.name} is further up ↑` : `${focus.find.name} in view`;
+      }
+      if (f.find.textContent !== text) f.find.textContent = text;
+      f.find.dataset.where = text.endsWith('view') ? 'in' : text ? 'out' : '';
+    });
+  }
+  let finding = 0;
+  const findSoon = () => { cancelAnimationFrame(finding); finding = requestAnimationFrame(find); };
+  /* A frame's page scrolls and redraws without telling the Workbench, so
+     the pane listens inside it. Reachable only on the Workbench's origin;
+     elsewhere the pane says nothing rather than something stale. */
+  function watch(f) {
+    const doc = f.doc; if (!doc || f.watched === doc) return;
+    f.watched = doc;
+    doc.addEventListener('scroll', findSoon, { capture: true, passive: true });
+    new MutationObserver(findSoon).observe(doc.documentElement, { childList: true, subtree: true });
+  }
+
   function size() {
+    annotate();
     const vp = VIEWPORTS[state.viewport] || VIEWPORTS.fit;
     el.dataset.viewport = state.viewport;
     /* One at a time: both alternatives keep running, and the one not shown
@@ -146,6 +192,7 @@ export function createStage(store, bus) {
       Object.assign(f.iframe.style, { width: vp.w + 'px', height: vp.h + 'px', transform: s < 1 ? `scale(${s})` : '' });
       f.size.textContent = `${vp.name}, ${vp.w} × ${vp.h}${s < 1 ? `, shown at ${Math.round(s * 100)}%` : ''}`;
     });
+    findSoon();
   }
 
   /* When the Workbench asks a frame to navigate, the application may open
@@ -187,12 +234,14 @@ export function createStage(store, bus) {
       f.ready = true; f.manifest = m.manifest || {};
       f.post('configure', { config: f.config });
       bus.emit('ready', f);
+      watch(f); findSoon();
     }
     if (m.type === 'route') {
       f.route = m.route; f.config.route = m.route;
       if (f === frames[0] && state.view !== 'components') store.set({ route: m.route });
       peers.forEach((p) => { p.route = m.route; p.config.route = m.route; p.post('navigate', { route: m.route }); });
       bus.emit('route', { frame: f, route: m.route });
+      size();
     }
     if (m.type === 'event') bus.emit('event', { frame: f, name: m.name, detail: m.detail || {} });
     if (m.type === 'action') peers.forEach((p) => p.post('action', { action: m.action }));
