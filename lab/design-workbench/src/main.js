@@ -21,14 +21,16 @@ const host = { caseStudy: root.dataset.caseStudy, agentReview: root.dataset.agen
    links that leave open in the whole window rather than inside the frame.
    ?embed=start opens it on the project's task instead of the state in the
    address: one design, from the home screen, under a card that says what to
-   do. A visitor who has finished or skipped the task gets the address. */
+   do. It starts over on every load, saved work included, since 2026-12-14
+   (Adam: a refresh should put the prototype back at its beginning); until
+   then a visitor who had finished or skipped the task got the address. */
 const embedMode = new URLSearchParams(location.search).get('embed');
 const embedded = embedMode !== null;
 if (embedded) { host.caseStudy = null; host.top = true; root.dataset.embed = ''; }
 
-const store = createState(project);
+const store = createState(project, { fresh: embedMode === 'start' });
 const { state } = store;
-const starting = embedMode === 'start' && !!project.example?.task && !store.work().taskSeen;
+const starting = embedMode === 'start' && !!project.example?.task;
 if (starting) Object.assign(state, { view: 'screens', alt: project.example.compare[0], route: project.home, solo: null, left: false, right: false });
 const bus = createBus();
 const narrow = matchMedia('(max-width: 1000px)');

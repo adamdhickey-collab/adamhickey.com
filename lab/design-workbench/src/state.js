@@ -16,7 +16,7 @@ const VIEW_DEFAULTS = {
   viewport: 'fit', theme: 'light', textScale: 1, route: null, tab: 'context',
 };
 
-export function createState(project) {
+export function createState(project, { fresh = false } = {}) {
   const listeners = [];
   const state = {
     ...VIEW_DEFAULTS,
@@ -28,6 +28,9 @@ export function createState(project) {
 
   const key = 'design-workbench:' + project.id;
   let work = { notes: [], evaluation: { conditions: {}, preferred: null, rationale: '' }, decisions: [], checklist: {}, tourSeen: false };
+  /* fresh: the Workbench is a demonstration in someone else's page, and a
+     reload of that page starts it over, saved work included. */
+  if (fresh) { try { localStorage.removeItem(key); } catch { /* storage unavailable */ } }
   try { work = { ...work, ...JSON.parse(localStorage.getItem(key) || '{}') }; } catch { /* private mode or bad JSON: start clean */ }
   /* Before reviews were filed by condition, ratings and observations sat
      on the evaluation itself with nothing saying where they were made.

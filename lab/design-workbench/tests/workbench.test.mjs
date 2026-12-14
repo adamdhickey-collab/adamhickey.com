@@ -546,7 +546,7 @@ test('accessibility: findings come from the live screen and can be shown on it',
 });
 
 /* ---------- The shell ---------- */
-test('embedded with a task: starts on one design at the home screen, walks to the comparison, and does not ask twice', async ({ page, appText, settle }) => {
+test('embedded with a task: starts on one design at the home screen, walks to the comparison, and starts over on a reload', async ({ page, appText, settle }) => {
   const url = `${ORIGIN}/index.html?embed=start#view=compare&vs=classic,signal&route=/payments/PAY-2041`;
   const open = async () => { await page.goto('about:blank'); await page.goto(url); await page.waitForTimeout(700); };
   await page.evaluate(() => localStorage.clear());
@@ -569,12 +569,13 @@ test('embedded with a task: starts on one design at the home screen, walks to th
   await page.locator('.wb-tour').getByRole('button', { name: 'Done' }).click();
   eq(await page.locator('.wb-tour').isHidden(), true, 'card gone');
   has(await page.locator('#wb-brief-title').innerText(), 'bank-account change');
+  /* A reload is the beginning again, with nothing saved from last time. */
+  await page.evaluate(() => localStorage.setItem('design-workbench:alder', JSON.stringify({ taskSeen: true, tourSeen: true, decisions: [{ id: 'old' }] })));
   await open();
-  eq(await page.locator('.wb-tour').isHidden(), true, 'not asked twice');
-  eq(await page.locator('.wb-frame').count(), 2, 'the address wins once the task is done');
+  has(await page.locator('.wb-tour').innerText(), 'Try the task first.', 'asked again');
+  eq(await page.locator('.wb-frame').count(), 1, 'one design again');
+  eq(await page.evaluate(() => (JSON.parse(localStorage.getItem('design-workbench:alder') || '{}').decisions || []).length), 0, 'saved work cleared');
   /* Skipping goes where the task ends. */
-  await page.evaluate(() => localStorage.clear());
-  await open();
   await page.getByRole('button', { name: 'Skip to the comparison' }).click(); await settle(700);
   eq(await page.locator('.wb-frame').count(), 2, 'skip: both designs');
   has(await page.locator('.wb-brief').innerText(), 'Kessler Fastener Supply', 'skip: on the flagged payment');
