@@ -86,7 +86,7 @@ test('graphite: workspace navigation, recording focus, and independent preview t
 
 test('opens on a working example, with a welcome that can be dismissed', async ({ page, appText }) => {
   has(await appText(), 'Awaiting your approval');
-  has(await page.locator('.wb-tour').innerText(), 'A new workspace for product designers.');
+  has(await page.locator('.wb-tour').innerText(), 'Three designs worked. Which one should we ship?');
   await page.getByRole('button', { name: 'Look around' }).click();
   eq(await page.locator('.wb-tour').isHidden(), true, 'welcome hidden');
   await page.reload(); await page.waitForTimeout(700);
