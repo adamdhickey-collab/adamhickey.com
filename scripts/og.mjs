@@ -77,7 +77,7 @@ const CARDS = {
   /* Design Workbench, 2026-12-11: the homepage card's drawing, three versions
      of one screen and a person using one. The write-up and the application
      share the card, because they are one project at two addresses. */
-  'design-workbench':                  { kicker: 'Lab · experiment',                         title: 'A new workspace for product designers',             sub: 'Design Workbench: walk, stress, and compare working designs', image: 'img/lab/design-workbench-card.webp' },
+  'design-workbench':                  { kicker: 'Lab · experiment',                         title: 'Three designs worked. Which one should we ship?', sub: 'Design Workbench: walk, stress, and compare working designs', image: 'img/lab/design-workbench-card.webp' },
   'designing-motion':                  { kicker: 'Lab · exploration',                        title: 'Designing motion with Claude Code',                           image: 'img/lab/designing-motion-card.webp', position: '72% center' },
   'lab':                               { kicker: 'Lab',                                      title: 'Working prototypes, and the decisions people still make',     sub: 'A design workspace, a connected service, a design system, and a live operation', image: 'img/lab/agent-review-og.webp' },
   /* The case study's card is a drawing since 2026-10-24, the first `full`
