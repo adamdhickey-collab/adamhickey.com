@@ -105,7 +105,10 @@
  * independent entry carries a title a recruiter recognizes, Independent
  * Product Designer, a sentence on the practice, and two pieces told as what
  * was done: Agent Review and Door County Found, which is live and has an
- * editor. The summaries match the homepage's second sentence. It was Lora and Figtree until 2026-09-05 -- a document nobody had
+ * editor. From 2026-12-14, at Adam's choice, Design Workbench leads the
+ * independent work in both copies, then Agent Review, then After Send, as
+ * the homepage's prototypes have run since 2026-12-11; Door County Found
+ * moves to the closing line of the detailed copy. The summaries match the homepage's second sentence. It was Lora and Figtree until 2026-09-05 -- a document nobody had
  * reconciled with TYPOGRAPHY.md, and the only one of the practice's artifacts
  * that actually reaches people.
  *
@@ -245,9 +248,9 @@ const html = String.raw`<!doctype html>
   <div class="job"><span><b>Independent Product Designer</b> — Self-directed products and prototypes</span><span class="dates">2026 – Present</span></div>
   <p>Design and build products and working prototypes, combining product direction, visual design, and AI-assisted development.</p>
   <ul>
+    <li><b><a href="https://adamhickey.com/case-study/design-workbench.html">Design Workbench</a></b> — A code-first workspace for comparing the working versions coding agents build: one task, the same data, thirteen conditions, and the decision written as a prompt for the agent. Claude Code wrote the code. Experimental, not yet tested with other designers.</li>
     <li><b><a href="https://adamhickey.com/lab/agent-review.html">Agent Review</a></b> — A working prototype of how I direct and review coding agents. Defined the design rules, compared three agent-built ways to archive customers, and designed when the product stops for a person&rsquo;s review. Built in React with Claude Code; public repo and Storybook. Simulated, not yet tested.</li>
-    <li><b><a href="https://adamhickey.com/case-study/door-county-found.html">Door County Found</a></b> — Designed and launched a live travel guide with a publishing workflow its editor runs without editing code or resizing photos.</li>
-    <li>Also <b><a href="https://adamhickey.com/lab/after-send.html">After Send</a></b>, an accounts payable concept on simulated data; <b><a href="https://adamhickey.com/lab/inspiration-to-aisle.html">The Shortlist</a></b>, a service map and prototype on sample data; <b><a href="https://adamhickey.com/case-study/this-site.html">adamhickey.com</a></b>, held to twelve automated checks on every change; <b>essays</b> on enterprise design as AI moves from answering to acting; and <b>Lucy Learns</b>, a dog-training app in use.</li>
+    <li>Also <b><a href="https://adamhickey.com/lab/after-send.html">After Send</a></b>, an accounts payable concept on simulated data; <b><a href="https://adamhickey.com/case-study/door-county-found.html">Door County Found</a></b>, a live travel guide; <b><a href="https://adamhickey.com/lab/inspiration-to-aisle.html">The Shortlist</a></b>, a service map and prototype; <b><a href="https://adamhickey.com/case-study/this-site.html">adamhickey.com</a></b>, held to twelve automated checks; and <b>Lucy Learns</b>, a dog-training app.</li>
   </ul>
   <div class="job"><span><b>RBA Inc</b> — Lead UX Product Designer</span><span class="dates">2013 – 2026</span></div>
   <ul>
@@ -435,7 +438,7 @@ const reading = String.raw`<!doctype html>
     <div class="role">
       <h3>Product Designer</h3>
       <p class="dates">2026 – Present</p>
-      <p class="did">I design and build products and working prototypes with AI coding tools. In <a href="https://adamhickey.com/lab/agent-review.html">Agent Review</a> I defined the design rules, compared three agent-built fixes, and designed the final behavior. Also <a href="https://adamhickey.com/lab/after-send.html">After Send</a>, <a href="https://adamhickey.com/lab/inspiration-to-aisle.html">The Shortlist</a>, and <a href="https://adamhickey.com/case-study/door-county-found.html">Door County Found</a>, a live guide.</p>
+      <p class="did">I design and build products and working prototypes with AI coding tools. <a href="https://adamhickey.com/case-study/design-workbench.html">Design Workbench</a> is a workspace for comparing the working versions coding agents build, under the same task and conditions. Also <a href="https://adamhickey.com/lab/agent-review.html">Agent Review</a>, <a href="https://adamhickey.com/lab/after-send.html">After Send</a>, <a href="https://adamhickey.com/lab/inspiration-to-aisle.html">The Shortlist</a>, and <a href="https://adamhickey.com/case-study/door-county-found.html">Door County Found</a>, a live guide.</p>
     </div>
   </section>
 
