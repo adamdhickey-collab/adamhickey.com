@@ -7274,6 +7274,16 @@ p.try-live {
   line-height: var(--leading-ui);
   color: var(--color-muted-gray);
 }
+/* THE HOMEPAGE'S THREE FIGURES (.hero-facts), under the hero and over the
+   client logos, since 2026-12-14. The number row as it is, with two
+   differences: it stays three across under 640px, where the row would
+   otherwise stack and add three tiles' height to a phone's opening screen,
+   and it takes the logo block's own top margin so the two rows sit one
+   interval apart. Declared after .writing-facts so it wins on source order. */
+.hero-facts {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: var(--space-xl);
+}
 /* margin: 0 above is right for the articles, where every row sits inside a
    .writing-figure that carries the space. Bare in a write-up's flow there
    is no wrapper, and the next paragraph lands on the labels. Matches
