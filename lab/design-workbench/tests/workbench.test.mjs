@@ -182,7 +182,7 @@ test('scenarios: small viewport and large text change the frame and put it back'
   const frame = async () => page.locator('.wb-iframe').first().evaluate((f) => [f.contentWindow.innerWidth, getComputedStyle(f.contentDocument.documentElement).fontSize]);
   await scenario('Small viewport'); eq(await frame(), [320, '16px'], 'small');
   await scenario('Increased text size'); eq((await frame())[1], '32px', 'large text');
-  await scenario('Default'); eq((await frame())[1], '16px', 'restored text'); eq((await frame())[0] > 600, true, 'restored width');
+  await scenario('Typical week'); eq((await frame())[1], '16px', 'restored text'); eq((await frame())[0] > 600, true, 'restored width');
 });
 
 test('scenarios: 320 pixels with text at 200 percent scrolls nowhere, in every alternative', async ({ page, settle }) => {
@@ -253,13 +253,13 @@ test('compare: evaluation exports, and nothing is scored or chosen for you', asy
   await page.getByRole('radiogroup', { name: 'Direction' }).getByLabel('C, Issues to review first').check();
   await page.getByLabel('Why').fill('The exception is the reason someone is looking.');
   md = await copyIt();
-  has(md, '### In: Default · Pane width · 100% text'); has(md, '**A, Payment details first.** The change is below the line items.');
+  has(md, '### In: Typical week · Pane width · 100% text'); has(md, '**A, Payment details first.** The change is below the line items.');
   has(md, '| Does the reviewer meet the bank change before they can approve? | No | Not checked |');
   has(md, '| Clarity | Mixed | Not checked |'); has(md, '**C, Issues to review first.** The exception is the reason someone is looking.');
   await page.getByRole('button', { name: 'Record as a decision' }).click(); await settle(200);
   eq(await page.getByLabel('Title').inputValue(), 'Direction: C, Issues to review first', 'decision seeded');
   const seen = await page.getByLabel('What was observed').inputValue();
-  has(seen, 'In Default · Pane width · 100% text, A, Payment details first: The change is below the line items.', 'evidence carried into the decision');
+  has(seen, 'In Typical week · Pane width · 100% text, A, Payment details first: The change is below the line items.', 'evidence carried into the decision');
   has(seen, 'A, Payment details first: no', 'answers carried into the decision');
   not(await page.getByLabel('Alternatives considered').inputValue(), 'B, One payment at a time', 'only the alternatives that were reviewed');
   await page.getByRole('button', { name: 'Open the review' }).click(); await settle(500);
@@ -288,7 +288,7 @@ test('compare: a review belongs to its conditions, and each condition keeps its 
   await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Payment details first' }).fill('Says nothing is waiting.');
   const [d] = await Promise.all([page.waitForEvent('download'), page.locator('.wb-panel').getByRole('button', { name: 'Download .md' }).click()]);
   const md = fs.readFileSync(await d.path(), 'utf8');
-  const full = md.indexOf('### In: Default · Pane width · 100% text'); const empty = md.indexOf('### In: Empty state · Pane width · 100% text');
+  const full = md.indexOf('### In: Typical week · Pane width · 100% text'); const empty = md.indexOf('### In: Empty state · Pane width · 100% text');
   eq(full > 0 && empty > full, true, 'both conditions are in the export, each under its own name');
   has(md.slice(full, empty), 'Reads well with a full queue.'); has(md.slice(full, empty), '| Clarity | Strong |'); has(md.slice(empty), 'Says nothing is waiting.');
   not(md.slice(empty), 'Strong', 'the empty state');
@@ -299,14 +299,27 @@ test('compare: a review belongs to its conditions, and each condition keeps its 
 test('compare: says what is compared, what each design is trying, and what to look for', async ({ page, nav, scenario, settle }) => {
   await nav('Design alternatives'); await settle(700);
   const brief = async () => (await page.locator('.wb-brief').innerText()).replace(/\s+/g, ' ');
-  has(await brief(), 'Compare approaches to the same problem');
-  has(await brief(), 'The same payment, the same information, and the same decision');
-  has(await brief(), 'User goal Review a payment and decide whether to approve it, request changes, or reject it.');
-  has(await brief(), 'What to evaluate Which approach helps you notice the bank-account change');
+  eq(await page.locator('.wb-brief-title').innerText(), 'Which approach helps you notice the bank-account change, understand its significance, and make an informed decision?', 'the question is the strip’s heading');
+  has(await brief(), 'Kept the same The same payment, the same information, and the same decision, presented through different design patterns. User goal Review a payment and decide whether to approve it, request changes, or reject it.');
+  not(await brief(), 'Situation', 'no situation is claimed on a screen the project names none for');
   eq(await page.locator('.wb-frame-name').allInnerTexts(), ['A Payment details first', 'B One payment at a time'], 'each pane keeps its letter and says its strategy');
   eq(await page.locator('.wb-frame-about').allInnerTexts(), ['A conventional record-based layout that gives the reviewer a complete view of the payment.', 'A queue-based layout that shows one payment at a time, with the checks and the decision in the same place on every payment.'], 'and what it is trying, under the name');
   eq(await page.locator('.wb-bar').getByLabel('Right alternative').locator('option').allInnerTexts(), ['A, Payment details first', 'B, One payment at a time', 'C, Issues to review first'], 'the same names in the pickers');
   has(await page.getByRole('button', { name: 'Sync' }).getAttribute('title'), 'Navigation and decisions stay synchronized', 'the sync sentence');
+  /* On the screen the project names, the strip states the situation, each
+     pane says where its design puts things, and each pane reports whether
+     the bank change is on its screen. The report is measured: it changes
+     when the page is scrolled. */
+  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=compare&vs=classic%2Csignal&route=${encodeURIComponent('/payments/PAY-2041')}`); await settle(900);
+  has(await brief(), 'Situation Kessler Fastener Supply’s bank account changed 3 days before this $18,450 payment was submitted.');
+  eq(await page.locator('.wb-frame-about').allInnerTexts(), ['Decision buttons first, then the full record. The bank change is in the third section, below the line items.', 'The bank change first, with both accounts. The decision buttons follow it, and the full record opens below them.'], 'what differs, per pane');
+  eq(await page.locator('.wb-frame-find').allInnerTexts(), ['Bank change is further down ↓', 'Bank change in view'], 'where the bank change is, per pane');
+  await page.frameLocator('.wb-frame[data-alt="classic"] iframe').locator('.al-exception').first().scrollIntoViewIfNeeded(); await settle(300);
+  eq(await page.locator('.wb-frame-find').first().innerText(), 'Bank change in view', 'the report follows the scroll');
+  await page.locator('.wb-brief-toggle').click(); await settle(200);
+  eq(await page.locator('.wb-brief-title').isVisible(), true, 'the question stays when the strip is put away');
+  eq(await page.locator('.wb-brief-facts').isVisible(), false, 'and the facts under it go');
+  await page.locator('.wb-brief-toggle').click();
   /* The question follows the scenario, and is kept with what is recorded. */
   await scenario('Empty state'); await settle(300);
   has(await brief(), 'Which approach makes it clear that nothing is waiting, and what to do next?');
@@ -470,6 +483,41 @@ test('accessibility: findings come from the live screen and can be shown on it',
 });
 
 /* ---------- The shell ---------- */
+test('embedded with a task: starts on one design at the home screen, walks to the comparison, and does not ask twice', async ({ page, appText, settle }) => {
+  const url = `${ORIGIN}/index.html?embed=start#view=compare&vs=classic,signal&route=/payments/PAY-2041`;
+  const open = async () => { await page.goto('about:blank'); await page.goto(url); await page.waitForTimeout(700); };
+  await page.evaluate(() => localStorage.clear());
+  await open();
+  has(await page.locator('.wb-tour').innerText(), 'Try the task first.');
+  eq(await page.locator('.wb-frame').count(), 1, 'one design');
+  has(await appText(), 'Awaiting your approval', 'the home screen');
+  await page.getByRole('button', { name: 'Walk through it' }).click(); await settle(500);
+  eq(await page.locator('.wb-tour-title').innerText(), 'Find the payment');
+  has(await page.locator('.wb-tour-count').innerText(), '1 of 3');
+  /* Opening the payment in the product is the step done. */
+  const app = page.frameLocator('.wb-frame iframe');
+  await app.getByRole('link', { name: /Flagged for review/ }).click(); await settle(500);
+  eq(await page.locator('.wb-tour-title').innerText(), 'Find the payment', 'still finding it on the list');
+  await app.locator('a[href="#/payments/PAY-2041"]').first().click(); await settle(700);
+  eq(await page.locator('.wb-tour-title').innerText(), 'Read it before you decide');
+  await page.locator('.wb-tour').getByRole('button', { name: 'Next' }).click(); await settle(700);
+  eq(await page.locator('.wb-tour-title').innerText(), 'Now compare another design');
+  eq(await page.locator('.wb-frame').count(), 2, 'both designs');
+  await page.locator('.wb-tour').getByRole('button', { name: 'Done' }).click();
+  eq(await page.locator('.wb-tour').isHidden(), true, 'card gone');
+  has(await page.locator('#wb-brief-title').innerText(), 'bank-account change');
+  await open();
+  eq(await page.locator('.wb-tour').isHidden(), true, 'not asked twice');
+  eq(await page.locator('.wb-frame').count(), 2, 'the address wins once the task is done');
+  /* Skipping goes where the task ends. */
+  await page.evaluate(() => localStorage.clear());
+  await open();
+  await page.getByRole('button', { name: 'Skip to the comparison' }).click(); await settle(700);
+  eq(await page.locator('.wb-frame').count(), 2, 'skip: both designs');
+  has(await page.locator('.wb-brief').innerText(), 'Kessler Fastener Supply', 'skip: on the flagged payment');
+  eq(await page.locator('.wb-tour').isHidden(), true, 'skip: card gone');
+});
+
 test('tour: five steps, real states, and it cleans up after itself', async ({ page, settle, nav }) => {
   await page.getByRole('button', { name: 'Take the one-minute tour' }).click();
   const seen = [];

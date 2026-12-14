@@ -25,10 +25,13 @@ application on synthetic data.
   applied to the running product. A combination can be named, kept, and linked.
 - **Design Comparison.** Two alternatives at once, or one at a time at full
   size, on the same data and in the same conditions. A strip above the
-  controls says what the designs have in common, what the person using the
-  product is trying to do, and what to look for in the scenario that is
-  running; each pane names its design and says in a line what that design is
-  trying. The display settings and the scenario sit above the previews and
+  controls is headed by the question the comparison answers in the scenario
+  that is running, and says what the person using the product is trying to
+  do; each pane names its design and says in a line what that design is
+  trying. On a screen the project names (`review.focus`), the strip states
+  the situation, each pane says where its design puts things, and each pane
+  reports whether the thing to look for is on its screen or further down,
+  measured in the running page. The display settings and the scenario sit above the previews and
   apply to both. The designer writes down what they saw,
   answers the project's questions about the task, and chooses a direction: one
   alternative, a combination, or another iteration. Nothing is totaled, and
@@ -61,6 +64,17 @@ Then open `http://localhost:8000/index.html`. A folder opened from disk
 Inside the adamhickey.com repository, serve the repository root instead and
 open `/lab/design-workbench/index.html`, so the links to the case study and to
 Agent Review resolve.
+
+### Inside another page
+
+Add `?embed` to the address when the Workbench runs in a frame on a page that
+already introduces it: no welcome card, and no link back to that page.
+`?embed=start` opens it on the project's task instead of the state in the
+address. The project file writes the task under `example.task`: a title, a
+sentence, and three steps. The visitor gets one design at the home screen,
+under a card offering "Walk through it" and "Skip to the comparison". The walk
+ends at the comparison, and a visitor who has finished or skipped it gets the
+address from then on.
 
 ## How it is put together
 
