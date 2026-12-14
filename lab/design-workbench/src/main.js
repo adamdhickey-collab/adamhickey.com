@@ -164,7 +164,7 @@ const tour = createTour(store, actions, project);
 const leftBtn = iconButton('left', 'Project navigation', { 'aria-controls': 'wb-nav', onClick: () => store.set({ left: !state.left, ...(narrow.matches ? { right: false } : {}) }) });
 const rightBtn = iconButton('right', 'Design inspector', { 'aria-controls': 'wb-side', onClick: () => store.set({ right: !state.right, ...(narrow.matches ? { left: false } : {}) }) });
 const top = h('header', { class: 'wb-top' }, leftBtn,
-  h('h1', { class: 'wb-brand' }, h('span', { class: 'wb-mark', 'aria-hidden': 'true', html: '<svg viewBox="0 0 32 32" focusable="false"><rect class="wb-mark-tile" width="32" height="32" rx="7"/><g class="wb-mark-line"><path d="M8.6 16h2M21.4 16h2M13.6 16.1l1.7 1.7 3.2-3.4"/><circle cx="16" cy="16" r="5.4"/></g><circle class="wb-mark-dot" cx="5.6" cy="16" r="1.9"/><circle class="wb-mark-dot" cx="26.4" cy="16" r="1.9"/></svg>' }), 'Design Workbench'),
+  h('h1', { class: 'wb-brand' }, h('span', { class: 'wb-mark', 'aria-hidden': 'true', html: '<svg viewBox="0 0 32 32" focusable="false"><rect class="wb-mark-tile" width="32" height="32" rx="7"/><g class="wb-mark-line"><path d="M8.6 16h2M21.4 16h2M13.6 16.1l1.7 1.7 3.2-3.4"/><circle cx="16" cy="16" r="5.4"/></g><circle class="wb-mark-dot" cx="5.6" cy="16" r="1.6"/><circle class="wb-mark-dot" cx="26.4" cy="16" r="1.6"/></svg>' }), 'Design Workbench'),
   h('p', { class: 'wb-project' }, project.name, h('span', { class: 'wb-tag' }, project.kind)),
   h('div', { class: 'wb-top-end' },
     h('button', { type: 'button', class: 'wb-btn wb-btn--quiet', id: 'wb-tour-btn', onClick: () => tour.start() }, icon('help'), h('span', { class: 'wb-btn-label' }, 'Tour')),
