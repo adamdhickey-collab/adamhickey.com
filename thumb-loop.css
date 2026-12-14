@@ -861,3 +861,132 @@
   .case-grid--lab .handoff-body .handoff-rail li { padding-block: 0; }
   .case-grid--lab .handoff-body .handoff-rail li:not(:last-child)::after { top: calc(var(--space-3xl) / 2); }
 }
+
+/* ---------- The step between: Design Workbench's place, as a still ----------
+   Since 2026-12-14 (Adam: a simpler version of the case study's gap figure,
+   to put what the Workbench is in context). Three steps in a row: an agent
+   makes versions, a designer chooses one in the Workbench, an agent builds
+   from the brief. The panel is After Send's (white, charcoal ink, the
+   headline centered in .handoff-body) without the record on top, so the body
+   takes the whole height. Each step takes its picture, name, and line from
+   one grid, so the three stand level whatever a name wraps to. The middle
+   step is the Workbench's: a whole ring in sage, the pick ringed inside it.
+   The small screens and the brief are wordless. */
+.case-thumb--still > .explore-still--bench.explore-still--handoff,
+.writing-list--wide .explore-still--bench.explore-still--handoff { grid-template-rows: 1fr; }
+.explore-still--bench .explore-still-title { text-wrap: balance; }
+.bench-rail {
+  display: grid;
+  gap: var(--space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bench-rail li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: var(--space-md);
+  row-gap: var(--space-2xs);
+  padding: var(--space-sm);
+  border-radius: calc(var(--radius-xl) - var(--space-xs));
+}
+.bench-rail .bench-step--here {
+  background: var(--color-warm);
+  box-shadow: 0 0 0 2px var(--color-accent-text);
+}
+.bench-pic {
+  grid-row: span 2;
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2xs);
+  --bench-screen: calc(var(--space-2xl) + var(--space-2xs));
+  width: calc(3 * var(--bench-screen) + 2 * var(--space-2xs));
+  height: calc(var(--space-4xl) + var(--space-md));
+}
+.bench-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  box-sizing: border-box;
+  width: var(--bench-screen);
+  padding: var(--space-xs) var(--space-2xs);
+  border: 1px solid var(--color-muted-gray);
+  background: var(--color-white);
+}
+.bench-screen i,
+.bench-brief i { display: block; height: 3px; background: var(--color-muted-light); }
+.bench-screen i:first-child { width: 75%; background: var(--color-charcoal); }
+.bench-screen svg {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: var(--space-sm);
+  height: var(--space-sm);
+  fill: none;
+  stroke: var(--color-accent-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bench-screen.is-passed { border-color: var(--color-muted-light); }
+.bench-screen.is-passed i:first-child { background: var(--color-muted-light); }
+.bench-screen.is-picked {
+  border-color: var(--color-accent-text);
+  box-shadow: 0 0 0 1px var(--color-accent-text);
+}
+.bench-brief {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-xs);
+  box-sizing: border-box;
+  width: calc(2 * var(--bench-screen) + var(--space-2xs));
+  padding: 0 var(--space-sm);
+  background: var(--color-charcoal);
+}
+.bench-brief i { background: var(--color-warm); }
+.bench-brief i:first-child { width: 60%; background: var(--color-accent-on-dark); }
+.bench-brief i:last-child { width: 80%; }
+.bench-rail .explore-still-name { align-self: end; }
+.bench-rail .explore-still-line { align-self: start; }
+/* The arrow from one step to the next: down while they stack. */
+.bench-rail li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(-1 * var(--space-lg) / 2 - var(--space-2xs));
+  width: var(--space-xs);
+  height: var(--space-xs);
+  border-right: 2px solid var(--color-accent-text);
+  border-bottom: 2px solid var(--color-accent-text);
+  transform: translateX(-50%) rotate(45deg);
+}
+@container (min-width: 30rem) {
+  .bench-rail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, auto);
+    column-gap: var(--space-lg);
+    row-gap: var(--space-2xs);
+  }
+  .bench-rail li {
+    grid-row: span 3;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    justify-items: center;
+    text-align: center;
+  }
+  .bench-pic { grid-row: auto; width: auto; margin-bottom: var(--space-xs); }
+  .bench-rail .explore-still-name,
+  .bench-rail .explore-still-line { align-self: start; }
+  .bench-rail li:not(:last-child)::after {
+    left: auto;
+    right: calc(-1 * var(--space-lg) / 2 - var(--space-2xs));
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%) rotate(-45deg);
+  }
+  .case-grid--lab .handoff-body .bench-rail li { padding-block: var(--space-sm); }
+}

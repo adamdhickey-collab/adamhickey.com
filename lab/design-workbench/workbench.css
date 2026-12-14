@@ -71,9 +71,16 @@ code { font-family: var(--wb-mono); font-size: 0.75rem; overflow-wrap: anywhere;
 #workbench { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; color-scheme: dark; }
 .wb-top { display: flex; align-items: center; gap: var(--wb-space-04); min-height: 3rem; padding: var(--wb-space-02) var(--wb-space-04); background: var(--wb-well); border-bottom: 1px solid var(--wb-line); }
 .wb-brand { display: inline-flex; align-items: center; gap: var(--wb-space-03); font-weight: 600; white-space: nowrap; }
-/* The name stands without a mark. Until 2026-12-11 a small panel-with-a-rail
-   glyph sat before it, the same picture as the navigation button on its
-   left, so the bar opened on two of one icon and only one was a button. */
+/* The mark is the step the Workbench is: two points, and the choice made
+   between them. From 2026-12-11 to 12-14 the name stood alone, because the
+   mark before that was the navigation button's own picture. The tile is the
+   page's ink and the drawing its well, the homepage card's icon turned over
+   for a dark bar. */
+.wb-mark { display: inline-flex; flex: none; }
+.wb-mark svg { width: 1.25rem; height: 1.25rem; }
+.wb-mark-tile { fill: var(--wb-ink); }
+.wb-mark-dot { fill: var(--wb-well); }
+.wb-mark-line { fill: none; stroke: var(--wb-well); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .wb-project { display: flex; align-items: center; gap: var(--wb-space-03); padding-left: var(--wb-space-04); border-left: 1px solid var(--wb-line); color: var(--wb-muted); white-space: nowrap; min-width: 0; }
 .wb-tag { font-size: 0.75rem; }
 .wb-tag::before { content: "\00b7"; margin-right: var(--wb-space-03); }
