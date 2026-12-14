@@ -73,8 +73,9 @@ already introduces it: no welcome card, and no link back to that page.
 address. The project file writes the task under `example.task`: a title, a
 sentence, and three steps. The visitor gets one design at the home screen,
 under a card offering "Walk through it" and "Skip to the comparison". The walk
-ends at the comparison, and a visitor who has finished or skipped it gets the
-address from then on.
+ends at the comparison. Every load starts over at the task, with no saved
+work, so a refresh of the hosting page puts the demonstration back at its
+beginning.
 
 ## How it is put together
 
