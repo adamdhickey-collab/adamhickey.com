@@ -39,6 +39,7 @@
   --wb-space-07: 2rem;
   /* Room on a select's right for its chevron; not a gap, so not a step. */
   --wb-select-chevron: 1.75rem;
+  --wb-cap-row: 1.75rem;
   --wb-control: 2rem;
   --wb-nav-w: 14.5rem;
   --wb-side-w: 21rem;
@@ -187,7 +188,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--wb-accent); wi
 /* A pane's header: the letter and the design's name, the size it is shown
    at, and one line saying what the design is trying. The line is under the
    name in a pane too narrow for one row (data-cap, set in stage.js). */
-.wb-frame-cap { display: flex; flex: none; flex-direction: column; justify-content: flex-start; gap: var(--wb-space-01); align-self: stretch; min-width: 0; min-height: 1.75rem; padding: var(--wb-space-02) var(--wb-space-04); border: 1px solid var(--wb-line-control); border-bottom-color: var(--wb-line); border-radius: 6px 6px 0 0; background: var(--wb-surface); font-size: 0.75rem; line-height: 1.35; color: var(--wb-muted); }
+.wb-frame-cap { display: flex; flex: none; flex-direction: column; justify-content: flex-start; gap: var(--wb-space-01); align-self: stretch; min-width: 0; min-height: var(--wb-cap-row); padding: var(--wb-space-02) var(--wb-space-04); border: 1px solid var(--wb-line-control); border-bottom-color: var(--wb-line); border-radius: 6px 6px 0 0; background: var(--wb-surface); font-size: 0.75rem; line-height: 1.35; color: var(--wb-muted); }
 .wb-frame-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--wb-space-05); min-width: 0; }
 [data-view="components"] .wb-frame-name, [data-view="components"] .wb-frame-about { display: none; }
 .wb-frame-name { min-width: 0; color: var(--wb-ink); font-size: 0.875rem; font-weight: 600; }
@@ -195,7 +196,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--wb-accent); wi
 /* In a comparison the name is a select: the same weight as a name, with a
    control's boundary, as wide as the name and no wider. */
 .wb-frame-name--pick { display: flex; }
-.wb-frame-pick { width: auto; max-width: 100%; font-weight: 600; }
+/* The picker reads as the pane's title: no box until a pointer is over it,
+   and its words on the caption's edge, where the description starts. On a
+   touch screen it keeps the 44px target every control here has, but lays
+   out in the caption's own row and lets the rest of the target overhang
+   the padding around it, so choosing a design costs the preview nothing. */
+.wb-frame-pick { width: auto; max-width: 100%; margin-left: calc(-1 * var(--wb-space-03)); border-color: transparent; background-color: transparent; font-weight: 600; color: var(--wb-ink); }
+.wb-frame-pick:hover { background-color: var(--wb-hover); }
+@media (pointer: coarse) { .wb-frame-pick { position: relative; margin-block: calc((var(--wb-cap-row) - var(--wb-control)) / 2); } }
 .wb-frame-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 var(--wb-space-04); min-width: 0; margin-left: auto; }
 .wb-frame-find { white-space: nowrap; }
 .wb-frame-find:empty { display: none; }

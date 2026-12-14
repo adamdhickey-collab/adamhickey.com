@@ -618,7 +618,7 @@ test('a link to Accessibility opens the Accessibility tab, and documents hide th
 });
 
 test('a second application, registered by address, works without a change to src/', async ({ page, nav, tab, settle }) => {
-  await page.route('**/projects/alder.js', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(HERE, 'second-app/project.js'), 'utf8') }));
+  await page.route((u) => u.pathname.endsWith('/projects/alder.js'), (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(HERE, 'second-app/project.js'), 'utf8') }));
   await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html`); await settle(600);
   const skip = page.getByRole('button', { name: /skip|dismiss|explore on your own|look around/i }).first();
   if (await skip.isVisible().catch(() => false)) await skip.click();
