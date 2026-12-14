@@ -1007,6 +1007,85 @@ export const SITE = {
     return k.svg(420, 480);
   },
 
+  /* ---- Dispatch (.cc-brief-art), 2026-12-14: the overview's three in the
+     SAP tiles' square, margin, and scale, in place of the hero drawing of
+     the dispatch floor (owner). */
+  /* Problem: one dispatcher under a field of trucks, orders waiting on
+     most of them, and every one of them pulling at the same person. */
+  'dispatch/overview-problem': () => {
+    const k = tile();
+    const S = 60, G = 12, x0 = 30, ys = [24, 96, 168];
+    const waiting = new Set([1, 4, 6, 9, 11, 14, 16]);
+    const hub = { x: 152, y: 320, w: 176, h: 136 };
+    [[x0 + S / 2, 228], [x0 + 2 * (S + G) + S / 2, 228], [x0 + 3 * (S + G) + S / 2, 228], [x0 + 5 * (S + G) + S / 2, 228]].forEach(([x, y], i) => {
+      const hx = hub.x + hub.w * (0.2 + i * 0.2);
+      k.raw(`<path d="M${x} ${y + 8}L${hx} ${hub.y - 8}" stroke="${N.muted}" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round"/>`);
+    });
+    ys.forEach((y, j) => [0, 1, 2, 3, 4, 5].forEach((i) => {
+      const x = x0 + i * (S + G), n = j * 6 + i;
+      k.card(x, y, S, S, { r: 14, sw: 2 });
+      k.raw(k.glyph('truck', x + 13, y + 13, 34, N.muted, 1.8));
+      if (waiting.has(n)) k.pending(x + S - 4, y + 4, 11);
+    }));
+    k.card(hub.x, hub.y, hub.w, hub.h, { r: 28, sw: 2 });
+    k.raw(k.glyph('person', hub.x + (hub.w - 64) / 2, hub.y + (hub.h - 64) / 2, 64, k.c.ink, 2));
+    /* By the second: a timer on the corner of the dispatcher's tile. */
+    k.raw(`<circle cx="${hub.x + hub.w - 10}" cy="${hub.y + 12}" r="26" fill="${N.card}"/>`);
+    k.raw(k.glyph('timer', hub.x + hub.w - 34, hub.y - 12, 48, k.c.ink, 2));
+    return k.svg(480, 480);
+  },
+  /* Solution: two monitors of dense cards, drivers on the left and orders
+     on the right; an order dragged onto a driver; and the time to assign
+     every waiting order, a bar about 30% shorter than it was. */
+  'dispatch/overview-solution': () => {
+    const k = tile();
+    const mon = (x) => {
+      k.raw(`<path d="M${x + 103} 236V262M${x + 63} 266H${x + 143}" stroke="${N.rule}" stroke-width="6" stroke-linecap="round"/>`);
+      win(k, x, 24, 206, 212, { r: 18, sw: 2 });
+    };
+    mon(24); mon(250);
+    /* Drivers: four dense cards. */
+    [[40, 76], [130, 76], [40, 152], [130, 152]].forEach(([x, y], i) => {
+      k.card(x, y, 80, 68, { r: 12, sw: 2, shadow: false, ...(i === 1 ? { stroke: k.c.fill, sw: 2.5 } : {}) });
+      k.raw(k.glyph('truck', x + 10, y + 10, 26, k.c.ink, 1.8));
+      k.bars(x + 10, y + 44, [54], { h: 8 });
+    });
+    /* Orders: a sortable queue. */
+    k.raw(k.glyph('sliders', 414, 4 + 24 + 6, 24, N.muted, 1.8));
+    [76, 116, 156, 196].forEach((y, i) => {
+      k.card(266, y, 174, 32, { r: 10, sw: 2, shadow: false, ...(i === 0 ? { stroke: k.c.fill, sw: 2.5 } : {}) });
+      k.raw(k.glyph('box', 274, y + 6, 20, i === 0 ? k.c.ink : N.muted, 1.8));
+      k.bars(302, y + 12, [i === 0 ? 96 : 110 - i * 12], { h: 8 });
+    });
+    k.line('M266 92C236 92 236 112 214 112', { accent: true, w: 2.5 });
+    /* Time to assign: before and after. */
+    k.card(24, 308, 432, 148, { r: 22, sw: 2 });
+    k.chip('timer', 48, 352, 60);
+    k.bars(132, 344, [292], { h: 16, fill: N.rule });
+    k.raw(`<rect x="132" y="392" width="204" height="16" rx="8" fill="${k.c.fill}"/>`);
+    k.done(372, 400, 18);
+    return k.svg(480, 480);
+  },
+  /* My part: the designer at the middle of the floor research, the
+     conversations, the sketches, the screens, the cards, and the tests. */
+  'dispatch/overview-part': () => {
+    const k = tile();
+    const S = 96, xs = [24, 192, 360], ys = [24, 360];
+    const hub = { x: 152, y: 172, w: 176, h: 136 };
+    const around = [['searchCheck', 0, 0], ['message', 1, 0], ['pen', 2, 0], ['layout', 0, 1], ['columns', 1, 1], ['listChecks', 2, 1]];
+    around.forEach(([, i, j]) => {
+      const hx = hub.x + hub.w * (0.5 + (i - 1) * 0.22);
+      k.line(`M${xs[i] + S / 2} ${j ? ys[1] : ys[0] + S}L${hx} ${j ? hub.y + hub.h : hub.y}`, { head: false, w: 1.3 });
+    });
+    k.card(hub.x, hub.y, hub.w, hub.h, { r: 28, stroke: k.c.fill, sw: 2.5 });
+    k.chip('person', hub.x + (hub.w - 84) / 2, hub.y + (hub.h - 84) / 2, 84);
+    around.forEach(([g, i, j]) => {
+      k.card(xs[i], ys[j], S, S, { r: 24, sw: 2 });
+      k.raw(k.glyph(g, xs[i] + 19, ys[j] + 19, 58, k.c.ink, 2));
+    });
+    return k.svg(480, 480);
+  },
+
   /* ---- Innovators Studio (.cc-brief-art), 2026-11-23: the overview's
      three and the Working with Nancy and Tammy three, in the SAP tiles'
      square, margin, and scale, replacing six line-and-wash drawings that no
