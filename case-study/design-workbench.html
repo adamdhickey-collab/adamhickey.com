@@ -12,13 +12,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Design Workbench: Comparing Working Designs in Code | Adam Hickey</title>
-  <meta name="description" content="An experimental, code-first design workspace: walk a working user journey, change its conditions, compare three designs on the same data, record the decision, and write instructions for a coding agent. The sample product is fictional." />
+  <meta name="description" content="Coding agents can build three working versions of a screen in an afternoon. Choosing which one to keep, and saying why, has no workspace. Design Workbench is an experimental one: walk the journey, change its conditions, compare the designs, and hand the decision and the reason to the agent. The sample product is fictional." />
 
   <link rel="canonical" href="https://adamhickey.com/case-study/design-workbench.html" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://adamhickey.com/case-study/design-workbench.html" />
   <meta property="og:title" content="Design Workbench: Comparing Working Designs in Code | Adam Hickey" />
-  <meta property="og:description" content="An experimental, code-first design workspace: walk a working user journey, change its conditions, compare three designs on the same data, record the decision, and write instructions for a coding agent. The sample product is fictional." />
+  <meta property="og:description" content="Coding agents can build three working versions of a screen in an afternoon. Choosing which one to keep, and saying why, has no workspace. Design Workbench is an experimental one: walk the journey, change its conditions, compare the designs, and hand the decision and the reason to the agent. The sample product is fictional." />
   <meta property="og:image" content="https://adamhickey.com/img/og/design-workbench.jpg?v=1" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -37,7 +37,7 @@
           "@type": "Article",
           "@id": "https://adamhickey.com/case-study/design-workbench.html#article",
           "headline": "Design Workbench: three designs worked. Which one should we ship?",
-          "description": "An experimental, code-first design workspace: walk a working user journey, change its conditions, compare three designs on the same data, record the decision, and write instructions for a coding agent. The sample product is fictional.",
+          "description": "Coding agents can build three working versions of a screen in an afternoon. Choosing which one to keep, and saying why, has no workspace. Design Workbench is an experimental one: walk the journey, change its conditions, compare the designs, and hand the decision and the reason to the agent. The sample product is fictional.",
           "url": "https://adamhickey.com/case-study/design-workbench.html",
           "mainEntityOfPage": "https://adamhickey.com/case-study/design-workbench.html",
           "image": "https://adamhickey.com/img/og/design-workbench.jpg?v=1",
@@ -93,7 +93,7 @@
   <link rel="stylesheet" href="../reveal.css?v=2" />
   <link rel="stylesheet" href="../read-aloud.css?v=7" />
   <link rel="stylesheet" href="../lab/try-lead.css?v=2" />
-  <link rel="stylesheet" href="design-workbench.css?v=3" />
+  <link rel="stylesheet" href="design-workbench.css?v=4" />
   <script src="../site-nav.js?v=20260906a" defer></script>
   <script src="../reveal.js?v=1" defer></script>
   <script src="../read-aloud.js?v=7" defer></script>
@@ -196,9 +196,10 @@
     <!-- DESIGN WORKBENCH, since 2026-12-11. The write-up of the application
          at /lab/design-workbench/, which is self-contained and keeps its own
          README. The page sits with the write-ups and belongs to the Lab, so
-         the header marks Lab. Since the review of 2026-12-11 it leads with
-         evidence: what the tool caught, then why it exists, how it works,
-         what a designer leaves with, and what is still untested. It is an
+         the header marks Lab. Since 2026-12-14 (Adam) it leads with the gap
+         in the market and then the answer: the gap, how the Workbench
+         closes it, what it caught, what a designer leaves with, and what
+         it is for. From the review of 2026-12-11 it led with what it caught. It is an
          experiment nobody but Adam has used, and the facts under the dek say
          so before the first picture does.
 
@@ -212,7 +213,7 @@
       <div class="container">
         <p class="case-kicker">Lab &middot; Design Workbench &middot; <span class="case-readtime">5 min read</span></p>
         <h1 class="case-title">Three designs worked. Which one should we ship?</h1>
-        <p class="build-dek">Design Workbench is a code-first workspace for comparing the working versions coding agents build, under the same task and the same conditions, before a designer decides which one to keep.</p>
+        <p class="build-dek">Coding agents can build three working versions of a screen in an afternoon, and they build well from a clear brief. The step between, choosing which version to keep and saying why, has no workspace. Design Workbench is my experiment in building one.</p>
         <p class="build-hero-act" data-read-aloud="skip after"><a class="btn btn-primary" href="../lab/design-workbench/index.html#view=compare&amp;vs=classic%2Csignal&amp;route=%2Fpayments%2FPAY-2041">Explore the Workbench</a></p>
 
         <div class="glance">
@@ -247,56 +248,55 @@
 
     <section class="case-section case-overview build-chapter ground-white">
       <div class="container case-narrow">
-        <h2>What it caught: a screen that only looked finished</h2>
-        <p>I ran design A, Payment details first, with nothing left to approve. It showed three tiles reading zero, and nothing told the reviewer they were done. <strong>It had looked finished until the list was empty.</strong></p>
-        <ul class="build-list">
-          <li><strong>Condition:</strong> the approval queue is empty</li>
-          <li><strong>Problem:</strong> a zero doesn&rsquo;t say whether the work is done or the page is broken</li>
-          <li><strong>Change:</strong> the screen says nothing is waiting, says when more will arrive, and links to past decisions</li>
-          <li><strong>Not proven:</strong> whether other reviewers read it the way I meant</li>
-        </ul>
-        <figure class="build-shot dw-small">
-          <img src="../img/lab/design-workbench-empty.webp?v=2" width="1356" height="712" loading="lazy" decoding="async"
-               alt="The sample product&rsquo;s dashboard with an empty queue. A panel reads Nothing is waiting for you, explains that new payments show up as they are submitted, and offers a button to See what you decided." />
-          <figcaption>Design A with an empty queue, after the change</figcaption>
+        <h2>The gap: making versions got fast, and choosing between them didn&rsquo;t</h2>
+        <p>Coding agents and AI prototyping tools can build a screen three ways in an afternoon. At the other end, an agent builds well from a clear brief.</p>
+        <p>The step between is the designer&rsquo;s: use each version, choose one, and say why. <strong>That step still happens in browser tabs, and the reasons never reach the agent.</strong></p>
+        <!-- WHERE IT SITS, since 2026-12-14 (Adam: lead with the gap in the
+             market, then the answer). Three stages drawn in the page's own
+             markup, so every label is text the checks can read: the two the
+             tools already cover, and the one between them that the Workbench
+             is for. The small screens repeat the labels and are hidden from
+             assistive technology. -->
+        <figure class="build-shot dw-gap">
+          <ol class="dw-gap-steps">
+            <li class="dw-gap-step">
+              <div class="dw-gap-pic" aria-hidden="true">
+                <span class="dw-gap-screen"><b>A</b><i></i><i></i><i></i><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+                <span class="dw-gap-screen"><b>B</b><i></i><i></i><i></i><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+                <span class="dw-gap-screen"><b>C</b><i></i><i></i><i></i><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+              </div>
+              <p class="dw-gap-name">Make versions</p>
+              <p class="dw-gap-line">Agents build three, and all three work</p>
+              <svg class="dw-gap-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </li>
+            <li class="dw-gap-step is-gap">
+              <p class="dw-gap-tag">Design Workbench</p>
+              <div class="dw-gap-pic" aria-hidden="true">
+                <span class="dw-gap-screen"><b>A</b><i></i><i></i><i></i></span>
+                <span class="dw-gap-screen is-picked"><b>C</b><i></i><i></i><i></i><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+              </div>
+              <p class="dw-gap-name">Choose one, and say why</p>
+              <p class="dw-gap-line">Each one under the same task and conditions, and the reason written down</p>
+              <svg class="dw-gap-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </li>
+            <li class="dw-gap-step">
+              <div class="dw-gap-pic" aria-hidden="true">
+                <span class="dw-gap-prompt"><code># Design change: C</code><code>Why: the bank change</code><code>comes before Approve</code></span>
+              </div>
+              <p class="dw-gap-name">Build from the brief</p>
+              <p class="dw-gap-line">The agent gets the decision and the reason</p>
+            </li>
+          </ol>
+          <figcaption>The tools cover both ends. The middle is a designer&rsquo;s judgment, and it had no workspace</figcaption>
         </figure>
-        <p>A review of the first version found a second one. At 320 pixels wide with text at 200 percent, the navigation ran off the screen. The Workbench&rsquo;s own check flagged it. It missed the approval dialog, which still scrolled sideways inside its own box until an outside review caught it. Both are fixed, and the check now looks inside the page too.</p>
-        <figure class="build-pair dw-pair">
-          <div class="build-pair-row">
-            <div class="build-pair-item">
-              <img src="../img/lab/design-workbench-reflow-before.webp?v=2" width="954" height="1698" loading="lazy" decoding="async"
-                   alt="The sample product on a 320-pixel screen with text at 200 percent. The second navigation link, Payments, is cut off at the right edge." />
-              <span class="build-pair-label">Before</span>
-            </div>
-            <div class="build-pair-item is-after">
-              <img src="../img/lab/design-workbench-reflow-after.webp?v=2" width="954" height="1698" loading="lazy" decoding="async"
-                   alt="The same screen after the fix. Dashboard and Payments sit on separate lines, and the Dashboard heading fits on one line." />
-              <span class="build-pair-label">After</span>
-            </div>
-          </div>
-          <figcaption>320 pixels wide, text at 200 percent</figcaption>
-        </figure>
+        <p>I saw the gap in <a href="../lab/agent-review.html">Agent Review</a>, where agents built three fixes for one screen and all three passed their checks. The code was done. The design decision hadn&rsquo;t started.</p>
+        <p>So I suspect most versions get judged once, on a laptop, with perfect data. Nobody sees the empty list or the save that fails until a customer does.</p>
       </div>
     </section>
 
     <section class="case-section case-overview build-chapter ground-warm">
       <div class="container case-narrow">
-        <h2>Why I built it: the versions run, but nothing helps a designer judge them</h2>
-        <p>In <a href="../lab/agent-review.html">Agent Review</a>, coding agents built three working fixes for one screen, and all three passed their checks. The code was done. The design decision hadn&rsquo;t started.</p>
-        <p>That left me with a question: <strong>what does a product designer&rsquo;s workspace look like when creating software is no longer the bottleneck?</strong></p>
-        <p>Say three versions of an approval screen are running in three browser tabs. To compare them, a designer has to:</p>
-        <ul class="build-list">
-          <li>Set up the same payment, person, and error in each one, by hand</li>
-          <li>Remember the first version while looking at the third</li>
-          <li>Write the decision down somewhere the agent never reads</li>
-        </ul>
-        <p>So I suspect most versions get judged once, on a laptop, with perfect data. Nobody sees the empty list or the save that fails until a customer does.</p>
-      </div>
-    </section>
-
-    <section class="case-section case-overview build-chapter ground-white">
-      <div class="container case-narrow">
-        <h2>How it works: the same task, the same conditions, a different design</h2>
+        <h2>The answer: the same task, the same conditions, a different design</h2>
         <p>I wanted the whole task: a person, a payment, a decision, and what goes wrong on the way. The sample product has three versions, each with a different idea about what a reviewer should see first:</p>
         <ul class="build-list">
           <li><strong>A, Payment details first:</strong> everything about the payment, in order</li>
@@ -330,6 +330,40 @@
         </figure>
         <p>What the designer writes down stays with the conditions it was seen in. A rating given on a full queue doesn&rsquo;t follow to an empty one. The Workbench never adds anything up or picks.</p>
         <p>Making three versions is the cheap part. <strong>The Workbench is for the evidence:</strong> which design held up with an empty queue, a failed save, or a 320-pixel screen, in the words of the designer who used it.</p>
+      </div>
+    </section>
+
+    <section class="case-section case-overview build-chapter ground-white">
+      <div class="container case-narrow">
+        <h2>What it caught: a screen that only looked finished</h2>
+        <p>I ran design A, Payment details first, with nothing left to approve. It showed three tiles reading zero, and nothing told the reviewer they were done. <strong>It had looked finished until the list was empty.</strong></p>
+        <ul class="build-list">
+          <li><strong>Condition:</strong> the approval queue is empty</li>
+          <li><strong>Problem:</strong> a zero doesn&rsquo;t say whether the work is done or the page is broken</li>
+          <li><strong>Change:</strong> the screen says nothing is waiting, says when more will arrive, and links to past decisions</li>
+          <li><strong>Not proven:</strong> whether other reviewers read it the way I meant</li>
+        </ul>
+        <figure class="build-shot dw-small">
+          <img src="../img/lab/design-workbench-empty.webp?v=2" width="1356" height="712" loading="lazy" decoding="async"
+               alt="The sample product&rsquo;s dashboard with an empty queue. A panel reads Nothing is waiting for you, explains that new payments show up as they are submitted, and offers a button to See what you decided." />
+          <figcaption>Design A with an empty queue, after the change</figcaption>
+        </figure>
+        <p>A review of the first version found a second one. At 320 pixels wide with text at 200 percent, the navigation ran off the screen. The Workbench&rsquo;s own check flagged it. It missed the approval dialog, which still scrolled sideways inside its own box until an outside review caught it. Both are fixed, and the check now looks inside the page too.</p>
+        <figure class="build-pair dw-pair">
+          <div class="build-pair-row">
+            <div class="build-pair-item">
+              <img src="../img/lab/design-workbench-reflow-before.webp?v=2" width="954" height="1698" loading="lazy" decoding="async"
+                   alt="The sample product on a 320-pixel screen with text at 200 percent. The second navigation link, Payments, is cut off at the right edge." />
+              <span class="build-pair-label">Before</span>
+            </div>
+            <div class="build-pair-item is-after">
+              <img src="../img/lab/design-workbench-reflow-after.webp?v=2" width="954" height="1698" loading="lazy" decoding="async"
+                   alt="The same screen after the fix. Dashboard and Payments sit on separate lines, and the Dashboard heading fits on one line." />
+              <span class="build-pair-label">After</span>
+            </div>
+          </div>
+          <figcaption>320 pixels wide, text at 200 percent</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -368,12 +402,12 @@
 
     <section class="case-section case-overview build-chapter ground-charcoal">
       <div class="container case-narrow">
-        <h2>What I need to test next: other designers, and a product I didn&rsquo;t build for it</h2>
-        <p>The Workbench knows nothing about payments. One file describes the product it&rsquo;s showing, and a test swaps in a second, tiny app to prove it. A real product would be a harder test. So next:</p>
+        <h2>What it&rsquo;s for, and what I test next</h2>
+        <p>I&rsquo;m not building a product to sell. This is how I work out what a designer&rsquo;s job becomes when building is cheap: by making the place where that job happens.</p>
+        <p>A made-up payments app is the easy case. So next:</p>
         <ul class="build-list">
           <li>Watch other designers use it, and see how much they have to write twice</li>
           <li>Connect a product I didn&rsquo;t build for it, and count the setup</li>
-          <li>Let a scenario drive a Storybook story</li>
           <li>Link it to Agent Review, which picks up where this stops: judging the change an agent sends back</li>
         </ul>
         <p>I&rsquo;m less sure about the form. Maybe this belongs inside the code editor, or in a browser panel. I&rsquo;m surer about the need: <strong>when three versions cost the same as one, somebody still has to know which one to keep.</strong></p>
