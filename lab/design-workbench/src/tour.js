@@ -93,7 +93,7 @@ export function createTour(store, actions, project) {
   function welcome() {
     draw([
       h('div', { class: 'wb-tour-head' }, h('p', { class: 'wb-tour-count' }, 'Design Workbench'), iconButton('x', 'Close', { onClick: end })),
-      h('h2', { class: 'wb-tour-title' }, 'A new workspace for product designers.'),
+      h('h2', { class: 'wb-tour-title' }, 'Three designs worked. Which one should we ship?'),
       h('p', {}, example.welcome),
       h('div', { class: 'wb-actions' }, h('button', { type: 'button', class: 'wb-btn wb-btn--primary', onClick: start }, icon('play'), 'Take the one-minute tour'), h('button', { type: 'button', class: 'wb-btn', onClick: end }, 'Look around'))]);
   }
