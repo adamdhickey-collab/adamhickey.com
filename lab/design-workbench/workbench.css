@@ -135,8 +135,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--wb-accent); wi
 .wb-viewlink[aria-current="page"] { color: var(--wb-ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--wb-accent); }
 .wb-viewlink:focus-visible { outline-offset: -2px; }
 .wb-record { flex: none; }
-.wb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 0.5rem 0.75rem; background: var(--wb-ground); border-bottom: 1px solid var(--wb-line); }
-.wb-bar-group { display: flex; align-items: center; gap: 0.375rem; }
+.wb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.5rem 0.75rem; background: var(--wb-ground); border-bottom: 1px solid var(--wb-line); }
+.wb-bar-group { display: flex; align-items: center; gap: 0.5rem; }
 .wb-bar-group .wb-select { width: auto; }
 .wb-bar-end { margin-left: auto; gap: 0; }
 .wb-bar-title { font-weight: 600; }
@@ -147,7 +147,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--wb-accent); wi
    the first by the same hairline the utilities have. Its sentence takes the
    room left on the row; where there is none it is the line over the
    previews instead (.wb-about--sync). */
-.wb-bar-together { flex: 1; min-width: 0; padding-left: 0.75rem; border-left: 1px solid var(--wb-line); }
+.wb-bar-together { flex: 1; min-width: 0; padding-left: 1rem; border-left: 1px solid var(--wb-line); }
 .wb-bar-together > * { flex: none; }
 .wb-bar-together > .wb-bar-note { flex: 1; min-width: 0; margin-left: 0.375rem; line-height: 1.35; text-wrap: balance; }
 .wb-about--sync { display: none; }
@@ -348,10 +348,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--wb-accent); wi
 /* ---------- Comparison: shared conditions, and what was recorded ---------- */
 /* The row under the toolbar holds what applies to every design shown, in
    two groups: how the previews are displayed, then the scenario. */
-.wb-cond { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 0.5rem 0.75rem; background: var(--wb-ground); border-bottom: 1px solid var(--wb-line); overflow-x: auto; scrollbar-width: thin; }
-.wb-cond-group { display: flex; flex: none; align-items: center; gap: 0.375rem 0.75rem; }
-.wb-cond-group + .wb-cond-group { padding-left: 0.75rem; border-left: 1px solid var(--wb-line); }
-.wb-cond-parts { display: flex; flex: 0 0 100%; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; }
+.wb-cond { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.5rem 0.75rem; background: var(--wb-ground); border-bottom: 1px solid var(--wb-line); overflow-x: auto; scrollbar-width: thin; }
+.wb-cond-group { display: flex; flex: none; align-items: center; gap: 0.5rem 1rem; }
+.wb-cond-group + .wb-cond-group { padding-left: 1rem; border-left: 1px solid var(--wb-line); }
+.wb-cond-parts { display: flex; flex: 0 0 100%; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 .wb-cond-more { padding: 0 0.5rem; color: var(--wb-muted); }
 .wb-cond-more .wb-icon svg { width: 0.875rem; height: 0.875rem; }
 .wb-cond-more[aria-expanded="true"] { color: var(--wb-ink); }
@@ -382,8 +382,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--wb-accent); wi
   .wb-brief-facts dd { display: inline; }
   .wb-brief-end { justify-content: space-between; }
 }
-}
-.wb-cond-item { display: inline-flex; flex: none; align-items: center; gap: 0.375rem; }
+/* A label and its field: half a rem between them. Until 2026-12-14 a stray
+   closing brace above this rule made its selector unreadable, the rule was
+   dropped, and "Scenario" and "Text size" sat against their fields. */
+.wb-cond-item { display: inline-flex; flex: none; align-items: center; gap: 0.5rem; }
 .wb-cond-item .wb-select { width: auto; max-width: 11rem; }
 .wb-cond-end { display: flex; flex: none; align-items: center; margin-left: auto; white-space: nowrap; }
 .wb-bar-long { margin-left: -0.125rem; }
