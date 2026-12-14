@@ -127,7 +127,7 @@ test('journey: map drives the app, the app drives the map, and a branch complete
 });
 
 test('journey: each alternative can finish approval of the flagged payment', async ({ page, app, step, settle }) => {
-  for (const alt of ['A, Payment details first', 'B, One payment at a time', 'C, Issues to review first']) {
+  for (const alt of ['A, Payment details first', 'B, Review queue', 'C, Issues to review first']) {
     await page.getByRole('button', { name: alt }).click(); await settle(900);
     await page.getByRole('button', { name: 'Restart' }).click(); await settle();
     await page.locator('.wb-fork .wb-step', { hasText: 'Approve' }).click(); await settle(300);
@@ -170,7 +170,7 @@ test('scenarios: every preset changes the running app, in every alternative', as
     'Loading state': ['Loading payments'], 'Network failure': ['Payments could not load'], 'Restricted permissions': ['View only.'],
     'Unusually long content': ['formerly Kessler-Vandenhoek'], 'Validation errors': ['Choose a reason for rejecting'], 'Failed save': ['What needs to change?'],
   };
-  for (const alt of ['A, Payment details first', 'B, One payment at a time', 'C, Issues to review first']) {
+  for (const alt of ['A, Payment details first', 'B, Review queue', 'C, Issues to review first']) {
     await page.getByRole('button', { name: alt }).click(); await settle(600);
     for (const [name, parts] of Object.entries(expect)) { await scenario(name); for (const p of parts) has(await appText(), p, `${alt} / ${name}`); }
     await scenario('Large dataset'); has(await appText(), '480', `${alt} / Large dataset`);
@@ -261,7 +261,7 @@ test('compare: evaluation exports, and nothing is scored or chosen for you', asy
   const seen = await page.getByLabel('What was observed').inputValue();
   has(seen, 'In Typical week · Pane width · 100% text, A, Payment details first: The change is below the line items.', 'evidence carried into the decision');
   has(seen, 'A, Payment details first: no', 'answers carried into the decision');
-  not(await page.getByLabel('Alternatives considered').inputValue(), 'B, One payment at a time', 'only the alternatives that were reviewed');
+  not(await page.getByLabel('Alternatives considered').inputValue(), 'B, Review queue', 'only the alternatives that were reviewed');
   await page.getByRole('button', { name: 'Open the review' }).click(); await settle(500);
   eq(await page.locator('.wb-iframe').count(), 2, 'the decision links back to its review');
 });
@@ -302,9 +302,9 @@ test('compare: says what is compared, what each design is trying, and what to lo
   eq(await page.locator('.wb-brief-title').innerText(), 'Which approach helps you notice the bank-account change, understand its significance, and make an informed decision?', 'the question is the strip’s heading');
   has(await brief(), 'Kept the same The same payment, the same information, and the same decision, presented through different design patterns. User goal Review a payment and decide whether to approve it, request changes, or reject it.');
   not(await brief(), 'Situation', 'no situation is claimed on a screen the project names none for');
-  eq(await page.locator('.wb-frame-pick').evaluateAll((els) => els.map((e) => e.selectedOptions[0].text)), ['A, Payment details first', 'B, One payment at a time'], 'each pane keeps its letter and says its strategy, on its own picker');
-  eq(await page.locator('.wb-frame-about').allInnerTexts(), ['A conventional record-based layout that gives the reviewer a complete view of the payment.', 'A queue-based layout that shows one payment at a time, with the checks and the decision in the same place on every payment.'], 'and what it is trying, under the name');
-  eq(await page.getByLabel('Right alternative', { exact: true }).locator('option').allInnerTexts(), ['A, Payment details first', 'B, One payment at a time', 'C, Issues to review first'], 'the same names in the pickers');
+  eq(await page.locator('.wb-frame-pick').evaluateAll((els) => els.map((e) => e.selectedOptions[0].text)), ['A, Payment details first', 'B, Review queue'], 'each pane keeps its letter and says its strategy, on its own picker');
+  eq(await page.locator('.wb-frame-about').allInnerTexts(), ['A conventional record-based layout that gives the reviewer a complete view of the payment.', 'A queue the reviewer works through. Payments open one at a time, with only what the decision needs, and the next one opens after each decision.'], 'and what it is trying, under the name');
+  eq(await page.getByLabel('Right alternative', { exact: true }).locator('option').allInnerTexts(), ['A, Payment details first', 'B, Review queue', 'C, Issues to review first'], 'the same names in the pickers');
   has(await page.getByRole('button', { name: 'Sync' }).getAttribute('title'), 'Navigation and decisions stay synchronized', 'the sync sentence');
   /* On the screen the project names, the strip states the situation, each
      pane says where its design puts things, and each pane reports whether
@@ -351,7 +351,7 @@ test('compare: one alternative at a time keeps both running, at the same viewpor
   const widths = async () => page.locator('.wb-frame-box').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
   const [side] = await widths();
   has(await page.locator('.wb-frame-size').first().innerText(), `Pane width, ${side - 2} px`, 'the caption says the product is laid out for the pane');
-  await page.getByRole('button', { name: 'Show only B, One payment at a time' }).click(); await settle(300);
+  await page.getByRole('button', { name: 'Show only B, Review queue' }).click(); await settle(300);
   eq(await page.locator('.wb-frame:visible').count(), 1, 'one frame shown');
   eq((await widths()).filter(Boolean)[0] > side * 1.8, true, 'and it has the whole width');
   await app(1).getByRole('link', { name: /Start reviewing/ }).click(); await settle(400);

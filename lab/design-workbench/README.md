@@ -201,15 +201,15 @@ failed save recovers. Write `about` as the question to ask at that step.
    about the person using it) and what to `watch` for:
 
 ```js
-{ id: 'focus', letter: 'B', name: 'One payment at a time',
+{ id: 'focus', letter: 'B', name: 'Review queue',
   summary: 'A queue-based layout that shows one payment at a time.',
   hypothesis: 'Approving is a queue. One payment at a time.',
   watch: 'Whether one-press approval is too easy.',
   source: 'demo/alder/views/focus.js' }
 ```
 
-`name` is the design strategy in plain words, so a pane reads "B, One payment
-at a time" to someone who has never seen the project; the letter stays for
+`name` is the design strategy in plain words, so a pane reads "C, Issues to
+review first" to someone who has never seen the project; the letter stays for
 reference. `summary` is the one line over its preview. If two alternatives
 have the same hypothesis, they are one alternative with two paint jobs.
 

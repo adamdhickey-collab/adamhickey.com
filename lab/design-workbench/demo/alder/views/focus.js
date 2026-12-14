@@ -1,4 +1,4 @@
-/* focus.js -- Alternative B, "One payment at a time": the task-focused
+/* focus.js -- Alternative B, "Review queue": the task-focused
    review.
 
    HYPOTHESIS. Approving is a queue, not a database. So the reviewer sees
