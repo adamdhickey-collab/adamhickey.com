@@ -483,6 +483,41 @@ test('accessibility: findings come from the live screen and can be shown on it',
 });
 
 /* ---------- The shell ---------- */
+test('embedded with a task: starts on one design at the home screen, walks to the comparison, and does not ask twice', async ({ page, appText, settle }) => {
+  const url = `${ORIGIN}/index.html?embed=start#view=compare&vs=classic,signal&route=/payments/PAY-2041`;
+  const open = async () => { await page.goto('about:blank'); await page.goto(url); await page.waitForTimeout(700); };
+  await page.evaluate(() => localStorage.clear());
+  await open();
+  has(await page.locator('.wb-tour').innerText(), 'Try the task first.');
+  eq(await page.locator('.wb-frame').count(), 1, 'one design');
+  has(await appText(), 'Awaiting your approval', 'the home screen');
+  await page.getByRole('button', { name: 'Walk through it' }).click(); await settle(500);
+  eq(await page.locator('.wb-tour-title').innerText(), 'Find the payment');
+  has(await page.locator('.wb-tour-count').innerText(), '1 of 3');
+  /* Opening the payment in the product is the step done. */
+  const app = page.frameLocator('.wb-frame iframe');
+  await app.getByRole('link', { name: /Flagged for review/ }).click(); await settle(500);
+  eq(await page.locator('.wb-tour-title').innerText(), 'Find the payment', 'still finding it on the list');
+  await app.locator('a[href="#/payments/PAY-2041"]').first().click(); await settle(700);
+  eq(await page.locator('.wb-tour-title').innerText(), 'Read it before you decide');
+  await page.locator('.wb-tour').getByRole('button', { name: 'Next' }).click(); await settle(700);
+  eq(await page.locator('.wb-tour-title').innerText(), 'Now compare another design');
+  eq(await page.locator('.wb-frame').count(), 2, 'both designs');
+  await page.locator('.wb-tour').getByRole('button', { name: 'Done' }).click();
+  eq(await page.locator('.wb-tour').isHidden(), true, 'card gone');
+  has(await page.locator('#wb-brief-title').innerText(), 'bank-account change');
+  await open();
+  eq(await page.locator('.wb-tour').isHidden(), true, 'not asked twice');
+  eq(await page.locator('.wb-frame').count(), 2, 'the address wins once the task is done');
+  /* Skipping goes where the task ends. */
+  await page.evaluate(() => localStorage.clear());
+  await open();
+  await page.getByRole('button', { name: 'Skip to the comparison' }).click(); await settle(700);
+  eq(await page.locator('.wb-frame').count(), 2, 'skip: both designs');
+  has(await page.locator('.wb-brief').innerText(), 'Kessler Fastener Supply', 'skip: on the flagged payment');
+  eq(await page.locator('.wb-tour').isHidden(), true, 'skip: card gone');
+});
+
 test('tour: five steps, real states, and it cleans up after itself', async ({ page, settle, nav }) => {
   await page.getByRole('button', { name: 'Take the one-minute tour' }).click();
   const seen = [];

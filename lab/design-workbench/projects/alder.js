@@ -228,6 +228,18 @@ export default {
       'What was seen and where, what was chosen, and why. This one is an example, and it goes away when the tour ends unless you edit it.',
       'The decision becomes a change request for Claude Code, aimed at the screen and conditions it was observed in. Copy it from here. Nothing is sent.',
     ],
+    /* The task a visitor can try before the comparison, when the Workbench
+       opens inside another page with ?embed=start. Three steps: find the
+       payment, read it, then meet the second design. */
+    task: {
+      title: 'Try the task first.',
+      text: 'This is Alder, a made-up payment approvals product. A vendor’s bank account changed 3 days before one of these payments was submitted. Find that payment and decide whether to approve it.',
+      steps: [
+        { title: 'Find the payment', text: 'This is design A, Payment details first. Open Flagged for review, then the payment to Kessler Fastener Supply.' },
+        { title: 'Read it before you decide', text: 'Approve is at the top. Scroll the payment and find where it says the bank account changed. Would a reviewer in a hurry get that far?' },
+        { title: 'Now compare another design', text: 'The same payment in design C, Issues to review first, beside design A. The bank change now sits above the decision. Use either one and the other follows.' },
+      ],
+    },
     decision: {
       title: 'Example: lead with the exception',
       problem: 'A changed bank account sits in the third section of the payment record, under the line items. A reviewer can open the approval dialog without having seen it.',

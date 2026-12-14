@@ -18,12 +18,18 @@ const root = document.getElementById('workbench');
 const host = { caseStudy: root.dataset.caseStudy, agentReview: root.dataset.agentReview, home: root.dataset.home };
 /* ?embed: the Workbench is running inside a page that already introduces it,
    such as its own case study. No welcome card, no link back to that page, and
-   links that leave open in the whole window rather than inside the frame. */
-const embedded = new URLSearchParams(location.search).has('embed');
+   links that leave open in the whole window rather than inside the frame.
+   ?embed=start opens it on the project's task instead of the state in the
+   address: one design, from the home screen, under a card that says what to
+   do. A visitor who has finished or skipped the task gets the address. */
+const embedMode = new URLSearchParams(location.search).get('embed');
+const embedded = embedMode !== null;
 if (embedded) { host.caseStudy = null; host.top = true; root.dataset.embed = ''; }
 
 const store = createState(project);
 const { state } = store;
+const starting = embedMode === 'start' && !!project.example?.task && !store.work().taskSeen;
+if (starting) Object.assign(state, { view: 'screens', alt: project.example.compare[0], route: project.home, solo: null, left: false, right: false });
 const bus = createBus();
 const narrow = matchMedia('(max-width: 1000px)');
 if (narrow.matches) Object.assign(state, { left: false, right: false });
@@ -354,6 +360,8 @@ document.addEventListener('keydown', (e) => {
 narrow.addEventListener('change', () => {
   if (narrow.matches) return store.set({ left: false, right: false });
   if (state.view === 'compare') { panels = { left: true, right: true }; return store.set({ left: false, right: false }); }
+  /* The task keeps its room too. */
+  if (tour.tasking) return;
   store.set({ left: true, right: true });
 });
 
@@ -373,5 +381,6 @@ stage.configure();
 pages.render();
 inspector.render();
 if (state.view === 'journeys') journeys.open();
-if (!store.work().tourSeen && !embedded) tour.welcome();
+if (starting) tour.task?.();
+else if (!store.work().tourSeen && !embedded) tour.welcome();
 root.removeAttribute('aria-busy');

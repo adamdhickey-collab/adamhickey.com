@@ -65,6 +65,17 @@ Inside the adamhickey.com repository, serve the repository root instead and
 open `/lab/design-workbench/index.html`, so the links to the case study and to
 Agent Review resolve.
 
+### Inside another page
+
+Add `?embed` to the address when the Workbench runs in a frame on a page that
+already introduces it: no welcome card, and no link back to that page.
+`?embed=start` opens it on the project's task instead of the state in the
+address. The project file writes the task under `example.task`: a title, a
+sentence, and three steps. The visitor gets one design at the home screen,
+under a card offering "Walk through it" and "Skip to the comparison". The walk
+ends at the comparison, and a visitor who has finished or skipped it gets the
+address from then on.
+
 ## How it is put together
 
 ```

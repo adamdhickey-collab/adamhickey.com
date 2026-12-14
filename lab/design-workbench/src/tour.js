@@ -1,4 +1,5 @@
-/* tour.js -- the welcome card and the five-step tour. The words come from
+/* tour.js -- the welcome card, the five-step tour, and the task a visitor
+   can try first when the Workbench opens inside another page. The words come from
    the project file, because they are about its product. Neither is modal:
    the product stays usable underneath, and a step is a real state of the
    Workbench rather than a picture of one, so leaving in the middle leaves
@@ -31,7 +32,7 @@ export function createTour(store, actions, project) {
 
   /* One question, carried through every step, so the tour shows a design
      decision being made and not a list of features. */
-  const steps = [
+  const tourSteps = [
     { title: 'Start with a question', text: example.steps[0], target: '.wb-stage',
       run: () => { store.set({ ...start0, viewport: 'fit' }); actions.setView('screens', { route: example.route, alt: example.compare[0] }); } },
     { title: 'Compare another design', text: example.steps[1], target: '.wb-stage',
@@ -49,6 +50,22 @@ export function createTour(store, actions, project) {
       } },
   ];
 
+  /* The task, tried before the comparison: the first design alone, from the
+     home screen, so the second design answers a question the visitor has
+     already met. The project file writes it; one without a task has none. */
+  const job = example.task;
+  /* The product gets the room: both panels are put away, as they are over a
+     comparison. */
+  const one = (route) => () => { store.set({ ...start0, viewport: 'fit' }); actions.setView('screens', { route, alt: example.compare[0] }); store.set({ left: false, right: false }); };
+  const taskSteps = job && [
+    { ...job.steps[0], target: '.wb-stage', run: one(project.home) },
+    { ...job.steps[1], target: '.wb-stage', run: one(example.route) },
+    { ...job.steps[2], target: '.wb-stage', run: tourSteps[1].run },
+  ];
+  let steps = tourSteps;
+  /* Opening the payment is the first step done, so the card moves on. */
+  store.on(['route'], (state) => { if (steps === taskSteps && at === 0 && state.route === example.route) show(1); });
+
   function draw(content) { el.hidden = false; clear(el).append(...content); }
 
   function show(i) {
@@ -56,7 +73,7 @@ export function createTour(store, actions, project) {
     const s = steps[i];
     s.run();
     draw([
-      h('div', { class: 'wb-tour-head' }, h('p', { class: 'wb-tour-count' }, `${i + 1} of ${steps.length}`), iconButton('x', 'Close the tour', { onClick: end })),
+      h('div', { class: 'wb-tour-head' }, h('p', { class: 'wb-tour-count' }, `${i + 1} of ${steps.length}`), iconButton('x', steps === taskSteps ? 'Close' : 'Close the tour', { onClick: end })),
       h('h2', { class: 'wb-tour-title', tabindex: '-1' }, s.title), h('p', {}, s.text),
       h('div', { class: 'wb-actions' }, i ? h('button', { type: 'button', class: 'wb-btn', onClick: () => show(i - 1) }, 'Back') : null,
         h('button', { type: 'button', class: 'wb-btn wb-btn--primary', onClick: () => (i === steps.length - 1 ? end() : show(i + 1)) }, i === steps.length - 1 ? 'Done' : 'Next'))]);
@@ -69,7 +86,7 @@ export function createTour(store, actions, project) {
     if (seeded) { actions.unseedDecision(seeded); seeded = null; }
     if (brief) { actions.clearAgent(brief); brief = null; }
     at = -1; el.hidden = true;
-    store.update((w) => { w.tourSeen = true; });
+    store.update((w) => { w.tourSeen = true; if (steps === taskSteps) w.taskSeen = true; });
     (cameFrom?.isConnected ? cameFrom : document.getElementById('wb-tour-btn'))?.focus();
   }
 
@@ -81,8 +98,20 @@ export function createTour(store, actions, project) {
       h('div', { class: 'wb-actions' }, h('button', { type: 'button', class: 'wb-btn wb-btn--primary', onClick: start }, icon('play'), 'Take the one-minute tour'), h('button', { type: 'button', class: 'wb-btn', onClick: end }, 'Look around'))]);
   }
 
-  function start() { cameFrom = document.getElementById('wb-tour-btn'); show(0); }
+  function start() { steps = tourSteps; cameFrom = document.getElementById('wb-tour-btn'); show(0); }
+
+  /* The card over the start of the task. Skipping it goes where the task
+     ends, at the comparison. */
+  function task() {
+    steps = taskSteps; cameFrom = document.getElementById('wb-tour-btn');
+    draw([
+      h('div', { class: 'wb-tour-head' }, h('p', { class: 'wb-tour-count' }, 'Design Workbench'), iconButton('x', 'Close', { onClick: end })),
+      h('h2', { class: 'wb-tour-title' }, job.title),
+      h('p', {}, job.text),
+      h('div', { class: 'wb-actions' }, h('button', { type: 'button', class: 'wb-btn wb-btn--primary', onClick: () => show(0) }, icon('play'), 'Walk through it'),
+        h('button', { type: 'button', class: 'wb-btn', onClick: () => { tourSteps[1].run(); end(); } }, 'Skip to the comparison'))]);
+  }
 
   el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); end(); } });
-  return { el, start, welcome, get active() { return at >= 0; } };
+  return { el, start, welcome, task: taskSteps ? task : null, get active() { return at >= 0; }, get tasking() { return steps === taskSteps && !el.hidden; } };
 }
