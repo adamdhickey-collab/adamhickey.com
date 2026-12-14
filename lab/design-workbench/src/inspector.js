@@ -104,7 +104,11 @@ export function createInspector(store, stage, bus, actions) {
     const cond = here();
     const rec = ev.conditions[cond.key] || { ratings: {}, notes: {}, answers: {} };
     const alts = state.vs.map((id) => project.alternatives.find((a) => a.id === id)).filter(Boolean);
-    const questions = project.review?.questions || [];
+    /* The questions are the scenario's own when it has a different task
+       (nothing waiting has no bank change to notice), else the review's. */
+    const own = state.preset !== 'custom' ? store.preset() : null;
+    const questions = own?.questions || project.review?.questions || [];
+    const task = own?.task || project.review?.task;
     /* Every edit is filed under the conditions on screen. A record that
        ends up empty is dropped, so the list of what was reviewed stays true. */
     const write = (fn) => store.update((w) => {
@@ -133,7 +137,7 @@ export function createInspector(store, stage, bus, actions) {
       actions.evaluateQuestion ? h('p', { class: 'wb-eval-q' }, actions.evaluateQuestion()) : null,
       alts.map((a) => field(`${a.letter}, ${a.name}`, h('textarea', { class: 'wb-input', rows: '3', value: rec.notes[a.id] || '', onInput: (e) => write((r) => { r.notes[a.id] = e.target.value; }) }), 'Watch for: ' + a.watch)),
       questions.length ? h('h2', { class: 'wb-h' }, 'Questions for this task') : null,
-      questions.length ? h('p', { class: 'wb-hint' }, `${project.review.task ? project.review.task + '. ' : ''}Answer from what you saw. Not checked is not a no.`) : null,
+      questions.length ? h('p', { class: 'wb-hint' }, `${task ? task + '. ' : ''}Answer from what you saw. Not checked is not a no.`) : null,
       questions.map(question),
       h('h2', { class: 'wb-h' }, 'Direction'),
       h('p', { class: 'wb-hint' }, 'Across everything you reviewed. The Workbench does not add anything up or pick one.'),
@@ -256,6 +260,11 @@ export function createInspector(store, stage, bus, actions) {
          only while the live screen is the one the brief is aimed at. */
       findings: live && doc && doc.body ? audit(doc).filter((f) => f.level === 'fail') : [],
       decision: briefDecision(),
+      /* A decision whose evidence came from more than one screen does not
+         say by itself which screen the change is for. Until the designer
+         picks one, the prompt says so and tells the agent to ask. */
+      screens: !comp && (briefDecision()?.screens || []).length > 1 ? briefDecision().screens.map((route) => ({ route, name: screenName(route) })) : null,
+      screenPicked: !!agentForm.target?.picked,
       decisions: store.work().decisions.filter((d) => d.status === 'accepted'),
     };
   }
@@ -278,6 +287,10 @@ export function createInspector(store, stage, bus, actions) {
       ctx.decision ? h('p', { class: 'wb-note', id: 'wb-brief-decision' }, icon('info'), h('span', {}, `From the decision “${ctx.decision.title || 'Untitled decision'}”. The prompt carries its reason, what was observed${carried.length ? ', and its ' + carried.join(' and ') : ''}. `,
         h('span', { class: 'wb-actions wb-note-actions' }, h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => actions.openDecision(ctx.decision.id) }, 'Open the decision'),
           h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => { agentForm.decision = null; render(); announce('The brief no longer carries the decision.'); } }, 'Detach it')))) : null,
+      ctx.screens ? h('div', { class: 'wb-note', id: 'wb-brief-screens' }, icon('info'), h('span', {},
+        ctx.screenPicked ? `What was observed came from ${ctx.screens.length} screens. You aimed this brief at ${ctx.screen}. ` : `What was observed came from ${ctx.screens.length} screens, so the brief does not know which one this change is for. Pick one; until you do, the prompt tells the agent to ask. `,
+        h('span', { class: 'wb-actions wb-note-actions' }, ctx.screens.map((x) => h('button', { type: 'button', class: 'wb-linkbtn', 'aria-pressed': String(ctx.screenPicked && x.route === ctx.route),
+          onClick: () => { agentForm.target = { ...(agentForm.target || context()), route: x.route, picked: true }; render(); announce(`The brief is aimed at ${x.name}.`); } }, x.name))))) : null,
       agentForm.target
         ? h('p', { class: 'wb-note' }, icon('info'), h('span', {}, ctx.live ? 'Aimed at a saved screen and conditions, which are the ones you are on. ' : 'Aimed at a saved screen and conditions, not at the screen you are on now. ',
           h('span', { class: 'wb-actions wb-note-actions' }, ctx.live ? null : h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => actions.restore(agentForm.target) }, 'Go there'),

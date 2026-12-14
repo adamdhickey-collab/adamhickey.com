@@ -73,7 +73,19 @@ function render({ focusMain = false, focusInvalid = false } = {}) {
 
   const dlg = root.querySelector('dialog[data-modal]');
   if (dlg) {
-    dlg.showModal();
+    /* showModal() always takes focus. In a comparison, this document may be
+       the design repeating what the person did in the other one, and a
+       modal here moved their next key press into this design's checkbox.
+       A document without focus shows the dialog in place, looking the same,
+       and makes it modal once the person works in it. */
+    if (document.hasFocus() || window.parent === window) dlg.showModal();
+    else {
+      dlg.dataset.mirror = ''; dlg.setAttribute('open', '');
+      window.addEventListener('focus', () => {
+        if (!dlg.isConnected || !('mirror' in dlg.dataset)) return;
+        delete dlg.dataset.mirror; dlg.close(); dlg.showModal();
+      }, { once: true });
+    }
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); go(dlg.dataset.back.slice(1)); });
   }
   let target = null;

@@ -67,7 +67,10 @@ export default {
      passes the values through without reading them. `presets` are named
      combinations. A preset may also ask for a viewport, a text size, or a
      route where it is best seen, and may say what a comparison should
-     `evaluate` in it; without that, the review's own question stands. */
+     `evaluate` in it; without that, the review's own question stands. A
+     preset whose task differs from the review's (nothing waiting, say)
+     brings its own `task`, `goal`, and `questions` in place of the
+     review's. */
   scenarios: {
     dimensions: {
       user: { label: 'Person', options: { returning: 'Returning', 'first-time': 'First-time', restricted: 'View-only' } },
@@ -79,7 +82,16 @@ export default {
       { id: 'default', name: 'Typical week', about: 'A returning approver, a typical week, a working network.' },
       { id: 'first-time', name: 'First-time user', about: 'Someone who has never approved here. Each alternative introduces itself.', evaluate: 'Which approach explains itself to someone who has never approved a payment here?', params: { user: 'first-time' }, route: '/' },
       { id: 'returning', name: 'Returning user', about: 'A payment this person sent back has been resubmitted with a reply.', evaluate: 'Which approach brings the submitter’s reply forward, so you decide with it in view?', params: { data: 'returning' }, route: '/payments/PAY-2031' },
-      { id: 'empty', name: 'Empty state', about: 'Nothing is waiting for a decision.', evaluate: 'Which approach makes it clear that nothing is waiting, and what to do next?', params: { data: 'empty' }, route: '/' },
+      { id: 'empty', name: 'Empty state', about: 'Nothing is waiting for a decision.', evaluate: 'Which approach makes it clear that nothing is waiting, and what to do next?', params: { data: 'empty' }, route: '/',
+        /* With no payment on screen, questions about a bank change ask
+           about something that is not there. The empty queue has its own. */
+        task: 'See that no payment is waiting, and know what to do next',
+        goal: 'Confirm there is nothing to decide, and find earlier decisions if needed.',
+        questions: [
+          { id: 'none-waiting', ask: 'Is it clear that no payment is waiting for a decision?' },
+          { id: 'next', ask: 'Is it clear what happens next, or what to do now?' },
+          { id: 'past', ask: 'Can the reviewer find payments that were already decided?' },
+        ] },
       { id: 'loading', name: 'Loading state', about: 'The request never finishes, so the loading state can be looked at.', evaluate: 'Which approach tells you what is loading while you wait?', params: { network: 'hold' }, route: '/payments' },
       { id: 'network-failure', name: 'Network failure', about: 'Every request fails. Lists cannot load and decisions cannot save.', evaluate: 'Which approach makes it clear what failed, that nothing was lost, and how to try again?', params: { network: 'fail' }, route: '/payments' },
       { id: 'save-failure', name: 'Failed save', about: 'Payments load, then the connection drops when a decision is sent.', evaluate: 'Which approach keeps what you typed and makes it clear that nothing was saved?', params: { network: 'drop' }, route: '/payments/PAY-2046/request-changes' },

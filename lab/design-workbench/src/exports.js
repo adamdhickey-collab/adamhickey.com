@@ -26,6 +26,9 @@ export function agentPrompt(ctx) {
     d ? `Carries out a design decision recorded on ${d.date}: **${d.title || 'Untitled decision'}** (${(STATUS[d.status] || 'Proposed').toLowerCase()}).` : null,
     ctx.from ? `Observed on ${ctx.from.date}, and recorded as a ${ctx.from.kind} in the designer’s notes. The details below are where it was observed.` : null,
     ctx.component ? `Component: **${ctx.component.name}** (${ctx.component.source})` : `Screen: **${ctx.screen}** at route \`${ctx.route}\``,
+    ctx.screens?.length > 1 ? (ctx.screenPicked
+      ? `The observations behind it were made on ${ctx.screens.length} screens (${ctx.screens.map((x) => `${x.name}, \`${x.route}\``).join('; ')}). The designer chose the screen above.`
+      : `The observations behind it were made on ${ctx.screens.length} screens (${ctx.screens.map((x) => `${x.name}, \`${x.route}\``).join('; ')}), and the designer has not said which one this change is for. Before changing anything, ask which screen it is.`) : null,
     ctx.alternative ? `${d && d.chosen === ctx.alternative.id ? 'Chosen design alternative' : 'Design alternative'}: **${ctx.alternative.letter}, ${ctx.alternative.name}** (${ctx.alternative.source})` : null,
     `Scenario: ${scenarioLine(ctx)}`,
     `Viewport: ${ctx.viewport}${ctx.theme === 'dark' ? ', dark theme' : ', light theme'}${ctx.textScale !== 1 ? `, text at ${Math.round(ctx.textScale * 100)} percent` : ''}`,
@@ -62,13 +65,17 @@ const RATING = { strong: 'Strong', mixed: 'Mixed', weak: 'Weak' };
 const ANSWER = { yes: 'Yes', partly: 'Partly', no: 'No' };
 export const DIRECTIONS = { combine: 'Combine elements of the alternatives', iterate: 'Needs another iteration' };
 const table = (first, alts, rows) => `| ${first} | ${alts.map((a) => `${a.letter}, ${a.name}`).join(' | ')} |\n|---|${alts.map(() => '---').join('|')}|\n${rows.join('\n')}`;
+/* Every question a review can hold: the review's own and any a scenario
+   brings for a different task. An answer is stored by question id. */
+const allQuestions = (project) => [...(project.review?.questions || []), ...(project.scenarios?.presets || []).flatMap((p) => p.questions || [])]
+  .filter((q, i, all) => all.findIndex((x) => x.id === q.id) === i);
 const altsIn = (project, records, compared) => project.alternatives.filter((a) => compared.includes(a.id) || records.some((r) => r.notes?.[a.id]?.trim() || Object.keys(r.ratings?.[a.id] || {}).length || Object.values(r.answers || {}).some((q) => q[a.id])));
 
 /* One review, as the designer left it, under the conditions it was made
    in. Empty parts are left out. */
 function reviewSection(project, record, alts) {
   const seen = alts.filter((a) => record.notes?.[a.id]?.trim()).map((a) => `**${a.letter}, ${a.name}.** ${record.notes[a.id].trim()}`);
-  const asked = (project.review?.questions || []).filter((q) => alts.some((a) => record.answers?.[q.id]?.[a.id]));
+  const asked = allQuestions(project).filter((q) => alts.some((a) => record.answers?.[q.id]?.[a.id]));
   const rated = project.criteria.filter((c) => alts.some((a) => record.ratings?.[a.id]?.[c.id]));
   return [
     `### In: ${record.label}\n`,
@@ -108,7 +115,7 @@ export function evidence(project, evaluation, compared) {
   const alts = altsIn(project, records, compared);
   return records.flatMap((r) => [
     ...alts.filter((a) => r.notes?.[a.id]?.trim()).map((a) => `In ${r.label}, ${a.letter}, ${a.name}: ${r.notes[a.id].trim().replace(/\s*\n\s*/g, ' ')}`),
-    ...(project.review?.questions || []).filter((q) => alts.some((a) => r.answers?.[q.id]?.[a.id])).map((q) => `In ${r.label}, ${q.ask} ${alts.filter((a) => r.answers[q.id][a.id]).map((a) => `${a.letter}, ${a.name}: ${ANSWER[r.answers[q.id][a.id]].toLowerCase()}`).join(', ')}.`),
+    ...allQuestions(project).filter((q) => alts.some((a) => r.answers?.[q.id]?.[a.id])).map((q) => `In ${r.label}, ${q.ask} ${alts.filter((a) => r.answers[q.id][a.id]).map((a) => `${a.letter}, ${a.name}: ${ANSWER[r.answers[q.id][a.id]].toLowerCase()}`).join(', ')}.`),
   ]).join('\n');
 }
 

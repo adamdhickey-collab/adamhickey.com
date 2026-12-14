@@ -459,6 +459,69 @@ test('agent: a decision becomes a brief that carries its reason, constraints, an
   has(loose, 'Must not break: The bank-change confirmation stays required before approval; The audit entry names who confirmed.', 'and a standing decision keeps its constraints');
 });
 
+test('agent: a brief from a payment review stays aimed at the payment after a trip to another scenario', async ({ page, scenario, settle }) => {
+  /* The audit's steps: a note on PAY-2041 in A and C, to Empty and back,
+     which leaves the previews on Home, then a decision and its brief. */
+  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=compare&vs=classic%2Csignal&route=%2Fpayments%2FPAY-2041`); await settle(900);
+  await page.getByRole('button', { name: 'Record what you saw' }).click(); await settle(200);
+  await page.locator('.wb-panel').getByRole('textbox', { name: 'C, Issues to review first' }).fill('The bank-change warning sits right above Approve.');
+  await scenario('Empty state'); await scenario('Typical week'); await settle(400);
+  eq(await page.evaluate(() => new URLSearchParams(location.hash.slice(1)).get('route')), null, 'the previews are back on Home');
+  await page.getByRole('radio', { name: /^C, / }).check();
+  await page.getByRole('button', { name: 'Record as a decision' }).click(); await settle(300);
+  await page.getByRole('button', { name: 'Create agent brief' }).click(); await settle(500);
+  const prompt = await page.locator('#wb-prompt').inputValue();
+  has(prompt, 'route `/payments/PAY-2041`', 'the brief is aimed at the payment the note was about');
+  not(prompt, 'route `/`', 'not at Home');
+  not(prompt, 'which one this change is for', 'one screen needs no question');
+});
+
+test('agent: a decision from several screens makes the brief ask which one', async ({ page, scenario, settle }) => {
+  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=compare&vs=classic%2Csignal&route=%2Fpayments%2FPAY-2041`); await settle(900);
+  await page.getByRole('button', { name: 'Record what you saw' }).click(); await settle(200);
+  await page.locator('.wb-panel').getByRole('textbox', { name: 'C, Issues to review first' }).fill('The bank change leads.');
+  await scenario('Empty state'); await settle(300);
+  await page.locator('.wb-panel').getByRole('textbox', { name: 'C, Issues to review first' }).fill('Says nothing is waiting.');
+  await page.getByRole('radio', { name: /^C, / }).check();
+  await page.getByRole('button', { name: 'Record as a decision' }).click(); await settle(300);
+  await page.getByRole('button', { name: 'Create agent brief' }).click(); await settle(500);
+  has(await page.locator('#wb-prompt').inputValue(), 'Before changing anything, ask which screen it is.', 'two screens, no target chosen');
+  await page.locator('#wb-brief-screens').getByRole('button', { name: 'Payment details' }).click(); await settle(200);
+  const picked = await page.locator('#wb-prompt').inputValue();
+  has(picked, 'route `/payments/PAY-2041`', 'aimed where the designer picked');
+  has(picked, 'The designer chose the screen above.', 'and says it was chosen');
+});
+
+test('compare: acting in one design keeps focus in that design', async ({ page, app, settle }) => {
+  const frameWithFocus = () => page.evaluate(() => [...document.querySelectorAll('.wb-iframe')].indexOf(document.activeElement));
+  for (const i of [1, 0]) {
+    await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=compare&vs=classic%2Csignal&route=%2Fpayments%2FPAY-2041`); await settle(900);
+    await app(i).getByRole('link', { name: 'Approve', exact: true }).first().focus();
+    await page.keyboard.press('Enter'); await settle(800);
+    eq(await frameWithFocus(), i, `after Approve in pane ${i}, focus stays in that pane`);
+    /* A puts its decision in a dialog and C on the page, so focus is on the
+       dialog's first control in A and on the heading in C: in either, not
+       lost to the body. */
+    const inner = await page.evaluate((n) => document.querySelectorAll('.wb-iframe')[n].contentDocument.activeElement?.tagName, i);
+    eq(inner, i === 0 ? 'INPUT' : 'H1', `on a control or heading inside pane ${i}`);
+    eq(await page.evaluate((n) => !!document.querySelectorAll('.wb-iframe')[n].contentDocument.querySelector('dialog[open]'), 0), true, 'and A shows its dialog either way');
+    await page.keyboard.press('Escape'); await settle(800);
+    eq(await frameWithFocus(), i, `Escape in pane ${i} keeps focus there`);
+    eq(await page.evaluate((n) => document.querySelectorAll('.wb-iframe')[n].contentDocument.activeElement?.tagName, i) !== 'BODY', true, `and on something inside pane ${i}`);
+  }
+});
+
+test('compare: the empty scenario asks about an empty queue, not a bank change', async ({ page, nav, scenario, settle }) => {
+  await nav('Design alternatives'); await settle(600);
+  await page.getByRole('button', { name: 'Record what you saw' }).click(); await settle(200);
+  has(await page.locator('.wb-panel').innerText(), 'Does the reviewer meet the bank change before they can approve?', 'typical week');
+  await scenario('Empty state'); await settle(300);
+  const text = await page.locator('.wb-panel').innerText();
+  has(text, 'Is it clear that no payment is waiting for a decision?', 'empty');
+  not(text, 'bank change', 'empty');
+  has(await page.locator('.wb-brief').innerText(), 'find earlier decisions', 'the strip states the empty queue’s goal');
+});
+
 /* ---------- Components, tokens, accessibility ---------- */
 test('components and tokens come from the running application', async ({ page, app, nav, settle }) => {
   await nav('Components'); await settle(400);
