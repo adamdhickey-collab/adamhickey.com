@@ -1789,7 +1789,17 @@
         const id = a.getAttribute('href').slice(1);
         if (!id) return;
         const el = document.getElementById(id);
-        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); history.pushState(null, '', '#' + id); }
+        if (!el) return;
+        e.preventDefault();
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        history.pushState(null, '', '#' + id);
+        /* preventDefault also cancels the browser's move of the keyboard's
+           starting point, so the skip link scrolled to <main> and the next
+           Tab went back to the header. Focus the target ourselves. */
+        /* A section made focusable here is a starting point, not a control,
+           so it takes no ring around the whole of it. */
+        if (!el.matches('a[href], button, input, select, textarea, [tabindex]')) { el.setAttribute('tabindex', '-1'); el.style.outline = 'none'; }
+        el.focus({ preventScroll: true });
       });
     });
 
