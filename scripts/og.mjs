@@ -45,7 +45,7 @@ const CARDS = {
      hand for the independent practice that had outlived the practice by a
      week and the level by a day. */
   'index':                             { kicker: 'Senior / Lead Product Designer',          title: 'I make complex software feel like one product.', image: 'img/site/this-site.webp' },
-  'dispatch-complexity':               { kicker: 'Case study · Midwest Couriers',        title: 'One real-time view of a 450+ truck fleet',                      image: 'img/site/dispatch-floor.webp' },
+  'dispatch-complexity':               { kicker: 'Case study · Midwest Couriers',        title: 'Giving dispatchers one real‑time view of a 450+ truck fleet',  image: 'img/site/dispatch-floor.webp' },
   'sap-product-maturity':              { kicker: 'Case study · Enterprise UX',           title: 'Making 40+ enterprise apps feel like one product',              image: 'img/site/sap-hero-02.webp' },
   'agentic-sto-approval':              { kicker: 'Case study · Enterprise UX',           title: 'Where a person checks an agent before it reaches SAP',          image: 'img/sto/review.webp' },
   'usda-operational-overhead':         { kicker: 'Case study · Nutrition Incentive Hub', title: 'Grant tools unified into a platform people trust',              image: 'img/site/hero-img.webp' },
