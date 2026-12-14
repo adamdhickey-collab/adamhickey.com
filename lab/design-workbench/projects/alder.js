@@ -47,8 +47,8 @@ export default {
       source: 'demo/alder/views/classic.js',
     },
     {
-      id: 'focus', letter: 'B', name: 'One payment at a time',
-      summary: 'A queue-based layout that shows one payment at a time, with the checks and the decision in the same place on every payment.',
+      id: 'focus', letter: 'B', name: 'Review queue',
+      summary: 'A queue the reviewer works through. Payments open one at a time, with only what the decision needs, and the next one opens after each decision.',
       hypothesis: 'Approving is a queue. One payment at a time, the decisions in the same place every time, a routine approval in one press, and the next payment arrives by itself.',
       watch: 'Whether one-press approval is too easy on a payment that deserved a second look.',
       source: 'demo/alder/views/focus.js',
