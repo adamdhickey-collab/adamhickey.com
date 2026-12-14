@@ -182,21 +182,59 @@
 .dw-gap-screen.is-passed { background: var(--color-warm); }
 .dw-gap-screen.is-passed b { color: var(--color-muted-gray); }
 .dw-gap-screen.is-passed i:first-of-type { background: var(--color-muted-light); }
+/* The brief in a console window, since 2026-12-14 (Adam: make the third
+   box read as code): a title bar with its three dots and the file's name,
+   a command at a prompt, and a cursor after the last line. It is as wide
+   as the three screens beside it. */
 .dw-gap-prompt {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: var(--space-xs);
   box-sizing: border-box;
+  width: calc(3 * 4rem + 2 * var(--space-xs));
+  max-width: 100%;
   height: 100%;
-  padding: 0 var(--space-sm);
+  border-radius: var(--space-xs);
   background: var(--color-charcoal);
+  overflow: hidden;
   text-align: left;
+}
+.dw-gap-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-xs);
+  border-bottom: 1px solid var(--rule-on-dark);
+  background: var(--wash-on-dark);
+}
+.dw-gap-bar i {
+  width: var(--space-xs);
+  height: var(--space-xs);
+  border-radius: 50%;
+  background: var(--rule-on-dark-strong);
+}
+.dw-gap-bar code { margin-left: var(--space-xs); color: var(--ink-on-dark-secondary); }
+.dw-gap-code {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2xs);
+  padding: 0 var(--space-sm);
 }
 .dw-gap-prompt code {
   font: var(--weight-regular) var(--text-2xs) / var(--leading-tight) var(--font-mono);
   color: var(--color-warm);
   white-space: nowrap;
+}
+.dw-gap-code code:first-child { margin-bottom: var(--space-2xs); color: var(--ink-on-dark-secondary); }
+.dw-gap-code b { font-weight: var(--weight-regular); color: var(--color-accent-on-dark); }
+.dw-gap-code i {
+  display: inline-block;
+  width: var(--space-xs);
+  height: 1em;
+  margin-left: var(--space-2xs);
+  background: var(--color-accent-on-dark);
+  vertical-align: text-bottom;
 }
 .case-section .dw-gap-name {
   margin: 0 0 var(--space-2xs);
