@@ -11,7 +11,7 @@ import { createInspector } from './inspector.js';
 import { createPages } from './pages.js';
 import { createTour } from './tour.js';
 import { evidence } from './exports.js';
-import { reviewed } from './conditions.js';
+import { reviewed, conditionOf } from './conditions.js';
 
 const root = document.getElementById('workbench');
 /* Links that belong to wherever the Workbench is hosted, not to it. */
@@ -88,6 +88,22 @@ const actions = {
     announce('Back where the note was written.');
   },
   decisionFromEvaluation() {
+    /* A brief made from the decision is aimed where the evidence was
+       recorded, not wherever the designer has gone since: a note about the
+       bank change on PAY-2041 stays aimed at PAY-2041 after a trip to the
+       empty scenario and back has left the previews on Home. Evidence from
+       one screen names that screen and the conditions it was seen in. From
+       several, the decision keeps all of them in `screens` and the brief
+       asks which one the change is for (exports.js). */
+    function decisionTarget(pref, records) {
+      const base = { view: 'screens', alt: pref.id, component: null };
+      const now = { route: state.route, preset: state.preset, params: state.params, viewport: state.viewport, theme: state.theme, textScale: state.textScale };
+      const routes = [...new Set(records.map((r) => r.route).filter(Boolean))];
+      if (routes.length !== 1) return { ...base, ...now };
+      const here = records.find((r) => r.context && conditionOf(project, r.context).key === conditionOf(project, state).key);
+      const seen = here || [...records].sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+      return { ...base, ...(seen.context || now), route: routes[0] };
+    }
     /* The draft carries what the review already holds: the alternatives
        that were looked at, what was seen and where, and the direction.
        The designer edits it down; they do not write it again. */
@@ -105,7 +121,8 @@ const actions = {
       /* Where a brief made from this decision is aimed: the chosen design,
          under the conditions the designer was in when they recorded it. */
       chosen: pref ? pref.id : null,
-      target: pref ? { view: 'screens', alt: pref.id, route: state.route, preset: state.preset, params: state.params, viewport: state.viewport, theme: state.theme, textScale: state.textScale, component: null } : null,
+      target: pref ? decisionTarget(pref, records) : null,
+      screens: [...new Set(records.map((r) => r.route).filter(Boolean))],
       reasoning: later ? '' : ev.rationale || '', questions: later ? ev.rationale || '' : '',
       review: { link: store.hash(), conditions: records.map((r) => r.label) },
     });
@@ -299,7 +316,7 @@ function drawBrief() {
   const focus = (project.review?.focus || []).find((x) => String(state.route || '').startsWith(x.route)
     && Object.entries(x.when || {}).every(([k, v]) => (state.params[k] || Object.keys(project.scenarios.dimensions[k]?.options || {})[0]) === v));
   clear(briefFacts).append(...[focus?.situation ? fact('Situation', focus.situation) : fact('Kept the same', project.review?.same || 'The same task, the same data, and the same rules, presented through different designs.'),
-    project.review?.goal ? fact('User goal', project.review.goal) : null].filter(Boolean));
+    (state.preset !== 'custom' && store.preset().goal) || project.review?.goal ? fact('User goal', (state.preset !== 'custom' && store.preset().goal) || project.review.goal) : null].filter(Boolean));
 }
 
 /* These are routes, not tabs within a panel. Keep the project tree for the

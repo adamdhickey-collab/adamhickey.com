@@ -210,6 +210,18 @@ export function createStage(store, bus) {
     }, ms));
   }
 
+  /* In a synced comparison, what the person does in one design is repeated
+     in the other. Repeating it can open the other design's dialog, and a
+     modal dialog takes focus with it, so an Approve pressed in C left the
+     next key press in A's checkbox. The design the person is working in
+     keeps focus. */
+  function keepFocusIn(f) {
+    if (document.activeElement !== f.iframe) return;
+    [0, 80, 500].forEach((ms) => setTimeout(() => {
+      if (document.activeElement !== f.iframe && frames.some((x) => x !== f && x.iframe === document.activeElement)) f.iframe.focus({ preventScroll: true });
+    }, ms));
+  }
+
   function configure() {
     const own = state.view === 'compare' && !state.sync;
     if (!build()) frames.forEach((f, i) => f.configure({ ...configFor(f.alt), ...(own && i ? { route: f.route } : {}) }));
@@ -243,11 +255,13 @@ export function createStage(store, bus) {
     if (m.type === 'route') {
       f.route = m.route; f.config.route = m.route;
       if (f === frames[0] && state.view !== 'components') store.set({ route: m.route });
+      if (peers.length) keepFocusIn(f);
       peers.forEach((p) => { p.route = m.route; p.config.route = m.route; p.post('navigate', { route: m.route }); });
       bus.emit('route', { frame: f, route: m.route });
       size();
     }
     if (m.type === 'event') bus.emit('event', { frame: f, name: m.name, detail: m.detail || {} });
+    if (m.type === 'action' && peers.length) keepFocusIn(f);
     if (m.type === 'action') peers.forEach((p) => p.post('action', { action: m.action }));
   });
 

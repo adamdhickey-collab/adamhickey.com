@@ -221,6 +221,9 @@ fieldset.al-field { gap: 0; }
 .al-form-actions { display: flex; flex-wrap: wrap; gap: var(--al-space-2); }
 .al-dialog { width: min(34rem, calc(100vw - 2rem)); padding: var(--al-space-5); background: var(--al-surface); color: var(--al-ink); border: 1px solid var(--al-line-strong); border-radius: var(--al-radius); }
 .al-dialog::backdrop { background: rgba(10, 12, 16, 0.55); }
+/* The same dialog, open without taking focus (app.js): placed and dimmed as
+   the modal one is, so two designs side by side still look alike. */
+.al-dialog[data-mirror] { position: fixed; inset: 0; z-index: 10; margin: auto; height: fit-content; max-height: calc(100% - 2rem); overflow: auto; box-shadow: 0 0 0 100vmax rgba(10, 12, 16, 0.55); }
 .al-decision { display: flex; flex-direction: column; gap: var(--al-space-3); }
 .al-decision .al-form { padding: var(--al-space-4); background: var(--al-surface); border: 1px solid var(--al-line-strong); border-radius: var(--al-radius); }
 
