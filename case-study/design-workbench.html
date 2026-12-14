@@ -93,7 +93,7 @@
   <link rel="stylesheet" href="../reveal.css?v=2" />
   <link rel="stylesheet" href="../read-aloud.css?v=7" />
   <link rel="stylesheet" href="../lab/try-lead.css?v=2" />
-  <link rel="stylesheet" href="design-workbench.css?v=6" />
+  <link rel="stylesheet" href="design-workbench.css?v=7" />
   <script src="../site-nav.js?v=20260906a" defer></script>
   <script src="../reveal.js?v=1" defer></script>
   <script src="../read-aloud.js?v=7" defer></script>
@@ -214,7 +214,12 @@
         <p class="case-kicker">Lab &middot; Design Workbench &middot; <span class="case-readtime">5 min read</span></p>
         <h1 class="case-title">Three designs worked. Which one should we ship?</h1>
         <p class="build-dek">Coding agents can build three working versions of a screen in an afternoon, and they build well from a clear brief. The step between, choosing which version to keep and saying why, has no workspace. Design Workbench is my experiment in building one.</p>
-        <p class="build-hero-act" data-read-aloud="skip after"><a class="btn btn-primary" href="../lab/design-workbench/index.html#view=compare&amp;vs=classic%2Csignal&amp;route=%2Fpayments%2FPAY-2041">Explore the Workbench</a></p>
+        <p class="build-hero-act" data-read-aloud="skip after"><a class="btn btn-primary" href="../lab/design-workbench/index.html#view=compare&amp;vs=classic%2Csignal&amp;route=%2Fpayments%2FPAY-2041">Explore the Workbench</a>
+          <!-- THE WALKTHROUGH, since 2026-12-14 (Adam): the five-minute video
+               is on YouTube, unlisted, and opens here in a dialog. Nothing of
+               YouTube's loads until the press; without script the link goes
+               to the video. -->
+          <a class="btn btn-ghost-light dw-watch" href="https://youtu.be/w9XWjfIGlOo" data-video="w9XWjfIGlOo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.500z"/></svg><span>Watch the walkthrough <span class="dw-watch-len">5 min</span></span></a></p>
 
         <div class="glance">
           <dl class="glance-facts">
@@ -417,6 +422,33 @@
     </section>
 
     </main>
+
+  <dialog class="dw-video" aria-label="Design Workbench: a five-minute walkthrough" data-read-aloud="skip">
+    <form method="dialog"><button class="btn btn-ghost dw-video-close">Close</button></form>
+    <div class="dw-video-frame"></div>
+  </dialog>
+  <script>
+    /* The walkthrough's dialog. The player is built on the press and removed
+       on close, which is also what stops the sound. */
+    (function () {
+      var link = document.querySelector('.dw-watch'), box = document.querySelector('.dw-video');
+      if (!link || !box || !box.showModal) return;
+      var frame = box.querySelector('.dw-video-frame');
+      link.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + link.dataset.video + '?autoplay=1&rel=0';
+        f.title = box.getAttribute('aria-label');
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        frame.appendChild(f);
+        box.showModal();
+      });
+      box.addEventListener('close', function () { frame.textContent = ''; });
+      box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+    })();
+  </script>
   <footer class="case-footer">
       <div class="container case-narrow">
         <!-- The ask, on every case study, because a reader who arrived here from
