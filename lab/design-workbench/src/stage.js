@@ -42,7 +42,7 @@ function urlFor(app, config) {
 }
 
 class AppFrame {
-  constructor(project, alt, config) {
+  constructor(project, alt, config, picker = null) {
     this.alt = alt;
     this.config = config;
     this.ready = false;
@@ -59,9 +59,12 @@ class AppFrame {
     this.about = alt?.summary ? h('p', { class: 'wb-frame-about' }, alt.summary) : null;
     /* The pane says which design it is and, in a line under the name, what
        that design is trying: the letter alone assumed the visitor already
-       knew the three strategies. */
+       knew the three strategies. In a comparison the name is the picker
+       for this pane (main.js, pick), so the choice is made where it shows. */
+    const name = picker ? h('span', { class: 'wb-frame-name wb-frame-name--pick' }, picker)
+      : alt ? h('span', { class: 'wb-frame-name' }, h('b', {}, alt.letter), ' ', alt.name) : null;
     this.caption = h('figcaption', { class: 'wb-frame-cap' },
-      h('div', { class: 'wb-frame-head' }, alt ? h('span', { class: 'wb-frame-name' }, h('b', {}, alt.letter), ' ', alt.name) : null, h('span', { class: 'wb-frame-meta' }, this.find, this.size)),
+      h('div', { class: 'wb-frame-head' }, name, h('span', { class: 'wb-frame-meta' }, this.find, this.size)),
       this.about);
     this.box = h('div', { class: 'wb-frame-box' }, this.iframe);
     this.el = h('figure', { class: 'wb-frame', dataset: { alt: alt ? alt.id : '' } }, this.caption, this.box);
@@ -78,6 +81,7 @@ export function createStage(store, bus) {
   const el = h('div', { class: 'wb-stage', dataset: { viewport: state.viewport } });
   let frames = [];
   let shown = '';
+  let picker = null;
 
   const alts = () => (state.view === 'compare' ? state.vs : [state.alt]).map((id) => project.alternatives.find((a) => a.id === id)).filter(Boolean);
 
@@ -92,7 +96,7 @@ export function createStage(store, bus) {
     const sig = list.map((a) => a.id).join(',');
     if (sig === shown) return false;
     shown = sig;
-    frames = list.map((alt) => new AppFrame(project, alt, configFor(alt)));
+    frames = list.map((alt, i) => new AppFrame(project, alt, configFor(alt), state.view === 'compare' && picker ? picker(i) : null));
     clear(el).append(...frames.map((f) => f.el));
     el.dataset.count = String(frames.length);
     size();
@@ -249,7 +253,9 @@ export function createStage(store, bus) {
 
   new ResizeObserver(size).observe(el);
 
-  return { el, configure, go, reset, size, get frames() { return frames; }, get primary() { return frames[0]; } };
+  return { el, configure, go, reset, size, get frames() { return frames; }, get primary() { return frames[0]; },
+    /* main.js hands over the pane picker; the panes are rebuilt to carry it. */
+    set picker(fn) { picker = fn; shown = ''; } };
 }
 
 export function createBus() {
