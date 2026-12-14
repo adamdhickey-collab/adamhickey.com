@@ -131,7 +131,11 @@ wb.event('order.approved');       // whenever something a journey waits for happ
 the application is a module beside the Workbench instead, use `app.document`,
 as `projects/alder.js` does.
 
-**3. Import it** at the top of `src/main.js`, in place of `alder.js`.
+**3. Import it** at the top of `src/main.js`, in place of `alder.js`, and give
+it a line in the import map in `index.html`. The map puts one version number
+on every module the Workbench loads, so a browser holding an old copy of one
+cannot run it against a new copy of another. Bump that number, on every line
+and on `main.js`, whenever any of them changes.
 
 `tests/second-app/` is the smallest complete example: 40 lines of application
 and 40 of project file. The suite loads it in place of Alder and walks it, with
