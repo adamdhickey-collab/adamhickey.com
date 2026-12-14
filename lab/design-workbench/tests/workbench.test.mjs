@@ -217,7 +217,7 @@ test('scenarios: a custom combination is named, linked, and restored from the li
 test('compare: synced frames follow each other, independent ones do not', async ({ page, app, nav, settle, appText }) => {
   await nav('Design alternatives'); await settle(900);
   eq(await page.locator('.wb-iframe').count(), 2, 'two live frames');
-  await page.locator('.wb-bar').getByLabel('Right alternative').selectOption('signal'); await settle(900);
+  await page.getByLabel('Right alternative', { exact: true }).selectOption('signal'); await settle(900);
   await app(0).getByRole('link', { name: 'Payments', exact: true }).click(); await settle(200);
   await app(0).getByRole('link', { name: 'PAY-2046' }).click(); await settle(300);
   has(await appText(1), 'Castell Industrial Gas', 'the other frame');
@@ -236,7 +236,7 @@ test('compare: evaluation exports, and nothing is scored or chosen for you', asy
   await nav('Design alternatives'); await settle(600);
   const copyIt = async () => { const [d] = await Promise.all([page.waitForEvent('download'), page.locator('.wb-panel').getByRole('button', { name: 'Download .md' }).click()]); return fs.readFileSync(await d.path(), 'utf8'); };
   eq(await page.locator('.wb-inspector').isVisible(), false, 'the previews get the room: the inspector starts closed');
-  await page.locator('.wb-bar').getByLabel('Right alternative').selectOption('signal'); await settle(900);
+  await page.getByLabel('Right alternative', { exact: true }).selectOption('signal'); await settle(900);
   await page.getByRole('button', { name: 'Record what you saw' }).click(); await settle(200);
   eq(await page.evaluate(() => document.activeElement.tagName), 'TEXTAREA', 'focus lands on the first observation');
   let md = await copyIt();
@@ -302,9 +302,9 @@ test('compare: says what is compared, what each design is trying, and what to lo
   eq(await page.locator('.wb-brief-title').innerText(), 'Which approach helps you notice the bank-account change, understand its significance, and make an informed decision?', 'the question is the strip’s heading');
   has(await brief(), 'Kept the same The same payment, the same information, and the same decision, presented through different design patterns. User goal Review a payment and decide whether to approve it, request changes, or reject it.');
   not(await brief(), 'Situation', 'no situation is claimed on a screen the project names none for');
-  eq(await page.locator('.wb-frame-name').allInnerTexts(), ['A Payment details first', 'B One payment at a time'], 'each pane keeps its letter and says its strategy');
+  eq(await page.locator('.wb-frame-pick').evaluateAll((els) => els.map((e) => e.selectedOptions[0].text)), ['A, Payment details first', 'B, One payment at a time'], 'each pane keeps its letter and says its strategy, on its own picker');
   eq(await page.locator('.wb-frame-about').allInnerTexts(), ['A conventional record-based layout that gives the reviewer a complete view of the payment.', 'A queue-based layout that shows one payment at a time, with the checks and the decision in the same place on every payment.'], 'and what it is trying, under the name');
-  eq(await page.locator('.wb-bar').getByLabel('Right alternative').locator('option').allInnerTexts(), ['A, Payment details first', 'B, One payment at a time', 'C, Issues to review first'], 'the same names in the pickers');
+  eq(await page.getByLabel('Right alternative', { exact: true }).locator('option').allInnerTexts(), ['A, Payment details first', 'B, One payment at a time', 'C, Issues to review first'], 'the same names in the pickers');
   has(await page.getByRole('button', { name: 'Sync' }).getAttribute('title'), 'Navigation and decisions stay synchronized', 'the sync sentence');
   /* On the screen the project names, the strip states the situation, each
      pane says where its design puts things, and each pane reports whether
@@ -561,6 +561,24 @@ test('phone: no sideways scroll, and the panels are drawers', async ({ page, set
   eq(await page.locator('.wb-inspector').isHidden(), true, 'Escape closes the drawer');
   eq(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Design inspector', 'focus returns');
 }, { viewport: { width: 390, height: 844 } });
+
+test('compare: a pane picks its own design, and the controls are one row where they fit', async ({ page, nav, settle }) => {
+  await nav('Design alternatives'); await settle(700);
+  const right = page.getByLabel('Right alternative', { exact: true });
+  eq(await right.evaluate((e) => !!e.closest('.wb-frame-cap')), true, 'the picker is on its pane');
+  await right.selectOption('signal'); await settle(700);
+  eq(await page.locator('.wb-frame').nth(1).getAttribute('data-alt'), 'signal', 'and the pane shows what was picked');
+  eq(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Right alternative', 'focus stays on the picker that was used');
+  const lines = () => page.locator('.wb-bar > *').evaluateAll((els) => new Set(els.filter((e) => e.offsetWidth).map((e) => Math.round(e.getBoundingClientRect().top))).size);
+  eq(await page.locator('.wb-bar > .wb-cond').count(), 1, 'the conditions are in the toolbar row');
+  eq(await lines(), 1, 'and the row is one line');
+  eq(await page.locator('.wb-workspace-head .wb-record').count(), 1, 'recording is the tab row’s action');
+  await page.setViewportSize({ width: 1000, height: 700 }); await settle(400);
+  eq(await page.locator('.wb-bar > .wb-cond').count(), 0, 'narrower, the conditions are their own row');
+  eq(await page.locator('.wb-bar + .wb-cond').count(), 1, 'directly under the toolbar');
+  await page.setViewportSize({ width: 800, height: 700 }); await settle(400);
+  eq(await page.locator('.wb-brief-end .wb-record').count(), 1, 'and where the tabs take their row, recording sits by the strip’s toggle');
+}, { viewport: { width: 1440, height: 900 } });
 
 /* ---------- axe-core ---------- */
 if (AXE) {

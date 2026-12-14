@@ -183,6 +183,9 @@ function drawNav() {
 }
 
 /* ---------- Toolbar ---------- */
+const cond = h('div', { class: 'wb-cond', role: 'group', 'aria-label': 'Conditions, for every alternative shown' });
+/* Whether the conditions are in the toolbar's row; see ROW_WIDE. */
+let rowWide = false;
 const bar = h('div', { class: 'wb-bar', role: 'group', 'aria-label': 'Preview controls' });
 const segmented = (label, options, value, onPick) => h('div', { class: 'wb-seg', role: 'group', 'aria-label': label }, options.map(([id, text, name]) => h('button', { type: 'button', 'aria-pressed': String(id === value), title: name || text, dataset: { bar: label + id }, 'aria-label': name || null, onClick: () => onPick(id) }, text)));
 const altName = (a) => `${a.letter}, ${a.name}`;
@@ -195,29 +198,39 @@ const SYNC_OFF = 'Each design moves on its own, from the same conditions.';
 const viewports = () => segmented('Viewport', Object.entries(VIEWPORTS).map(([id, v]) => [id, v.name, v.w ? `${v.name}, ${v.w} by ${v.h}` : 'Fit, the product lays itself out for the pane’s width']), state.viewport, (id) => store.set({ viewport: id }));
 const themeButton = (key) => iconButton(state.theme === 'dark' ? 'sun' : 'moon', state.theme === 'dark' ? 'Show the preview in light mode' : 'Show the preview in dark mode', { [key]: 'theme', onClick: () => store.set({ theme: state.theme === 'dark' ? 'light' : 'dark' }) });
 
-/* THE COMPARISON'S CONTROLS ARE FOUR GROUPS, in the order a person asks
-   about them: which designs, how the two behave together, how they are
-   displayed, and the conditions they run in. The first two are this bar;
-   the last two are the row under it (drawCond), because both of those apply
-   to every design shown. */
+/* WHICH DESIGN A PANE SHOWS IS CHOSEN ON THE PANE. Until 2026-12-14 the
+   two pickers led the toolbar ("Compare A with C"), and at 493px they were
+   what kept the comparison's controls on two rows. On the pane, the name
+   is the control: the choice sits where its result shows. A choice moves
+   focus to the new pane's picker, which stage.js builds fresh. */
+const pick = (i) => select(Object.fromEntries(project.alternatives.map((a) => [a.id, altName(a)])), state.vs[i], (id) => {
+  const vs = [...state.vs]; const other = vs.indexOf(id); if (other > -1) vs[other] = vs[i]; vs[i] = id; store.set({ vs, solo: null });
+  requestAnimationFrame(() => stage.el.querySelector(`[data-pick="${i}"]`)?.focus({ preventScroll: true }));
+}, { class: 'wb-select wb-frame-pick', 'aria-label': i ? 'Right alternative' : 'Left alternative', 'data-pick': String(i) });
+stage.picker = pick;
+
+/* THE COMPARISON'S CONTROLS ARE ONE ROW, in the order a person asks about
+   them: how the two designs behave together, how they are displayed, and
+   the conditions they run in, then the utilities. Which designs is on the
+   panes (pick, above). The display and scenario groups are their own
+   element (drawCond), drawn into this row, because both apply to every
+   design shown; where the row is too narrow they wrap as one. */
 function drawBar() {
   const focus = bar.contains(document.activeElement) ? document.activeElement.dataset.bar : null;
   const compare = state.view === 'compare';
-  const alts = Object.fromEntries(project.alternatives.map((a) => [a.id, altName(a)]));
-  const pick = (i) => select(alts, state.vs[i], (id) => { const vs = [...state.vs]; const other = vs.indexOf(id); if (other > -1) vs[other] = vs[i]; vs[i] = id; store.set({ vs, solo: null }); }, { 'aria-label': i ? 'Right alternative' : 'Left alternative', 'data-bar': 'pick' + i });
   const current = project.alternatives.find((a) => a.id === state.alt);
   const which = compare
-    ? [h('div', { class: 'wb-bar-group wb-bar-alternatives', role: 'group', 'aria-label': 'Designs compared' }, h('span', { class: 'wb-hint' }, 'Compare'), pick(0), h('span', { class: 'wb-quiet' }, 'with'), pick(1)),
-      h('div', { class: 'wb-bar-group wb-bar-together', role: 'group', 'aria-label': 'How the two designs behave together' },
-        h('button', { type: 'button', class: 'wb-btn wb-toggle', 'aria-pressed': String(state.sync), 'aria-describedby': 'wb-sync-about', 'data-bar': 'sync', title: state.sync ? SYNC_ON : SYNC_OFF, onClick: () => { store.set({ sync: !state.sync }); announce(state.sync ? 'Navigation and decisions are synchronized.' : 'Each design moves on its own.'); } }, icon('sync'), h('span', {}, 'Sync'), h('span', { class: 'wb-bar-long' }, 'navigation and decisions'), h('span', { class: 'wb-sync-state' }, state.sync ? 'On' : 'Off')),
+    ? [h('div', { class: 'wb-bar-group wb-bar-together', role: 'group', 'aria-label': 'How the two designs behave together' },
+        h('button', { type: 'button', class: 'wb-btn wb-toggle', 'aria-pressed': String(state.sync), 'aria-describedby': 'wb-sync-about', 'data-bar': 'sync', title: state.sync ? SYNC_ON : SYNC_OFF, onClick: () => { store.set({ sync: !state.sync }); announce(state.sync ? 'Navigation and decisions are synchronized.' : 'Each design moves on its own.'); } }, icon('sync'), h('span', {}, 'Sync'), h('span', { class: 'wb-sync-state' }, state.sync ? 'On' : 'Off')),
         segmented('Show', [['', 'Both', 'Show both, side by side'], ...state.vs.map((id) => { const a = project.alternatives.find((x) => x.id === id); return [id, a.letter, `Show only ${altName(a)}`]; })], state.solo && state.vs.includes(state.solo) ? state.solo : '', (id) => store.set({ solo: id || null })),
-        h('span', { class: 'wb-visually-hidden', id: 'wb-sync-about' }, state.sync ? SYNC_ON : SYNC_OFF),
-        h('p', { class: 'wb-hint wb-bar-note', 'aria-hidden': 'true' }, state.sync ? SYNC_ON : SYNC_OFF))]
+        /* What Sync does is the button's tooltip and its description, not
+           a line on the row: the row has no width to spare for it. */
+        h('span', { class: 'wb-visually-hidden', id: 'wb-sync-about' }, state.sync ? SYNC_ON : SYNC_OFF))]
     : state.view === 'components' ? [h('p', { class: 'wb-bar-title' }, stage.primary?.manifest?.components?.find((c) => c.id === state.component)?.name || 'Component')]
       /* Three letters and the name of the one in use: three full names side
          by side would not fit beside the viewports with both panels open. */
       : [h('div', { class: 'wb-bar-group wb-bar-alternatives' }, segmented('Design alternative', project.alternatives.map((a) => [a.id, a.letter, altName(a)]), state.alt, (id) => store.set({ alt: id })), current ? h('p', { class: 'wb-bar-alt' }, current.name) : null)];
-  clear(bar).append(...which, ...(compare ? [] : [h('div', { class: 'wb-bar-group wb-bar-viewports' }, viewports())]),
+  clear(bar).append(...which, ...(compare ? (rowWide ? [cond] : []) : [h('div', { class: 'wb-bar-group wb-bar-viewports' }, viewports())]),
     h('div', { class: 'wb-bar-group wb-bar-end wb-bar-utilities' },
       compare ? null : themeButton('data-bar'),
       iconButton('reset', 'Reset the experience', { 'data-bar': 'reset', onClick: () => { stage.reset(); announce('Experience reset.'); } }),
@@ -231,7 +244,6 @@ function drawBar() {
 /* In a comparison the inspector holds the evaluation, so the scenario's
    controls live here, over the previews, where a change to one visibly
    applies to both. */
-const cond = h('div', { class: 'wb-cond', role: 'group', 'aria-label': 'Conditions, for every alternative shown' });
 /* The parts a scenario is made of sit behind one button: the scenario's name
    says most of it, and four more selects in the row pushed the previews'
    own controls off a laptop's width. A combination of the designer's own
@@ -298,18 +310,48 @@ const recordBtn = h('button', { type: 'button', class: 'wb-btn wb-btn--primary w
   store.set({ tab: 'context', right: true, max: false, ...(narrow.matches ? { left: false } : {}) });
   setTimeout(() => document.querySelector('.wb-panel textarea')?.focus(), 60);
 } }, 'Record what you saw');
-const workspaceHead = h('div', { class: 'wb-workspace-head' }, viewNav);
+/* The recording action is the tab row's, at its right end, where a
+   workspace keeps its one primary action: in the strip it took the
+   question's width and put the question on two lines on a laptop. */
+const workspaceHead = h('div', { class: 'wb-workspace-head' }, viewNav, recordBtn);
 const briefTitle = h('strong', { class: 'wb-brief-title', id: 'wb-brief-title' });
 const brief = h('section', { class: 'wb-brief', 'aria-labelledby': 'wb-brief-title' },
   h('div', { class: 'wb-brief-text' }, h('p', { class: 'wb-brief-main' }, briefTitle), briefFacts),
-  h('div', { class: 'wb-brief-end' }, briefToggle, recordBtn));
+  h('div', { class: 'wb-brief-end' }, briefToggle));
 const about = h('p', { class: 'wb-about' });
 const center = h('main', { class: 'wb-center', id: 'wb-center', tabindex: '-1' }, workspaceHead, brief, bar, cond, journeys.el, about, stage.el, pages.el);
+
+/* WHERE TWO CONTROLS SIT DEPENDS ON THE WIDTH THEY HAVE, which CSS cannot
+   decide for an element that has to change parents. The conditions join
+   the toolbar's row where the whole row fits, about 84.6rem, and are their
+   own row under it otherwise. The recording action sits at the right of
+   the tab row while the tabs leave it room, and beside the strip's toggle
+   when the tabs take the row (the 54rem of workbench.css). */
+const ROW_WIDE = 86 * 16, HEAD_ROOMY = 54 * 16;
+function place() {
+  const w = center.clientWidth;
+  if (!w) return;
+  const roomy = w > HEAD_ROOMY;
+  if (roomy && recordBtn.parentElement !== workspaceHead) workspaceHead.append(recordBtn);
+  if (!roomy && recordBtn.parentElement !== brief.lastElementChild) brief.lastElementChild.append(recordBtn);
+  if ((w >= ROW_WIDE) !== rowWide) {
+    rowWide = w >= ROW_WIDE;
+    if (!rowWide) bar.after(cond);
+    /* Only a comparison's previews move when the row changes; sizing the
+       stage in any other view re-decides its caption early, before the
+       fonts it measures with have loaded. */
+    drawBar(); if (state.view === 'compare') stage.size();
+  }
+}
+/* Held, so the observer lives as long as the page; the resize listener is
+   the backstop for a window that changes size while the page is hidden. */
+const placer = new ResizeObserver(place);
+placer.observe(center);
+addEventListener('resize', place);
 
 function aboutText() {
   if (state.view === 'screens') return project.screens.find((s) => s.route === state.route)?.about || 'Somewhere between the listed screens. Pick one on the left to jump.';
   if (state.view === 'scenarios') return state.preset === 'custom' ? 'A combination of your own.' : store.preset().about;
-  if (state.view === 'compare') return state.sync ? SYNC_ON : SYNC_OFF;
   if (state.view === 'components') return 'One component from the running application. Change its properties in the inspector.';
   if (state.view === 'accessibility') return 'Press a finding in the inspector to see it on the screen.';
   return '';
@@ -327,6 +369,7 @@ function layout() {
   rightBtn.setAttribute('aria-expanded', String(side)); rightBtn.hidden = doc;
   workspaceHead.hidden = state.max;
   brief.hidden = state.view !== 'compare' || state.max;
+  recordBtn.hidden = state.view !== 'compare';
   for (const button of viewNav.children) {
     if (button.dataset.view === state.view) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
@@ -335,11 +378,7 @@ function layout() {
   journeys.el.hidden = state.view !== 'journeys' || state.max;
   cond.hidden = state.view !== 'compare';
   if (cond.hidden) clear(cond);
-  about.hidden = doc || state.view === 'journeys' || state.max; about.textContent = aboutText();
-  /* In a comparison the line is the Sync sentence, which the Sync button
-     already carries as its description, so it is not read twice. */
-  about.classList.toggle('wb-about--sync', state.view === 'compare');
-  if (state.view === 'compare') about.setAttribute('aria-hidden', 'true'); else about.removeAttribute('aria-hidden');
+  about.hidden = doc || state.view === 'journeys' || state.view === 'compare' || state.max; about.textContent = aboutText();
   document.title = `${VIEW_NAME[state.view]} · Design Workbench`;
 }
 
@@ -376,7 +415,7 @@ store.on(['viewport', 'left', 'right', 'max', 'solo', 'view'], () => stage.size(
 store.on(['view'], () => pages.render());
 bus.on('ready', () => { drawNav(); drawBar(); });
 
-drawBar(); drawNav(); if (state.view === 'compare') { drawCond(); drawBrief(); } layout();
+drawBar(); drawNav(); if (state.view === 'compare') { drawCond(); drawBrief(); } layout(); place();
 stage.configure();
 pages.render();
 inspector.render();
