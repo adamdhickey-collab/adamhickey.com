@@ -111,8 +111,23 @@
      two are separate spans with no space between them, so read as one
      string they came out as one word, "DiscoveryBusiness"; the end of a
      PART is a cut in the reading, with a label's pause after it. */
-  const QUIET = '[aria-hidden="true"], [data-read-aloud~="skip"], .shift-stack-name small';
-  const PART = '.shift-stack-name, .shift-stage-name';
+  /* "(opens in a new tab)" is for a screen reader choosing a link. A listener
+     is choosing nothing, and heard it in the middle of a sentence. */
+  const QUIET = '[aria-hidden="true"], [data-read-aloud~="skip"], .shift-stack-name small,' +
+                'a[target="_blank"] .visually-hidden, a[target="_blank"] .sr-only, .ckw-full';
+  const PART = '.shift-stack-name, .shift-stage-name,' +
+               '.glance-title > span:first-child, .build-era-title > span:first-child';
+  /* The same join happens wherever a block holds lines of its own: a source's
+     title over its publisher, a time beside what happened at it. So text that
+     crosses the edge of a box laid out as a block is cut there too, by what
+     the box is rather than by name (since 2026-12-15; the page read "9:14
+     amPayment issued"). PART is left for a name that is laid out inline. */
+  const boxOf = (node, el) => {
+    for (let n = node.parentElement; n && n !== el; n = n.parentElement) {
+      if (!/^(inline|contents|none|ruby)/.test(getComputedStyle(n).display)) return n;
+    }
+    return el;
+  };
 
   const textMap = (el) => {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
@@ -127,6 +142,11 @@
       text += n.nodeValue;
     }
     const cuts = [];
+    for (let i = 1; i < runs.length; i++) {
+      /* Where there is a space the two already read as one phrase. */
+      if (/\s/.test(text[runs[i].at - 1]) || /^\s/.test(runs[i].node.nodeValue)) continue;
+      if (boxOf(runs[i - 1].node, el) !== boxOf(runs[i].node, el)) cuts.push(runs[i].at);
+    }
     for (const part of el.querySelectorAll(PART)) {
       for (let i = runs.length - 1; i >= 0; i--) {
         if (part.contains(runs[i].node)) {
@@ -135,7 +155,7 @@
         }
       }
     }
-    return { runs, text, cuts };
+    return { runs, text, cuts: [...new Set(cuts)].sort((a, b) => a - b) };
   };
 
   /* A sentence that runs across a cut is two pieces, one each side. */
