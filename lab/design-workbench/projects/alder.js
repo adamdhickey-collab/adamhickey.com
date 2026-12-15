@@ -235,7 +235,7 @@ export default {
     welcome: 'Behind this card is a working payment approval product, built three ways: A, B, and C. The Workbench compares two of them at a time. The tour follows one question through A and C: can a reviewer notice a changed bank account before they approve the payment?',
     steps: [
       'This payment’s bank account changed three days before it was submitted. This is design A, Payment details first. Scroll the payment and find where it says so. Approve is at the top.',
-      'The same payment, with the same data and rules, in design C, Issues to review first. The change now sits above the decision, with both account numbers. Use either one and the other follows. Design B, Review queue, is in the menu on each design’s name.',
+      'The same payment, with the same data and rules, in design C, Issues to review first. The change now sits above the decision, with both account numbers. Use either one and the other follows. Press B in the toolbar for design B, Review queue.',
       'Now both are on a 390-pixel screen. The conditions above the previews apply to both designs, so the only difference left is the design.',
       'What was seen and where, what was chosen, and why. This one is an example, and it goes away when the tour ends unless you edit it.',
       'The decision becomes a change request for Claude Code, aimed at the screen and conditions it was observed in. Copy it from here. Nothing is sent.',
@@ -249,7 +249,7 @@ export default {
       steps: [
         { title: 'Find the payment', text: 'This is design A, Payment details first. Open Flagged for review, then the payment to Kessler Fastener Supply.' },
         { title: 'Read it before you decide', text: 'Approve is at the top. Scroll the payment and find where it says the bank account changed. Would a reviewer in a hurry get that far?' },
-        { title: 'Now compare another design', text: 'The same payment in design C, Issues to review first, beside design A. The bank change now sits above the decision. Use either one and the other follows. Design B, Review queue, is in the menu on each design’s name.' },
+        { title: 'Now compare another design', text: 'The same payment in design C, Issues to review first, beside design A. The bank change now sits above the decision. Use either one and the other follows. Press B in the toolbar for design B, Review queue.' },
       ],
     },
     decision: {

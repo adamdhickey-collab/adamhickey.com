@@ -361,6 +361,12 @@ test('compare: one alternative at a time keeps both running, at the same viewpor
   has(await page.locator('.wb-frame:visible .wb-frame-size').innerText(), 'Desktop, 1280 × 800, shown at', 'a fixed viewport says its size and its scale');
   await page.getByRole('button', { name: 'Show both, side by side' }).click(); await settle(300);
   eq(await page.locator('.wb-frame:visible').count(), 2, 'both again');
+  eq(await page.getByRole('group', { name: 'Show', exact: true }).getByRole('button').count(), 4, 'Both, and a letter for every design');
+  await page.getByRole('button', { name: 'Show only C, Issues to review first' }).click(); await settle(900);
+  eq(await page.locator('.wb-frame:visible').count(), 1, 'a design outside the pair is shown on its own');
+  eq(await page.locator('.wb-frame:visible').getAttribute('data-alt'), 'signal', 'and it is the one pressed');
+  await page.getByRole('button', { name: 'Show both, side by side' }).click(); await settle(300);
+  eq(await page.locator('.wb-frame').evaluateAll((els) => els.map((e) => e.dataset.alt).join()), 'classic,signal', 'it took the right pane, and the left kept its design');
 });
 
 /* ---------- Decisions and the agent ---------- */

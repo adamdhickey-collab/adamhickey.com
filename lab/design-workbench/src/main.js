@@ -241,7 +241,14 @@ function drawBar() {
   const which = compare
     ? [h('div', { class: 'wb-bar-group wb-bar-together', role: 'group', 'aria-label': 'How the two designs behave together' },
         h('button', { type: 'button', class: 'wb-btn wb-toggle', 'aria-pressed': String(state.sync), 'aria-describedby': 'wb-sync-about', 'data-bar': 'sync', title: state.sync ? SYNC_ON : SYNC_OFF, onClick: () => { store.set({ sync: !state.sync }); announce(state.sync ? 'Navigation and decisions are synchronized.' : 'Each design moves on its own.'); } }, icon('sync'), h('span', {}, 'Sync'), h('span', { class: 'wb-sync-state' }, state.sync ? 'On' : 'Off')),
-        segmented('Show', [['', 'Both', 'Show both, side by side'], ...state.vs.map((id) => { const a = project.alternatives.find((x) => x.id === id); return [id, a.letter, `Show only ${altName(a)}`]; })], state.solo && state.vs.includes(state.solo) ? state.solo : '', (id) => store.set({ solo: id || null })),
+        /* EVERY DESIGN HAS A LETTER HERE, since 2026-12-14 (Adam): with only
+           the pair's two letters, a project with three designs looked like
+           it had two. A letter outside the pair takes a pane to be shown:
+           the one on its own now, or else the right one. */
+        segmented('Show', [['', 'Both', 'Show both, side by side'], ...project.alternatives.map((a) => [a.id, a.letter, `Show only ${altName(a)}`])], state.solo && state.vs.includes(state.solo) ? state.solo : '', (id) => {
+          if (!id || state.vs.includes(id)) { store.set({ solo: id || null }); return; }
+          const vs = [...state.vs]; vs[state.vs.includes(state.solo) ? vs.indexOf(state.solo) : vs.length - 1] = id; store.set({ vs, solo: id });
+        }),
         /* What Sync does is the button's tooltip and its description, not
            a line on the row: the row has no width to spare for it. */
         h('span', { class: 'wb-visually-hidden', id: 'wb-sync-about' }, state.sync ? SYNC_ON : SYNC_OFF))]
