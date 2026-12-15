@@ -279,9 +279,6 @@
 /* The walkthrough video, since 2026-12-14: a second button in the hero and
    the dialog it opens. The dialog is the video at 16:9 on the lightbox's
    scrim, with Close above its right corner. */
-.dw-watch { padding-inline: var(--space-lg); white-space: nowrap; }
-.dw-watch svg { flex: none; width: var(--space-md); height: var(--space-md); fill: currentColor; }
-.dw-watch-len { font-weight: var(--weight-regular); margin-left: var(--space-2xs); }
 .dw-video {
   width: min(72rem, calc(100vw - 2 * var(--space-lg)));
   max-width: none;
@@ -312,18 +309,44 @@
    step down when the figure is narrow. */
 .dw-hero-top { display: grid; gap: var(--space-2xl); margin-bottom: var(--space-2xl); }
 .dw-hero-copy { min-width: 0; }
-.dw-trio {
+.dw-watch {
   --wb-ground: #1b1e24; --wb-surface: #242831; --wb-well: #15171b;
   --wb-ink: #f2f3f5; --wb-muted: #b0b7c3; --wb-line: #3b414d;
   --wb-line-control: #758095; --wb-accent: #9d95ff; --al-accent: #2f4bd0;
   --al-ink: #171a21; --al-skeleton: #e4e7ec;
-  container-type: inline-size;
-  aspect-ratio: 16 / 9;
+  display: block;
   align-self: center;
-  margin: 0;
   padding: var(--space-sm);
   border-radius: var(--radius-xl);
   background: var(--wb-well);
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color var(--motion-move) var(--ease);
+  font-family: var(--font-sans);
+}
+.dw-watch:focus-visible { outline-color: var(--color-focus-ring); }
+.dw-watch-cta { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-sm) var(--space-2xs) var(--space-2xs); }
+.dw-watch-play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--space-2xl);
+  height: var(--space-2xl);
+  border-radius: 50%;
+  background: var(--wb-ink);
+  transition: background-color var(--motion-move) var(--ease);
+}
+.dw-watch-play svg { width: var(--space-md); height: var(--space-md); fill: var(--wb-well); }
+.dw-watch-label { font-size: var(--text-base); font-weight: var(--weight-semibold); line-height: var(--leading-tight); color: var(--wb-ink); }
+.dw-watch-len { margin-left: auto; font-size: var(--text-sm); line-height: var(--leading-ui); color: var(--wb-muted); }
+@media (hover: hover) and (pointer: fine) {
+  .dw-watch:hover { outline-color: var(--color-charcoal); }
+  .dw-watch:hover .dw-watch-play { background: var(--wb-accent); }
+}
+.dw-trio {
+  container-type: inline-size;
+  aspect-ratio: 16 / 9;
+  margin: 0;
   font-family: var(--font-sans);
 }
 .dw-trio-steps {
@@ -419,6 +442,7 @@
   .dw-trio-arrow { left: calc(-1 * var(--space-xl)); width: var(--space-xl); height: var(--space-xl); }
 }
 @media (min-width: 64rem) {
-  .dw-hero-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  /* Two thirds to the words, one to the figure, since 2026-12-14 (Adam). */
+  .dw-hero-top { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; }
   .case-hero .dw-hero-copy .build-dek { max-width: none; }
 }
