@@ -94,7 +94,7 @@
   <link rel="stylesheet" href="../read-aloud.css?v=7" />
   <link rel="stylesheet" href="../lab/try-lead.css?v=2" />
   <link rel="stylesheet" href="../workbench-still.css?v=3" />
-  <link rel="stylesheet" href="design-workbench.css?v=15" />
+  <link rel="stylesheet" href="design-workbench.css?v=16" />
   <script src="../site-nav.js?v=20260906a" defer></script>
   <script src="../reveal.js?v=1" defer></script>
   <script src="../read-aloud.js?v=9" data-recording="../audio/case-study/design-workbench.json" defer></script>
@@ -222,7 +222,7 @@
              the figure lower on the page still draws. -->
         <div class="dw-hero-top">
           <div class="dw-hero-copy">
-            <p class="case-kicker">Lab &middot; Design Workbench &middot; <span class="case-readtime">5 min read</span></p>
+            <p class="case-kicker">Lab &middot; Design Workbench &middot; <span class="case-readtime">6 min read</span></p>
             <h1 class="case-title"><span class="dw-sentence">Three designs worked.</span> <span class="dw-sentence">Which should ship?</span></h1>
             <p class="build-dek">Coding agents can build three working versions of a screen in an afternoon, and they build well from a clear brief. The step between, <mark>choosing which version to keep and saying why</mark>, still mostly happens in browser tabs. Design Workbench is my experiment in giving it a workspace.</p>
             <p class="build-hero-act" data-read-aloud="skip after"><a class="btn btn-primary" href="../lab/design-workbench/index.html#view=compare&amp;vs=classic%2Cfocus%2Csignal&amp;route=%2Fpayments%2FPAY-2041">Explore the Workbench</a></p>
@@ -387,10 +387,22 @@
           <li><strong>Change:</strong> the screen says nothing is waiting, says when more will arrive, and links to past decisions</li>
           <li><strong>Not proven:</strong> whether other reviewers read it the way I meant</li>
         </ul>
-        <figure class="build-shot dw-small">
-          <img src="../img/lab/design-workbench-empty.webp?v=2" width="1356" height="712" loading="lazy" decoding="async"
-               alt="The sample product&rsquo;s dashboard with an empty queue. A panel reads Nothing is waiting for you, explains that new payments show up as they are submitted, and offers a button to See what you decided." />
-          <figcaption>Design A with an empty queue, after the change</figcaption>
+        <!-- "before and" is not read aloud, so the page's recording, which
+             was made when the figure showed the after alone, still matches. -->
+        <figure class="build-pair dw-pair dw-pair--wide">
+          <div class="build-pair-row">
+            <div class="build-pair-item">
+              <img src="../img/lab/design-workbench-empty-before.webp" width="1620" height="1128" loading="lazy" decoding="async"
+                   alt="The sample product&rsquo;s dashboard with an empty queue, as first built. Three tiles each read 0: Awaiting your approval, Flagged for review, and Due within 3 days. Nothing says the work is done." />
+              <span class="build-pair-label">Before</span>
+            </div>
+            <div class="build-pair-item is-after">
+              <img src="../img/lab/design-workbench-empty-after.webp" width="1620" height="1128" loading="lazy" decoding="async"
+                   alt="The same dashboard after the change. One panel replaces the tiles. It reads Nothing is waiting for you, explains that new payments show up as they are submitted, and offers a button to See what you decided." />
+              <span class="build-pair-label">After</span>
+            </div>
+          </div>
+          <figcaption>Design A with an empty queue, <span data-read-aloud="skip">before and </span>after the change</figcaption>
         </figure>
         <p>A review of the first version found a second one. At 320 pixels wide with text at 200 percent, the navigation ran off the screen. The Workbench&rsquo;s own check flagged it. It missed the approval dialog, which still scrolled sideways inside its own box until an outside review caught it. Both are fixed, and the check now looks inside the page too.</p>
         <figure class="build-pair dw-pair">
