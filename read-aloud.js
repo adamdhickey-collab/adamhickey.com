@@ -1,19 +1,26 @@
 /* ==========================================================================
-   read-aloud.js -- "Listen to this page."
+   read-aloud.js -- "Listen in my voice."
 
-   Pressing the button hands the page's prose to the browser's own speech
-   synthesiser and marks the words as they are spoken, scrolling to keep the
-   live sentence in view all the way to the bottom. Styling is in
-   read-aloud.css; this file decides what gets read, in what order, and what
-   is lit while it is being said.
+   Pressing the button plays the page's own recording, made in Adam's cloned
+   voice, and marks the words as they are spoken, scrolling to keep the live
+   sentence in view all the way to the bottom. Styling is in read-aloud.css;
+   this file decides what gets read, in what order, and what is lit while it
+   is being said.
+
+   ONE VOICE, AND NO CHOICE OF IT, since 2026-12-15 (owner). The player had a
+   menu of every voice on the reader's machine, with the recording at the top
+   of it. The recording is the point, so the menu is gone and so is anything a
+   reader picked from it before. The browser's synthesiser is still here as the
+   fallback, for a page edited since it was recorded or a file that will not
+   play, and the button and the player both say so when it is the one talking.
 
    WHY THE BUTTON IS BUILT HERE rather than written into twenty-four
    pages. Two reasons, and the second is the one that decides it.
    Twenty-four copies of a control is how the two headers drifted apart
-   before site-nav.css existed. And a button that cannot work without JavaScript should not be
-   in the HTML: speech synthesis IS the feature, so a reader whose browser
-   has no speechSynthesis gets no button rather than a button that lies.
-   The same test returns early on a page with no <main>.
+   before site-nav.css existed. And a button that cannot work without
+   JavaScript should not be in the HTML. A browser with no speechSynthesis
+   (the one inside the LinkedIn app on Android is the real case) gets the
+   button once the recording has arrived, and none on a page without one.
 
    IT BREATHES. Sentence, paragraph, heading and the label above a heading
    are each followed by a measured silence, and the reading is pitched a
@@ -48,15 +55,18 @@
 (() => {
   'use strict';
 
-  const synth = window.speechSynthesis;
-  if (!synth || typeof window.SpeechSynthesisUtterance !== 'function') return;
-  const main = document.querySelector('main');
-  if (!main) return;
-
   /* The page's own recording, where it has one: the path its script tag gives,
      resolved against the page. See "The recording" below. */
   const tag = document.currentScript;
   const recordingAt = tag && tag.dataset.recording;
+
+  const synth = typeof window.SpeechSynthesisUtterance === 'function'
+    ? window.speechSynthesis : null;
+  if (!synth && !recordingAt) return;
+  const main = document.querySelector('main');
+  if (!main) return;
+
+  const hush = () => { if (synth) synth.cancel(); };
 
   const HAS_HL = typeof CSS !== 'undefined' && CSS.highlights &&
                  typeof window.Highlight === 'function';
@@ -409,22 +419,13 @@
   };
 
   /* --------------------------------------------------------------------
-     The voice.
-
-     Three things decide it, in this order: what the reader chose here last
-     time, then the preference list below -- the platform's best-sounding
-     English voices first -- then the browser's own default. The reader's
-     choice outranks everything, including a premium voice they have already
-     rejected once.
+     The fallback voice, for when the recording cannot be used: the preference
+     list below, the platform's best-sounding English voices first, and then
+     the browser's own default.
 
      getVoices() is empty on the first call in most browsers and fills in
      asynchronously, so this is run again from the voiceschanged listener
-     further down, where the player can be updated with it.
-
-     The list is also what the picker offers, which is why the novelty
-     voices are filtered here rather than at the control: the voice this
-     file reaches for on its own and the voices it will show a reader should
-     not be two different sets. ---------------------------------------- */
+     further down. ----------------------------------------------------- */
   let voice = null;
   /* Two voices by name ahead of the general order, since 2026-11-17. Zoe
      (Premium) is the default wherever it is installed: sorted by name
@@ -440,51 +441,21 @@
      sound effects rather than anything that can read four thousand words:
      Zarvox, Trinoids, a church organ, a sheep. Albert, Fred, Junior, Kathy
      and Ralph are the 1990s MacinTalk set, kept for compatibility and no
-     more listenable. Left in, a picker offers twenty of these above Zoe;
-     the default system voice on the machine this was written on was Albert.
+     more listenable. The default system voice on the machine this was written
+     on was Albert.
 
      A denylist and not a heuristic, because there is no signal to read: the
      good voices and the joke voices are both bare first names. If it ever
      strips a list down to nothing -- another platform, another set of names
-     -- everything is offered instead, below. */
+     -- everything is considered instead, below. */
   const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|fred|good news|jester|junior|kathy|organ|pipe organ|ralph|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|princess|bruce)\b/i;
 
-  const VOICE_KEY = 'adamhickey:read-aloud-voice';
-  const stored = (() => {
-    /* A private window, cleared site data, or a browser set to refuse
-       storage: all of these throw rather than return nothing. */
-    try { return localStorage.getItem(VOICE_KEY); } catch (e) { return null; }
-  })();
-  const remember = (name) => {
-    try { localStorage.setItem(VOICE_KEY, name); } catch (e) { /* not worth a word to the reader */ }
-  };
-
-  /* English voices worth offering, best first: the ones the preference list
-     names, in its order, then everything else alphabetically. */
-  const usable = () => {
-    const en = synth.getVoices().filter((v) => /^en(-|$)/i.test(v.lang));
-    let list = en.filter((v) => !NOVELTY.test(v.name));
-    if (list.length < 2) list = en;                 /* not a Mac; offer it all */
-    const rank = (v) => {
-      const i = WANTED.findIndex((w) => w.test(v.name));
-      return i < 0 ? WANTED.length : i;
-    };
-    return list.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
-  };
-
-  /* "Eddy (English (United States))" is the platform's label, not a label
-     for a control eleven rems wide. */
-  const label = (v) => v.name
-    .replace(/\(English \(United States\)\)/i, '(US)')
-    .replace(/\(English \(United Kingdom\)\)/i, '(UK)')
-    .replace(/\s+/g, ' ').trim();
-
   const pickVoice = () => {
-    const list = usable();
+    if (!synth) return;
+    const en = synth.getVoices().filter((v) => /^en(-|$)/i.test(v.lang));
+    const real = en.filter((v) => !NOVELTY.test(v.name));
+    const list = (real.length ? real : en).sort((a, b) => a.name.localeCompare(b.name));
     if (!list.length) return;
-    /* What the reader chose last time wins over anything this file prefers. */
-    const kept = stored && list.find((v) => v.name === stored);
-    if (kept) { voice = kept; return; }
     for (const want of WANTED) {
       const hit = list.find((v) => want.test(v.name));
       if (hit) { voice = hit; return; }
@@ -499,9 +470,8 @@
      Since 2026-12-15 a page can carry its own reading, made ahead of time in
      Adam's cloned voice by scripts/narrate.mjs: an audio file, and a JSON
      file holding every piece of text in it with the time each word starts.
-     Where there is one it is the default, and the browser's voices stay in
-     the picker behind it. Everything else here is the same either way: the
-     same pieces, the same marks, the same player.
+     Where there is one it is what plays. Everything else here is the same
+     either way: the same pieces, the same marks, the same player.
 
      IT IS PLAYED ONLY IF IT SAYS WHAT THE PAGE SAYS. Each piece on the page
      has to be found in the recording, in order and word for word, or the
@@ -511,9 +481,12 @@
      (a line hidden on a phone); that stretch is skipped. Whitespace is
      flattened on both sides, since re-wrapping the HTML changes nothing a
      listener hears, and words are matched by position for the same reason. */
-  const RECORDED = '\u0000recording';       /* no voice can be called this */
-  const SOURCE_KEY = 'adamhickey:read-aloud-source';
   let recording = null, useRecording = false, audio = null, frame = 0;
+
+  /* What the button and the player say. True from load on a page with a
+     recording, before its timings have arrived, so the button does not change
+     its words as the page settles; false once the recording is ruled out. */
+  let own = !!recordingAt;
 
   const flat = (t) => t.replace(/\s+/g, ' ').trim();
 
@@ -591,8 +564,12 @@
   const listen = document.createElement('button');
   listen.type = 'button';
   listen.className = 'ra-listen';
-  listen.innerHTML = SPEAKER + '<span>Listen to this page</span>';
   bar.appendChild(listen);
+
+  /* Adam, talking: drawn small on purpose, for the size it is shown at. The
+     label beside it says what it shows, so it is empty to a screen reader. */
+  const ME = '<img class="ra-me" src="' + new URL('img/site/adam-speaking.webp?v=1', tag ? tag.src : location.href).href +
+    '" width="40" height="40" alt="" decoding="async">';
 
   /* Under the dek, above the first section: the offer to listen belongs
      next to the sentence that says what the page is, not at the top of the
@@ -624,109 +601,43 @@
      inside the <p> the row is. */
   const h1 = main.querySelector('h1');
   if (!h1) return;
-  const row = main.querySelector('[data-read-aloud~="after"]');
-  if (row) {
-    row.appendChild(listen);
-  } else {
+  const offer = () => {
+    const row = main.querySelector('[data-read-aloud~="after"]');
+    if (row) { row.appendChild(listen); return; }
     let anchor = h1;
     if (anchor.nextElementSibling && anchor.nextElementSibling.tagName === 'P') {
       anchor = anchor.nextElementSibling;
     }
     anchor.insertAdjacentElement('afterend', bar);
-  }
+  };
+  if (synth) offer();
 
   const player = document.createElement('div');
   player.className = 'ra-player';
   player.setAttribute('role', 'group');
   player.setAttribute('aria-label', 'Read aloud controls');
   player.innerHTML =
-    /* Transport first and together, then the two settings, then where we
-       are. Voice went in between pause and stop at first, which put two
-       dropdowns through the middle of the transport and, on a phone where
-       the bar wraps, left Stop stranded on the second row away from Pause. */
+    /* Transport first and together, then the speed, then whose voice it is
+       and where we are. */
     '<button type="button" class="ra-btn ra-toggle">' + PAUSE + '<span class="ra-btn-label">Pause</span></button>' +
     '<button type="button" class="ra-btn ra-stop">' + STOP + '<span class="ra-btn-label">Stop</span></button>' +
     '<button type="button" class="ra-btn ra-rate" aria-label="Reading speed">1&times;</button>' +
-    '<select class="ra-voice" aria-label="Voice"></select>' +
+    '<span class="ra-voice"></span>' +
     '<span class="ra-count"></span>';
   document.body.appendChild(player);
 
   const toggle = player.querySelector('.ra-toggle');
   const rateBtn = player.querySelector('.ra-rate');
-  const voiceSel = player.querySelector('.ra-voice');
+  const whose = player.querySelector('.ra-voice');
   const stopBtn = player.querySelector('.ra-stop');
   const count = player.querySelector('.ra-count');
-
-  /* The select carries exactly one option until someone reaches for it: the
-     voice currently being used, so the control reads correctly without
-     holding a list. Filling it on first touch is what keeps the page's
-     element count the same on a machine with forty voices and on one with
-     none -- see the note in read-aloud.css. */
-  let filled = false;
-  const showCurrent = () => {
-    voiceSel.innerHTML = '';
-    const o = document.createElement('option');
-    o.value = useRecording ? RECORDED : voice ? voice.name : '';
-    o.textContent = useRecording ? recording.voice : voice ? label(voice) : 'System voice';
-    voiceSel.appendChild(o);
-    voiceSel.disabled = !voice && !recording;
-  };
-  const fill = () => {
-    const list = usable();
-    if (filled || !list.length) return;
-    filled = true;
-    voiceSel.innerHTML = '';
-    if (recording) {
-      const o = document.createElement('option');
-      o.value = RECORDED;
-      o.textContent = recording.voice;
-      o.selected = useRecording;
-      voiceSel.appendChild(o);
-    }
-    for (const v of list) {
-      const o = document.createElement('option');
-      o.value = v.name;
-      o.textContent = label(v);
-      if (!useRecording && voice && v.name === voice.name) o.selected = true;
-      voiceSel.appendChild(o);
-    }
-  };
-  showCurrent();
-  /* pointerdown fires before the platform opens the menu, and keydown covers
-     a reader who arrives by tab and presses a key rather than clicking. */
-  voiceSel.addEventListener('pointerdown', fill);
-  voiceSel.addEventListener('keydown', fill);
-  voiceSel.addEventListener('focus', fill);
-
-  voiceSel.addEventListener('change', () => {
-    const own = !!recording && voiceSel.value === RECORDED;
-    const chosen = usable().find((v) => v.name === voiceSel.value);
-    if (!own && !chosen) return;
-    if (audio) audio.pause();
-    useRecording = own;
-    if (chosen) { voice = chosen; remember(chosen.name); }
-    /* Kept apart from the voice's name: a browser voice picked before there
-       was a recording was not a choice against it. */
-    if (recording) {
-      try { localStorage.setItem(SOURCE_KEY, own ? 'recording' : 'browser'); } catch (e) { /* as above */ }
-    }
-    if (!playing) return;
-    /* Re-speak the piece being read, so the change can be heard against the
-       sentence that prompted it rather than at the start of the next one. */
-    restart();
-  });
 
   /* getVoices() is empty on the first call in most browsers and fills in
      asynchronously; on a machine that has just downloaded a voice it fills
      again. Re-pick only while nothing is being read, or the voice would
      change under a reader mid-sentence. */
-  if (typeof synth.addEventListener === 'function') {
-    synth.addEventListener('voiceschanged', () => {
-      if (playing) return;
-      filled = false;
-      pickVoice();
-      showCurrent();
-    });
+  if (synth && typeof synth.addEventListener === 'function') {
+    synth.addEventListener('voiceschanged', () => { if (!playing) pickVoice(); });
   }
 
   /* Idle, the player is invisible but still laid out, which is what lets
@@ -743,12 +654,20 @@
     count.textContent = segs.length ? (at + 1) + ' of ' + segs.length : '';
   };
 
+  /* The icon is replaced only when it changes: rewriting the whole button on
+     every press decodes the picture again, and it blinks. */
+  let icon = null;
   const setListen = (on) => {
-    listen.innerHTML = SPEAKER + '<span>' +
-      (on ? 'Stop reading' : 'Listen to this page') + '</span>';
+    const want = own ? ME : SPEAKER;
+    if (icon !== want) { listen.innerHTML = want + '<span></span>'; icon = want; }
+    listen.lastElementChild.textContent =
+      on ? 'Stop reading' : own ? 'Listen in my voice' : 'Listen to this page';
+    listen.classList.toggle('ra-listen--own', own);
     listen.setAttribute('aria-pressed', String(on));
+    /* It is a clone, so it says so. The browser's voice is named too, or a
+       reader promised Adam would hear a machine and not be told why. */
+    whose.textContent = own ? 'My voice (AI)' : 'Browser voice';
   };
-
   const setPaused = (paused) => {
     toggle.innerHTML = (paused ? PLAY : PAUSE) +
       '<span class="ra-btn-label">' + (paused ? 'Resume' : 'Pause') + '</span>';
@@ -801,36 +720,47 @@
      the piece it had reached. */
   const giveUp = () => {
     if (!useRecording) return;
-    useRecording = false;
-    recording = null;
-    filled = false;
-    showCurrent();
+    disown();
+    if (!synth) { stop(); listen.remove(); return; }
     if (playing) restart();
+  };
+  const disown = () => {
+    recording = null;
+    useRecording = own = false;
+    setListen(playing);
+  };
+
+  /* Made in the press itself, with a load(): Safari lets an element play later
+     without another press only if it was first loaded in answer to one, and a
+     press can arrive before the recording has (below). */
+  const ready = () => {
+    if (audio) return;
+    audio = new Audio();
+    audio.addEventListener('timeupdate', tick);
+    audio.addEventListener('ended', () => { if (playing && useRecording) stop(); });
+    audio.addEventListener('error', giveUp);
+    /* A headset or a lock screen pauses the file without asking this
+       script, so the button follows the audio rather than the press. */
+    audio.addEventListener('pause', () => {
+      if (!playing || !useRecording || audio.ended) return;
+      paused = true;
+      setPaused(true);
+    });
+    audio.addEventListener('play', () => {
+      if (!playing || !useRecording) return;
+      paused = false;
+      setPaused(false);
+      loop();
+    });
+    audio.load();
   };
 
   const playFrom = (n) => {
     at = n;
     wordAt = -1;
     report();
-    if (!audio) {
-      audio = new Audio(recording.audio);
-      audio.addEventListener('timeupdate', tick);
-      audio.addEventListener('ended', () => { if (playing && useRecording) stop(); });
-      audio.addEventListener('error', giveUp);
-      /* A headset or a lock screen pauses the file without asking this
-         script, so the button follows the audio rather than the press. */
-      audio.addEventListener('pause', () => {
-        if (!playing || !useRecording || audio.ended) return;
-        paused = true;
-        setPaused(true);
-      });
-      audio.addEventListener('play', () => {
-        if (!playing || !useRecording) return;
-        paused = false;
-        setPaused(false);
-        loop();
-      });
-    }
+    ready();
+    if (audio.src !== recording.audio) audio.src = recording.audio;
     audio.playbackRate = RATES[rateIx];
     audio.currentTime = segs[n].rec.from;
     const started = audio.play();
@@ -840,6 +770,7 @@
   const speakAt = (n, tries = 0) => {
     if (n >= segs.length) { stop(); return; }
     if (useRecording) { playFrom(n); return; }
+    if (!synth) { stop(); return; }
     at = n;
     report();
     const mine = run;
@@ -895,7 +826,7 @@
     }, SETTLE);
   };
 
-  /* Re-speak the piece being read, for a change of speed or voice. The
+  /* Re-speak the piece being read, for a change of speed. The
      synthesiser's own pause outlives cancel() in Chrome and Safari, so a
      reader who paused and then changed the speed had every later piece
      queued behind a pause nothing would lift; resume() clears it, and is
@@ -904,8 +835,8 @@
     const n = at;
     const token = ++run;
     clearGap();
-    synth.cancel();
-    synth.resume();
+    hush();
+    if (synth) synth.resume();
     paused = false;
     resumeAt = null;
     setPaused(false);
@@ -914,15 +845,15 @@
 
   const start = () => {
     run++;
-    synth.cancel();
+    hush();
     segs = build();
     if (!segs.length) return;
-    if (recording && !align(segs)) {
-      recording = null;
-      useRecording = false;
-      filled = false;
-      showCurrent();
-    }
+    if (recording && !align(segs)) disown();
+    /* Room for the widest the count will get, so the bar does not grow as it
+       passes 9 and 99. */
+    count.style.minWidth = '';
+    count.textContent = segs.length + ' of ' + segs.length;
+    count.style.minWidth = Math.ceil(count.getBoundingClientRect().width) + 'px';
     sawWords = false;
     root.classList.remove('ra-no-words');
     clearGap();
@@ -948,7 +879,7 @@
     clearGap();
     paused = false;
     resumeAt = null;
-    synth.cancel();
+    hush();
     if (audio) audio.pause();
     cancelAnimationFrame(frame);
     unmark();
@@ -963,7 +894,14 @@
   };
 
   setListen(false);
-  listen.addEventListener('click', () => { playing ? stop(true) : start(); });
+  listen.addEventListener('click', () => {
+    if (playing) { stop(true); return; }
+    if (recordingAt) ready();
+    /* Pressed before the timings arrived: wait for them rather than start in
+       the wrong voice, but not for long. */
+    if (arriving) { wanted = true; setTimeout(landed, 3000); return; }
+    start();
+  });
   stopBtn.addEventListener('click', () => stop(true));
 
   toggle.addEventListener('click', () => {
@@ -1006,24 +944,33 @@
   /* Speech outlives the document in Chrome and Safari: leave the page
      mid-sentence and the voice carries on over the next one. */
   window.addEventListener('pagehide', () => {
-    run++; playing = false; clearGap(); synth.cancel();
+    run++; playing = false; clearGap(); hush();
     if (audio) audio.pause();
   });
 
   /* The timings are fetched at load rather than at the press: a browser lets
      a page start sound only in direct answer to a press, and waiting on the
-     network first can lose that. The audio itself waits for the press. Until
-     this arrives, or if it never does, Listen is the browser's voice. */
+     network first can lose that. The audio itself waits for the press.
+
+     Whether the recording still says what the page says is settled here too,
+     so a page edited since it was recorded stops promising Adam's voice before
+     anyone presses. `landed` runs once, whichever way it goes. */
+  let arriving = !!recordingAt, wanted = false;
+  const landed = () => {
+    if (!arriving) return;
+    arriving = false;
+    if (recording && align(build())) {
+      useRecording = true;
+      if (!synth) offer();
+    } else {
+      disown();
+    }
+    if (wanted && (synth || useRecording)) start();
+  };
   if (recordingAt) {
     const url = new URL(recordingAt, location.href);
     fetch(url).then((r) => (r.ok ? r.json() : null)).then((j) => {
-      if (!j || playing) return;
-      recording = { ...j, audio: new URL(j.audio, url).href };
-      let source = null;
-      try { source = localStorage.getItem(SOURCE_KEY); } catch (e) { /* as above */ }
-      useRecording = source !== 'browser';
-      filled = false;
-      showCurrent();
-    }).catch(() => {});
+      if (j && arriving) recording = { ...j, audio: new URL(j.audio, url).href };
+    }).catch(() => {}).then(landed);
   }
 })();
