@@ -94,7 +94,7 @@
   <link rel="stylesheet" href="../read-aloud.css?v=7" />
   <link rel="stylesheet" href="../lab/try-lead.css?v=2" />
   <link rel="stylesheet" href="../workbench-still.css?v=3" />
-  <link rel="stylesheet" href="design-workbench.css?v=13" />
+  <link rel="stylesheet" href="design-workbench.css?v=14" />
   <script src="../site-nav.js?v=20260906a" defer></script>
   <script src="../reveal.js?v=1" defer></script>
   <script src="../read-aloud.js?v=9" data-recording="../audio/case-study/design-workbench.json" defer></script>
@@ -239,7 +239,7 @@
                what its four labels said; each version's screen is a card
                shorter. The homepage and the lab index keep the whole one. -->
           <figure class="dw-hero-fig" data-read-aloud="skip">
-          <a class="dw-watch" href="https://youtu.be/goxJLgXOcuY" data-video="goxJLgXOcuY" data-read-aloud="skip" aria-label="Watch the five-minute walkthrough">
+          <a class="dw-watch" href="https://youtu.be/goxJLgXOcuY" data-video="goxJLgXOcuY" data-video-title="Design Workbench: a five-minute walkthrough" data-read-aloud="skip" aria-label="Watch the five-minute walkthrough">
           <span class="dw-still explore-still--app" aria-hidden="true">
             <span class="app-top" aria-hidden="true"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect class="app-mark-tile" width="32" height="32" rx="7"/><g class="app-mark-line"><rect x="6" y="12.8" width="20" height="3.4" rx="1.2"/><path d="M9.6 16.2v9.2M22.4 16.2v9.2M9.6 21.6h12.8M12.4 8.2h7.2"/></g><circle class="app-mark-dot" cx="10.2" cy="8.2" r="1.6"/><circle class="app-mark-dot" cx="21.8" cy="8.2" r="1.6"/></svg><b class="app-word">Design Workbench</b><i class="app-tool"></i><i class="app-tool"></i></span>
             <span class="app-main">
@@ -476,34 +476,41 @@
           <li>Link it to Agent Review, which picks up where this stops: judging the change an agent sends back</li>
         </ul>
         <p>I&rsquo;m less sure about the form. Maybe this belongs inside the code editor, or in a browser panel. I&rsquo;m surer about the need: <strong>when three versions cost the same as one, somebody still has to know which one to keep.</strong></p>
-        <p class="build-hero-act"><a class="btn btn-primary" href="../lab/design-workbench/index.html#view=compare&amp;vs=classic%2Cfocus%2Csignal&amp;route=%2Fpayments%2FPAY-2041">Open the comparison</a></p>
+        <p class="build-hero-act"><a class="btn btn-primary" href="../lab/design-workbench/index.html#view=compare&amp;vs=classic%2Cfocus%2Csignal&amp;route=%2Fpayments%2FPAY-2041">Open the comparison</a>
+          <!-- THE FULL WALKTHROUGH, since 2026-12-15 (Adam): every part of the
+               Workbench, 18:38, unlisted on YouTube. It sits here and not in
+               the hero, which has the five-minute one. The narration skips it,
+               so the page's recording still matches. -->
+          <a class="btn btn-ghost" href="https://youtu.be/lObHP_E5Bt0" data-video="lObHP_E5Bt0" data-video-title="Design Workbench: the full walkthrough" data-read-aloud="skip">Watch the full walkthrough, 19 min</a></p>
       </div>
     </section>
 
     </main>
 
   <dialog class="dw-video" aria-label="Design Workbench: a five-minute walkthrough" data-read-aloud="skip">
-    <form method="dialog"><button class="btn btn-ghost dw-video-close">Close</button></form>
+    <form method="dialog"><button class="ah-lightbox-close" aria-label="Close the video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
     <div class="dw-video-frame"></div>
   </dialog>
   <script>
-    /* The walkthrough's dialog. The player is built on the press and removed
-       on close, which is also what stops the sound. */
+    /* One dialog for both walkthroughs, the five-minute and the full. The
+       player is built on the press and removed on close, which is also what
+       stops the sound. */
     (function () {
-      var link = document.querySelector('.dw-watch'), box = document.querySelector('.dw-video');
-      if (!link || !box || !box.showModal) return;
+      var links = document.querySelectorAll('a[data-video]'), box = document.querySelector('.dw-video');
+      if (!links.length || !box || !box.showModal) return;
       var frame = box.querySelector('.dw-video-frame');
-      link.addEventListener('click', function (e) {
+      links.forEach(function (link) { link.addEventListener('click', function (e) {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
         var f = document.createElement('iframe');
         f.src = 'https://www.youtube-nocookie.com/embed/' + link.dataset.video + '?autoplay=1&rel=0';
-        f.title = box.getAttribute('aria-label');
+        box.setAttribute('aria-label', link.dataset.videoTitle);
+        f.title = link.dataset.videoTitle;
         f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
         f.allowFullscreen = true;
         frame.appendChild(f);
         box.showModal();
-      });
+      }); });
       box.addEventListener('close', function () { frame.textContent = ''; });
       box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
     })();
