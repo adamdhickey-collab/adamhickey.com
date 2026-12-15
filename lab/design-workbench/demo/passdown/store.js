@@ -1,4 +1,4 @@
-/* store.js -- Larch's state and rules. The three design alternatives
+/* store.js -- Passdown's state and rules. The three design alternatives
    render from this one store, so a comparison between them is a comparison
    of design and never of data or rules.
 
@@ -130,7 +130,7 @@ export function createStore(initial = {}) {
       await wait(true);
     } catch {
       state.busy = null;
-      state.error = { id, verb, message: 'Larch could not reach the server, so nothing was saved. Your entries are still here.' };
+      state.error = { id, verb, message: 'Passdown could not reach the server, so nothing was saved. Your entries are still here.' };
       emit('submit.failed', { id, verb });
       notify();
       return { ok: false, failed: true };

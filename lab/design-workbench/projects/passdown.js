@@ -1,11 +1,11 @@
-/* larch.js -- the project file for Larch, the second sample product: a
-   shift handover for a utilities control room. This is everything Design
-   Workbench knows about it. Nothing in src/ names Larch, and Larch shares
-   no code with Alder.
+/* passdown.js -- the project file for Passdown, the sample product the
+   Workbench opens on: a shift handover for a utilities control room. This
+   is everything Design Workbench knows about it. Nothing in src/ names
+   Passdown, and Passdown shares no code with Alder, the first sample.
 
-   WHY A SECOND SAMPLE. Alder's three designs differ in where a warning
-   sits relative to the button it warns about, and most people who look at
-   them pick the same one. Larch is here for the other kind of comparison:
+   WHY THIS SAMPLE. Alder's three designs differ in where a warning sits
+   relative to the button it warns about, and most people who look at them
+   pick the same one. Passdown is here for the other kind of comparison:
    three designs that each lead with something defensible (the form, the
    person, the difference), each with a cost, where which one holds up
    depends on who is reading and what the last shift wrote. The scenarios
@@ -24,24 +24,24 @@ const DIFFERS = {
 };
 
 export default {
-  id: 'larch',
-  name: 'Larch handover',
+  id: 'passdown',
+  name: 'Passdown handovers',
   kind: 'Sample project',
-  summary: 'Larch is a made-up shift handover product for the utilities control room at a made-up manufacturer. Every person, pump, permit, and work order is synthetic.',
+  summary: 'Passdown is a made-up shift handover product for the utilities control room at a made-up manufacturer. Every person, pump, permit, and work order is synthetic.',
 
   app: {
-    document: { title: 'Larch', lang: 'en', styles: ['demo/larch/larch.css'], module: 'demo/larch/app.js' },
-    tokenPrefix: '--lr-',
+    document: { title: 'Passdown', lang: 'en', styles: ['demo/passdown/passdown.css'], module: 'demo/passdown/app.js' },
+    tokenPrefix: '--pd-',
   },
   home: '/',
 
   screens: [
-    { id: 'home', name: 'Home', route: '/', about: 'Where the incoming operator lands. Each alternative says in one line what it will lead with.', source: 'demo/larch/ui.js → home()' },
-    { id: 'handover', name: 'The handover', route: HANDOVER, about: 'What the night shift left: fourteen fields, the outgoing operator’s note, and the sign-off.', source: 'demo/larch/views/' },
-    { id: 'accept', name: 'Accept', route: HANDOVER + '/accept', about: 'Accepting a handover with a bypass still in place, which needs a confirmation first.', source: 'demo/larch/ui.js → decisionForm()' },
-    { id: 'ask', name: 'Ask a question', route: HANDOVER + '/ask', about: 'A question for the outgoing operator, sent before they leave.', source: 'demo/larch/ui.js → decisionForm()' },
-    { id: 'raise', name: 'Raise with the supervisor', route: HANDOVER + '/raise', about: 'Passing a concern to the shift supervisor, with a reason.', source: 'demo/larch/ui.js → decisionForm()' },
-    { id: 'accepted', name: 'Already accepted', route: '/handovers/H-1208-E', about: 'An earlier handover with its sign-off on it: status, who, and when.', source: 'demo/larch/ui.js → outcome()' },
+    { id: 'home', name: 'Home', route: '/', about: 'Where the incoming operator lands. Each alternative says in one line what it will lead with.', source: 'demo/passdown/ui.js → home()' },
+    { id: 'handover', name: 'The handover', route: HANDOVER, about: 'What the night shift left: fourteen fields, the outgoing operator’s note, and the sign-off.', source: 'demo/passdown/views/' },
+    { id: 'accept', name: 'Accept', route: HANDOVER + '/accept', about: 'Accepting a handover with a bypass still in place, which needs a confirmation first.', source: 'demo/passdown/ui.js → decisionForm()' },
+    { id: 'ask', name: 'Ask a question', route: HANDOVER + '/ask', about: 'A question for the outgoing operator, sent before they leave.', source: 'demo/passdown/ui.js → decisionForm()' },
+    { id: 'raise', name: 'Raise with the supervisor', route: HANDOVER + '/raise', about: 'Passing a concern to the shift supervisor, with a reason.', source: 'demo/passdown/ui.js → decisionForm()' },
+    { id: 'accepted', name: 'Already accepted', route: '/handovers/H-1208-E', about: 'An earlier handover with its sign-off on it: status, who, and when.', source: 'demo/passdown/ui.js → outcome()' },
   ],
 
   alternatives: [
@@ -50,21 +50,21 @@ export default {
       summary: 'A fixed form: the same fourteen fields in the same order every shift, with the sign-off at the end.',
       hypothesis: 'An operator trusts a handover that looks the same every shift. Every field is always there, a reader learns where each thing lives, and nothing is signed before all of it has been passed.',
       watch: 'What happens to something that has no field, and how much of a long form a reader in a hurry reads.',
-      source: 'demo/larch/views/checklist.js',
+      source: 'demo/passdown/views/checklist.js',
     },
     {
       id: 'note', letter: 'B', name: 'The note',
       summary: 'The outgoing operator’s own words lead. The sign-off follows them, and the shift log is underneath.',
       hypothesis: 'The person who ran the shift knows what matters about it. What they chose to write comes first, and the log is there for whoever wants to check.',
       watch: 'What the note leaves out, and what leads the page on a night when the note is one line.',
-      source: 'demo/larch/views/note.js',
+      source: 'demo/passdown/views/note.js',
     },
     {
       id: 'changes', letter: 'C', name: 'What changed',
       summary: 'What changed since this reader’s last shift leads, then the note. The rest is one press away.',
       hypothesis: 'A reader already knows the unit as they left it. Their attention belongs on what is different, so the product works that out for each reader.',
       watch: 'Where something nobody measured goes, and what “unchanged” hides from someone who has been away.',
-      source: 'demo/larch/views/changes.js',
+      source: 'demo/passdown/views/changes.js',
     },
   ],
 
@@ -173,8 +173,8 @@ export default {
 
   guidelines: {
     designSystem: [
-      'Use only the --lr-* custom properties declared in demo/larch/larch.css for color, type size, spacing, and radius. Do not add a literal value.',
-      'Build from the components in demo/larch/ui.js (button, status, entry, change, note, field, decisionForm, notice). Do not restyle one in place; add a variant if one is missing.',
+      'Use only the --pd-* custom properties declared in demo/passdown/passdown.css for color, type size, spacing, and radius. Do not add a literal value.',
+      'Build from the components in demo/passdown/ui.js (button, status, entry, change, note, field, decisionForm, notice). Do not restyle one in place; add a variant if one is missing.',
       'Sizes are in rem so the product scales with the root font size. Do not introduce px for text or spacing.',
       'A status or a change is an icon and words before it is a color.',
     ],
@@ -186,9 +186,9 @@ export default {
       'Nothing scrolls sideways at 320px wide or at 200 percent text size.',
     ],
     unchanged: [
-      'The rules in demo/larch/store.js (who may sign off, the bypass confirmation, what counts as changed, validation).',
+      'The rules in demo/passdown/store.js (who may sign off, the bypass confirmation, what counts as changed, validation).',
       'What an entry says: its text, and for a change, when it changed and what it was. Every design shows all of it.',
-      'The other design alternatives in demo/larch/views/.',
+      'The other design alternatives in demo/passdown/views/.',
       'The route addresses and the events the store emits, which the Workbench’s journeys depend on.',
     ],
   },
@@ -208,7 +208,7 @@ export default {
     ],
     task: {
       title: 'Try the task first.',
-      text: 'This is Larch, a made-up shift handover product. You are starting the day shift. The night shift heard a noise in a pump that no instrument shows. Read the handover and decide whether to take the unit.',
+      text: 'This is Passdown, a made-up shift handover product. You are starting the day shift. The night shift heard a noise in a pump that no instrument shows. Read the handover and decide whether to take the unit.',
       steps: [
         { title: 'Open the handover', text: 'This is design A, The checklist. Open the handover that is waiting for you.' },
         { title: 'Read it before you sign off', text: 'Fourteen fields, the same every shift. Find the noise, then find what else the form says about that pump. Would an operator with five minutes connect the two?' },

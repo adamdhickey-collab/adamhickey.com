@@ -13,7 +13,7 @@ when creating software is no longer the bottleneck?**
 This is an independently developed, experimental product. It has not been
 tested with designers other than its author, and nothing here claims
 otherwise. The product it opens on is fictional and runs on synthetic data:
-Larch, a shift handover for a control room. Alder, a payment approvals
+Passdown, a shift handover for a control room. Alder, a payment approvals
 application, was the first sample and is still opened by name.
 
 ## What it does
@@ -94,9 +94,9 @@ src/                  the Workbench. Nothing in here names a product
   pages.js  tour.js     overview, tokens, and decisions; the guided tour
   client.js             the one file an application imports
 projects/index.js     the projects the Workbench can open, by name
-projects/larch.js     a project file: everything the Workbench knows
+projects/passdown.js     a project file: everything the Workbench knows
 projects/alder.js     the first sample's project file
-demo/larch/           the sample product, three alternatives on one store
+demo/passdown/           the sample product, three alternatives on one store
 demo/alder/           the first sample product, built the same way
 tests/                the suite, and a second application it drives
 ```
@@ -114,13 +114,13 @@ Three parts, and each can be replaced without touching the other two:
 
 ## The sample products
 
-**Larch** is a shift handover for a utilities control room, and it opens at
+**Passdown** is a shift handover for a utilities control room, and it opens at
 the plain address. The night shift heard a noise in a pump that no instrument
 shows, and a trip on the same pump is bypassed. The form has a field for the
 bypass and none for the noise. Its three designs each lead with something
 different: the fixed form, the outgoing operator's own note, or what changed
 since this reader was last on the unit. Each has a cost, and which one holds
-up depends on who is reading and what the last shift wrote, so Larch's
+up depends on who is reading and what the last shift wrote, so Passdown's
 scenarios change those: a reader back after eleven days, a one-line note, a
 busy night.
 
@@ -244,7 +244,7 @@ things are, what is shown first, what is one press away, and where the
 decision sits. They do not differ in what a reviewer can find out. Alder's
 suite holds that for the flagged payment: all three give the bank change,
 both account numbers, what to confirm, the record, and the same three
-decisions under the same rule. Larch's holds it for every entry in the
+decisions under the same rule. Passdown's holds it for every entry in the
 handover, the whole note, and the sign-off, in five scenarios.
 
 A comparison asks the project's own questions before any general rating. They
@@ -272,7 +272,7 @@ the project's scenarios (`example.preset`).
 
 `review.focus` names a screen a comparison is about, and what to `find` on it:
 one `{ name, selector }` or a list of them. Each pane then says, for each,
-whether it is in view or further down. Larch names two, a noise and a bypass,
+whether it is in view or further down. Passdown names two, a noise and a bypass,
 because its question is whether a reader meets both.
 
 **What Sync mirrors.** Navigation, and actions the application reports through
@@ -375,9 +375,9 @@ judgment, and are never added up. A total would look like evidence.
   phone's browser, or a screen reader.
 - Accessibility checks and the token list need the application on the same
   origin.
-- The component list comes from the application. Alder and Larch each write
+- The component list comes from the application. Alder and Passdown each write
   their own; there is no scan of source code.
-- Alder and Larch are demonstrations. Their data resets on reload and their
+- Alder and Passdown are demonstrations. Their data resets on reload and their
   network is simulated.
 
 ## Roadmap

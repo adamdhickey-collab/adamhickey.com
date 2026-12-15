@@ -19,9 +19,9 @@ function detail(ctx) {
   const h = ctx.store.byId(ctx.route.id);
   if (!h) return missing(ctx.route.id);
   return `${head(ctx, h)}${outcome(h)}
-    <section class="lr-section" aria-labelledby="said"><h2 id="said">From ${esc(h.from)}</h2>${note(h)}</section>
+    <section class="pd-section" aria-labelledby="said"><h2 id="said">From ${esc(h.from)}</h2>${note(h)}</section>
     ${decision(ctx, h)}
-    <div class="lr-log"><h2 class="lr-log-title">The shift log</h2>${sections(ctx, h, { pick: (f) => f.id !== 'other' })}</div>`;
+    <div class="pd-log"><h2 class="pd-log-title">The shift log</h2>${sections(ctx, h, { pick: (f) => f.id !== 'other' })}</div>`;
 }
 
 /* The first sentence of the note, for the card on Home. */
@@ -30,8 +30,8 @@ const opening = (h) => { const text = h.note[0]?.text || ''; const end = text.se
 export function render(ctx) {
   const { state, route } = ctx;
   let body;
-  if (state.load === 'failed') body = '<div class="lr-head"><h1 tabindex="-1" data-main>Start of shift</h1></div>' + loadFailed();
-  else if (state.load !== 'ready') body = '<div class="lr-head"><h1 tabindex="-1" data-main>Start of shift</h1></div>' + loading(4);
+  if (state.load === 'failed') body = '<div class="pd-head"><h1 tabindex="-1" data-main>Start of shift</h1></div>' + loadFailed();
+  else if (state.load !== 'ready') body = '<div class="pd-head"><h1 tabindex="-1" data-main>Start of shift</h1></div>' + loading(4);
   else body = route.name === 'home' ? home(ctx, { title: 'Start of shift', intro: INTRO, teaser: (h) => `“${esc(opening(h))}”` }) : detail(ctx);
-  return `<div class="lr-app lr-notefirst">${header(ctx)}<main class="lr-main">${body}</main>${notice(state)}</div>`;
+  return `<div class="pd-app pd-notefirst">${header(ctx)}<main class="pd-main">${body}</main>${notice(state)}</div>`;
 }

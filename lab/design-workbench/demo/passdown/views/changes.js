@@ -17,7 +17,7 @@
 
 import { esc, header, notice, loading, loadFailed, home, missing, head, outcome, note, change, sections, decision, day } from '../ui.js';
 
-const INTRO = 'Larch compares the unit now with how it was on your last shift and lists what is different, in the form’s usual order. Everything that stayed the same is under the sign-off.';
+const INTRO = 'Passdown compares the unit now with how it was on your last shift and lists what is different, in the form’s usual order. Everything that stayed the same is under the sign-off.';
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -28,12 +28,12 @@ function detail(ctx) {
   const changes = store.changed(h), same = store.settled(h);
   const quiet = (f) => !h.entries.some((e) => e.field === f.id);
   return `${head(ctx, h)}${outcome(h)}
-    <section class="lr-section" aria-labelledby="chg"><h2 id="chg">Changed since your last shift <span class="lr-quiet">${changes.length}</span></h2>
-      ${changes.length ? `<ol class="lr-changes">${changes.map((e) => change(ctx, e)).join('')}</ol>` : '<p class="lr-none">Nothing in the log has changed since your last shift.</p>'}
+    <section class="pd-section" aria-labelledby="chg"><h2 id="chg">Changed since your last shift <span class="pd-quiet">${changes.length}</span></h2>
+      ${changes.length ? `<ol class="pd-changes">${changes.map((e) => change(ctx, e)).join('')}</ol>` : '<p class="pd-none">Nothing in the log has changed since your last shift.</p>'}
     </section>
-    <section class="lr-section" aria-labelledby="said"><h2 id="said">Note from ${esc(h.from)}</h2>${note(h)}</section>
+    <section class="pd-section" aria-labelledby="said"><h2 id="said">Note from ${esc(h.from)}</h2>${note(h)}</section>
     ${decision(ctx, h)}
-    <details class="lr-more" data-keep="same"${ctx.ui.open.same ? ' open' : ''}><summary data-fk="more">Unchanged since ${day(store.lastSeen())} <span class="lr-quiet">${count(same.length, 'entry', 'entries')}</span></summary>
+    <details class="pd-more" data-keep="same"${ctx.ui.open.same ? ' open' : ''}><summary data-fk="more">Unchanged since ${day(store.lastSeen())} <span class="pd-quiet">${count(same.length, 'entry', 'entries')}</span></summary>
       ${sections(ctx, h, { pick: (f) => f.id !== 'other' && (quiet(f) || same.some((e) => e.field === f.id)), rowsFor: (f) => same.filter((e) => e.field === f.id) })}
     </details>`;
 }
@@ -41,8 +41,8 @@ function detail(ctx) {
 export function render(ctx) {
   const { state, route, store } = ctx;
   let body;
-  if (state.load === 'failed') body = '<div class="lr-head"><h1 tabindex="-1" data-main>Since your last shift</h1></div>' + loadFailed();
-  else if (state.load !== 'ready') body = '<div class="lr-head"><h1 tabindex="-1" data-main>Since your last shift</h1></div>' + loading(5);
+  if (state.load === 'failed') body = '<div class="pd-head"><h1 tabindex="-1" data-main>Since your last shift</h1></div>' + loadFailed();
+  else if (state.load !== 'ready') body = '<div class="pd-head"><h1 tabindex="-1" data-main>Since your last shift</h1></div>' + loading(5);
   else body = route.name === 'home' ? home(ctx, { title: 'Since your last shift', intro: INTRO, teaser: (h) => `${count(store.changed(h).length, 'change', 'changes')} since your last shift, ${day(store.lastSeen())}.` }) : detail(ctx);
-  return `<div class="lr-app lr-changesfirst">${header(ctx)}<main class="lr-main">${body}</main>${notice(state)}</div>`;
+  return `<div class="pd-app pd-changesfirst">${header(ctx)}<main class="pd-main">${body}</main>${notice(state)}</div>`;
 }

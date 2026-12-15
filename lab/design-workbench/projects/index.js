@@ -2,7 +2,7 @@
    plain address opens. Any other is opened by name, in the address:
    ?project=alder.
 
-   Larch, the shift handover, is the sample the Workbench shows. Alder, the
+   Passdown, the shift handover, is the sample the Workbench shows. Alder, the
    payment approvals product, was the first sample and is kept by name: the
    suite drives the Workbench through it, and pages written about it open it.
 
@@ -12,7 +12,7 @@
    To add a project, write its file beside this one and give it a line here
    and a line in the import map in index.html. */
 
-import larch from './larch.js';
+import passdown from './passdown.js';
 import alder from './alder.js';
 
-export const PROJECTS = [larch, alder];
+export const PROJECTS = [passdown, alder];

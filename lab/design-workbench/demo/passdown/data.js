@@ -1,4 +1,4 @@
-/* data.js -- Larch's fixtures. Larch is a made-up shift handover product
+/* data.js -- Passdown's fixtures. Passdown is a made-up shift handover product
    for the utilities control room at Halden Manufacturing, the same made-up
    company Alder's payments belong to. Every person, pump, permit, and work
    order below is synthetic. Nothing here is a client's data, and nothing
@@ -26,11 +26,11 @@
 export const NOW = '2026-12-09T06:00';
 
 export const USERS = {
-  operator: { id: 'u-ana', name: 'Ana Kovac', title: 'Utilities operator, day shift', role: 'operator' },
-  viewer: { id: 'u-will', name: 'Will Hart', title: 'Process engineer', role: 'viewer' },
+  operator: { id: 'u-nora', name: 'Nora Castillo', title: 'Utilities operator, day shift', role: 'operator' },
+  viewer: { id: 'u-paul', name: 'Paul Decker', title: 'Process engineer', role: 'viewer' },
 };
 
-export const SUPERVISOR = 'Rosa Delgado, shift supervisor';
+export const SUPERVISOR = 'Grace Adeyemi, shift supervisor';
 
 /* When each reader was last on the unit. */
 export const LAST_SEEN = { regular: '2026-12-08T14:00', away: '2026-11-28T14:00', new: '2026-12-08T14:00', restricted: '2026-12-08T14:00' };
@@ -171,10 +171,10 @@ const ROUTINE = [{ text: 'Quiet shift. Nothing to add to the log.' }];
 /* Earlier handovers are the same unit at an earlier hour: the entries that
    were already true when each was sent, and a note that says little. */
 const EARLIER = [
-  { id: 'H-1208-E', shift: 'Evening', from: 'Chidi Okeke', sentAt: '2026-12-08T21:50', acceptedBy: 'Ben Tran', acceptedAt: '2026-12-08T21:58' },
-  { id: 'H-1208-D', shift: 'Day', from: 'Ana Kovac', sentAt: '2026-12-08T13:50', acceptedBy: 'Chidi Okeke', acceptedAt: '2026-12-08T13:57' },
-  { id: 'H-1208-N', shift: 'Night', from: 'Ben Tran', sentAt: '2026-12-08T05:48', acceptedBy: 'Ana Kovac', acceptedAt: '2026-12-08T05:56' },
-  { id: 'H-1207-E', shift: 'Evening', from: 'Chidi Okeke', sentAt: '2026-12-07T21:52', acceptedBy: 'Ben Tran', acceptedAt: '2026-12-07T21:59' },
+  { id: 'H-1208-E', shift: 'Evening', from: 'Dev Malhotra', sentAt: '2026-12-08T21:50', acceptedBy: 'Owen Burke', acceptedAt: '2026-12-08T21:58' },
+  { id: 'H-1208-D', shift: 'Day', from: 'Nora Castillo', sentAt: '2026-12-08T13:50', acceptedBy: 'Dev Malhotra', acceptedAt: '2026-12-08T13:57' },
+  { id: 'H-1208-N', shift: 'Night', from: 'Owen Burke', sentAt: '2026-12-08T05:48', acceptedBy: 'Nora Castillo', acceptedAt: '2026-12-08T05:56' },
+  { id: 'H-1207-E', shift: 'Evening', from: 'Dev Malhotra', sentAt: '2026-12-07T21:52', acceptedBy: 'Owen Burke', acceptedAt: '2026-12-07T21:59' },
 ];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -190,7 +190,7 @@ export const CURRENT = 'H-1209-N';
 export function dataset({ shift = 'typical', note = 'full' } = {}) {
   const clone = (rows) => rows.map((e) => ({ ...e }));
   const current = {
-    id: CURRENT, unit: 'Utilities', shift: 'Night', from: 'Ben Tran', fromTitle: 'Utilities operator, night shift', sentAt: '2026-12-09T05:50',
+    id: CURRENT, unit: 'Utilities', shift: 'Night', from: 'Owen Burke', fromTitle: 'Utilities operator, night shift', sentAt: '2026-12-09T05:50',
     status: shift === 'empty' ? 'accepted' : 'waiting',
     entries: clone(shift === 'busy' ? [...UNIT, ...BUSY] : UNIT),
     note: clone(NOTES[note] || NOTES.full),

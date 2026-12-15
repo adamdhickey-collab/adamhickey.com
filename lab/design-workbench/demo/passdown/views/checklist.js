@@ -22,14 +22,14 @@ function detail(ctx) {
   if (!h) return missing(ctx.route.id);
   return `${head(ctx, h)}${outcome(h)}
     ${sections(ctx, h)}
-    <section class="lr-section lr-signoff" aria-labelledby="signoff"><h2 id="signoff">Sign-off</h2>${decision(ctx, h)}</section>`;
+    <section class="pd-section pd-signoff" aria-labelledby="signoff"><h2 id="signoff">Sign-off</h2>${decision(ctx, h)}</section>`;
 }
 
 export function render(ctx) {
   const { state, route } = ctx;
   let body;
-  if (state.load === 'failed') body = '<div class="lr-head"><h1 tabindex="-1" data-main>Shift log</h1></div>' + loadFailed();
-  else if (state.load !== 'ready') body = '<div class="lr-head"><h1 tabindex="-1" data-main>Shift log</h1></div>' + loading(7);
+  if (state.load === 'failed') body = '<div class="pd-head"><h1 tabindex="-1" data-main>Shift log</h1></div>' + loadFailed();
+  else if (state.load !== 'ready') body = '<div class="pd-head"><h1 tabindex="-1" data-main>Shift log</h1></div>' + loading(7);
   else body = route.name === 'home' ? home(ctx, { title: 'Shift log', intro: INTRO, teaser: () => 'Fourteen fields, the same as every shift.' }) : detail(ctx);
-  return `<div class="lr-app lr-checklist">${header(ctx)}<main class="lr-main">${body}</main>${notice(state)}</div>`;
+  return `<div class="pd-app pd-checklist">${header(ctx)}<main class="pd-main">${body}</main>${notice(state)}</div>`;
 }

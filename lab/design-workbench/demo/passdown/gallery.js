@@ -1,4 +1,4 @@
-/* gallery.js -- Larch's components, one at a time, for the Workbench's
+/* gallery.js -- Passdown's components, one at a time, for the Workbench's
    Components view. Each entry names its properties so the inspector can
    draw a control for each; render() uses the same functions the product's
    screens use, so what is shown here is the component and not a copy. */
@@ -14,9 +14,9 @@ const NOTES = Object.fromEntries(['full', 'brief', 'long'].map((kind) => [kind, 
 
 export const COMPONENTS = [
   {
-    id: 'button', name: 'Button', source: 'demo/larch/ui.js → button()',
+    id: 'button', name: 'Button', source: 'demo/passdown/ui.js → button()',
     about: 'One primary action a group. A busy button keeps its place and says it is saving.',
-    tokens: ['--lr-accent', '--lr-on-accent', '--lr-line-strong', '--lr-radius'],
+    tokens: ['--pd-accent', '--pd-on-accent', '--pd-line-strong', '--pd-radius'],
     props: {
       label: { type: 'text', value: 'Accept the handover' },
       variant: { type: 'select', options: ['primary', 'secondary', 'quiet'], value: 'primary' },
@@ -27,54 +27,54 @@ export const COMPONENTS = [
     render: (p) => button({ label: p.label, variant: p.variant, icon: p.icon === 'none' ? null : p.icon, busy: p.busy, disabled: p.disabled }),
   },
   {
-    id: 'status', name: 'Status', source: 'demo/larch/ui.js → status()',
+    id: 'status', name: 'Status', source: 'demo/passdown/ui.js → status()',
     about: 'An icon and words before a color, so the status survives grayscale and a screen reader.',
-    tokens: ['--lr-ok', '--lr-accent', '--lr-muted'],
+    tokens: ['--pd-ok', '--pd-accent', '--pd-muted'],
     props: { status: { type: 'select', options: ['waiting', 'accepted', 'asked', 'raised'], value: 'waiting' } },
     render: (p) => status(p.status),
   },
   {
-    id: 'entry', name: 'Log entry', source: 'demo/larch/ui.js → entry()',
+    id: 'entry', name: 'Log entry', source: 'demo/passdown/ui.js → entry()',
     about: 'What was written in a field. When it is a change for the person reading, it says when it changed and what was true before.',
-    tokens: ['--lr-change', '--lr-ink', '--lr-line'],
+    tokens: ['--pd-change', '--pd-ink', '--pd-line'],
     props: { changed: { type: 'boolean', value: true }, was: { type: 'boolean', value: true } },
     render: (p) => {
       const e = sample.state.handovers[0].entries.find((x) => x.bypass);
-      return `<ul class="lr-entries">${entry({ store: { isChange: () => p.changed } }, { ...e, was: p.was ? e.was : undefined })}</ul>`;
+      return `<ul class="pd-entries">${entry({ store: { isChange: () => p.changed } }, { ...e, was: p.was ? e.was : undefined })}</ul>`;
     },
   },
   {
-    id: 'note', name: 'Operator’s note', source: 'demo/larch/ui.js → note()',
+    id: 'note', name: 'Operator’s note', source: 'demo/passdown/ui.js → note()',
     about: 'The outgoing operator’s own words, with who wrote them and when. Plain sets them like any other entry.',
-    tokens: ['--lr-note-bg', '--lr-ink', '--lr-muted'],
+    tokens: ['--pd-note-bg', '--pd-ink', '--pd-muted'],
     props: { note: { type: 'select', options: ['full', 'brief', 'long'], value: 'full' }, plain: { type: 'boolean', value: false } },
     render: (p) => note(NOTES[p.note], { plain: p.plain }),
   },
   {
-    id: 'decision-form', name: 'Sign-off form', source: 'demo/larch/ui.js → decisionForm()',
+    id: 'decision-form', name: 'Sign-off form', source: 'demo/passdown/ui.js → decisionForm()',
     about: 'One form for accept, ask, and raise. A failed save keeps what was typed.',
-    tokens: ['--lr-surface', '--lr-line-strong', '--lr-danger', '--lr-focus'],
+    tokens: ['--pd-surface', '--pd-line-strong', '--pd-danger', '--pd-focus'],
     props: {
       verb: { type: 'select', options: ['accept', 'ask', 'raise'], value: 'accept' },
       errors: { type: 'boolean', value: false },
       saveFailed: { type: 'boolean', value: false },
     },
     render: (p) => {
-      const state = { ...sample.state, busy: null, error: p.saveFailed ? { id: CURRENT, message: 'Larch could not reach the server, so nothing was saved. Your entries are still here.' } : null };
+      const state = { ...sample.state, busy: null, error: p.saveFailed ? { id: CURRENT, message: 'Passdown could not reach the server, so nothing was saved. Your entries are still here.' } : null };
       return decisionForm({ store: sample, state, draft: { errors: p.errors ? sample.validate(p.verb, CURRENT, {}) : {} } }, p.verb, sample.byId(CURRENT), { cancelHref: '#/~component/decision-form' });
     },
   },
   {
-    id: 'notice', name: 'Confirmation', source: 'demo/larch/ui.js → notice()',
+    id: 'notice', name: 'Confirmation', source: 'demo/passdown/ui.js → notice()',
     about: 'Says what just happened without taking focus, and offers Undo while it still applies.',
-    tokens: ['--lr-ink', '--lr-surface'],
+    tokens: ['--pd-ink', '--pd-surface'],
     props: { text: { type: 'text', value: 'Accepted H-1209-N. You have the unit.' }, undo: { type: 'boolean', value: true } },
     render: (p) => notice({ notice: { text: p.text, undo: p.undo }, last: p.undo ? {} : null }),
   },
   {
-    id: 'state', name: 'Empty, loading, and error states', source: 'demo/larch/ui.js',
+    id: 'state', name: 'Empty, loading, and error states', source: 'demo/passdown/ui.js',
     about: 'What the page shows when it has nothing to show, and what the person can do next.',
-    tokens: ['--lr-muted', '--lr-line'],
+    tokens: ['--pd-muted', '--pd-line'],
     props: { kind: { type: 'select', options: ['empty', 'loading', 'failed', 'restricted'], value: 'empty' } },
     render: (p) => ({ empty: emptyHome, loading: () => loading(4), failed: loadFailed, restricted: () => restricted('Your role can read handovers but not accept them. The incoming operator accepts.') }[p.kind]()),
   },
@@ -85,5 +85,5 @@ export const manifest = () => COMPONENTS.map(({ render, ...rest }) => rest);
 export function renderComponent(id, props = {}) {
   const c = COMPONENTS.find((x) => x.id === id) || COMPONENTS[0];
   const values = Object.fromEntries(Object.entries(c.props).map(([k, def]) => [k, props[k] ?? def.value]));
-  return `<div class="lr-app lr-gallery"><main class="lr-main"><h1 class="lr-visually-hidden" tabindex="-1" data-main>${c.name}</h1><div class="lr-specimen">${c.render(values)}</div></main></div>`;
+  return `<div class="pd-app pd-gallery"><main class="pd-main"><h1 class="pd-visually-hidden" tabindex="-1" data-main>${c.name}</h1><div class="pd-specimen">${c.render(values)}</div></main></div>`;
 }

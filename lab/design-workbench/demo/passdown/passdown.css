@@ -1,0 +1,277 @@
+/* passdown.css -- Passdown, the second demonstration product. A made-up shift
+ * handover app with its own identity, deliberately not the Workbench's,
+ * not the portfolio's, and not Alder's: green-gray neutrals, one teal
+ * accent, the system font, and a paper ground for a person's own words.
+ * It is here to be looked at through the Workbench.
+ *
+ * TOKENS FIRST. Every color, size, space, and radius below is an --pd-*
+ * token declared once for light and once for dark. The Workbench reads
+ * these declarations to draw its Design tokens view, so this block is the
+ * product's token source and not a copy of one.
+ *
+ * SIZED IN REM, so the "increased text size" scenario, which raises the
+ * root font size, scales the product the way browser zoom would.
+ *
+ * MEASURED RATIOS, WCAG 2 contrast, light then dark:
+ *   ink on surface         16.7   14.5
+ *   ink on canvas          15.2   15.9
+ *   ink on note-bg         14.8   14.1
+ *   ink on accent-soft     14.2   12.0
+ *   muted on surface        6.4    7.3
+ *   muted on canvas         5.8    8.0
+ *   muted on note-bg        5.6    7.1
+ *   accent on surface       6.9    9.2
+ *   accent on canvas        6.3   10.1
+ *   accent on accent-soft   5.9    7.7
+ *   on-accent on accent     6.9   10.1
+ *   on-accent on hover      9.8   11.7
+ *   danger on surface       6.5    7.4
+ *   change on surface       7.5   10.9
+ *   ok on surface           6.5    9.5
+ *   line-strong on surface  4.0    4.6   (a control's boundary owes 3:1)
+ */
+:root {
+  --pd-canvas: #f3f5f4;
+  --pd-surface: #ffffff;
+  --pd-ink: #17201d;
+  --pd-muted: #56625e;
+  --pd-line: #d6dcd9;
+  --pd-line-strong: #75827d;
+  --pd-accent: #0d6657;
+  --pd-accent-hover: #094d42;
+  --pd-on-accent: #ffffff;
+  --pd-accent-soft: #e2f0ec;
+  --pd-danger: #b3261e;
+  --pd-change: #7a4a00;
+  --pd-note-bg: #f6f1e4;
+  --pd-ok: #1d6b3a;
+  --pd-focus: #0d6657;
+  --pd-skeleton: #e1e6e4;
+
+  --pd-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --pd-text-xs: 0.75rem;
+  --pd-text-sm: 0.875rem;
+  --pd-text-md: 1rem;
+  --pd-text-lg: 1.25rem;
+  --pd-text-2xl: 1.75rem;
+
+  --pd-space-1: 0.25rem;
+  --pd-space-2: 0.5rem;
+  --pd-space-3: 0.75rem;
+  --pd-space-4: 1rem;
+  --pd-space-5: 1.5rem;
+  --pd-space-6: 2rem;
+
+  --pd-radius: 4px;
+  --pd-control: 2.5rem;
+  --pd-measure: 44rem;
+  --pd-measure-label: 15rem;
+}
+[data-theme="dark"] {
+  --pd-canvas: #0f1413;
+  --pd-surface: #171e1c;
+  --pd-ink: #e9eeec;
+  --pd-muted: #a1ada8;
+  --pd-line: #2b3532;
+  --pd-line-strong: #7b8884;
+  --pd-accent: #6fd0bd;
+  --pd-accent-hover: #8fdccc;
+  --pd-on-accent: #0c1513;
+  --pd-accent-soft: #17302b;
+  --pd-danger: #ff8a80;
+  --pd-change: #ffc66d;
+  --pd-note-bg: #211f17;
+  --pd-ok: #7fd49b;
+  --pd-focus: #6fd0bd;
+  --pd-skeleton: #232b29;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+body { margin: 0; background: var(--pd-canvas); color: var(--pd-ink); font-family: var(--pd-font); font-size: var(--pd-text-md); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote, fieldset, legend { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+a { color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--pd-focus); outline-offset: 2px; }
+[data-main]:focus-visible, [data-form-title]:focus-visible { outline: none; }
+.pd-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pd-quiet { color: var(--pd-muted); font-weight: 400; }
+.pd-icon { width: 1.125em; height: 1.125em; flex: none; }
+.pd-link { color: var(--pd-accent); text-decoration: underline; text-underline-offset: 0.18em; }
+.pd-link:hover { color: var(--pd-accent-hover); }
+
+/* ---------- Frame ---------- */
+.pd-app { min-height: 100vh; display: flex; flex-direction: column; }
+.pd-top { display: flex; align-items: center; gap: var(--pd-space-5); min-height: 3.5rem; padding: var(--pd-space-2) var(--pd-space-5); background: var(--pd-surface); border-bottom: 1px solid var(--pd-line); flex-wrap: wrap; }
+.pd-brand { display: inline-flex; align-items: center; gap: var(--pd-space-2); font-weight: 700; font-size: var(--pd-text-md); text-decoration: none; min-height: var(--pd-control); }
+.pd-brand svg { width: 1.375rem; height: 1.375rem; color: var(--pd-accent); }
+.pd-nav { display: flex; flex-wrap: wrap; gap: var(--pd-space-1); flex: 1 1 auto; min-width: 0; }
+.pd-nav a { display: inline-flex; align-items: center; min-height: var(--pd-control); padding: 0 var(--pd-space-3); border-radius: var(--pd-radius); font-size: var(--pd-text-sm); font-weight: 500; text-decoration: none; color: var(--pd-muted); white-space: nowrap; }
+.pd-nav a:hover { color: var(--pd-ink); background: var(--pd-canvas); }
+.pd-nav a[aria-current] { color: var(--pd-ink); background: var(--pd-accent-soft); }
+.pd-user { display: flex; flex-direction: column; align-items: flex-end; font-size: var(--pd-text-sm); font-weight: 600; line-height: 1.3; }
+.pd-user .pd-quiet { font-size: var(--pd-text-xs); }
+.pd-main { flex: 1; width: 100%; max-width: 56rem; margin: 0 auto; padding: var(--pd-space-5); display: flex; flex-direction: column; gap: var(--pd-space-5); }
+.pd-head { display: flex; flex-direction: column; gap: var(--pd-space-1); min-width: 0; }
+.pd-head h1 { font-size: var(--pd-text-2xl); line-height: 1.2; font-weight: 650; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.pd-sub { color: var(--pd-muted); font-size: var(--pd-text-sm); display: flex; flex-wrap: wrap; align-items: center; gap: var(--pd-space-1) var(--pd-space-3); }
+.pd-crumb, .pd-since { font-size: var(--pd-text-sm); color: var(--pd-muted); }
+/* The line under the heading belongs to it, so it gives back most of the
+   gap the page puts between blocks. */
+.pd-since { margin-top: calc(var(--pd-space-3) - var(--pd-space-5)); }
+.pd-section { display: flex; flex-direction: column; gap: var(--pd-space-3); min-width: 0; }
+.pd-section > h2, .pd-more summary { font-size: var(--pd-text-md); font-weight: 650; }
+.pd-section > h2 .pd-quiet { margin-left: var(--pd-space-1); }
+
+/* ---------- Buttons ---------- */
+.pd-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--pd-space-2); min-height: var(--pd-control); padding: 0 var(--pd-space-4); border: 1px solid transparent; border-radius: var(--pd-radius); font-size: var(--pd-text-sm); font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; background: none; }
+.pd-btn--primary { background: var(--pd-accent); color: var(--pd-on-accent); }
+.pd-btn--primary:hover { background: var(--pd-accent-hover); }
+.pd-btn--secondary { background: var(--pd-surface); border-color: var(--pd-line-strong); color: var(--pd-ink); }
+.pd-btn--secondary:hover { background: var(--pd-canvas); }
+.pd-btn--quiet { color: var(--pd-accent); padding: 0 var(--pd-space-3); }
+.pd-btn--quiet:hover { background: var(--pd-accent-soft); }
+.pd-btn:disabled, .pd-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+@media (pointer: coarse) { :root { --pd-control: 2.75rem; } }
+
+/* ---------- Status ---------- */
+.pd-status { display: inline-flex; align-items: center; gap: 0.375rem; font-size: var(--pd-text-sm); font-weight: 600; color: var(--pd-muted); white-space: nowrap; }
+.pd-status[data-status="accepted"] { color: var(--pd-ok); }
+.pd-status[data-status="asked"], .pd-status[data-status="raised"] { color: var(--pd-accent); }
+.pd-outcome { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pd-space-3); padding: var(--pd-space-3) var(--pd-space-4); background: var(--pd-surface); border: 1px solid var(--pd-line); border-radius: var(--pd-radius); font-size: var(--pd-text-sm); }
+.pd-outcome p { overflow-wrap: anywhere; min-width: 0; }
+
+/* ---------- The form's fields ---------- */
+.pd-fields { background: var(--pd-surface); border: 1px solid var(--pd-line); border-radius: var(--pd-radius); }
+.pd-field { display: grid; grid-template-columns: minmax(0, var(--pd-measure-label)) minmax(0, 1fr); gap: var(--pd-space-2) var(--pd-space-5); padding: var(--pd-space-3) var(--pd-space-4); font-size: var(--pd-text-sm); }
+.pd-field + .pd-field { border-top: 1px solid var(--pd-line); }
+.pd-field-label { display: flex; align-items: baseline; gap: var(--pd-space-2); font-size: var(--pd-text-sm); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.pd-field-n { flex: none; min-width: 1.25rem; color: var(--pd-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.pd-field-body { min-width: 0; }
+.pd-entries { display: flex; flex-direction: column; gap: var(--pd-space-3); }
+.pd-entry, .pd-change, .pd-note { overflow-wrap: anywhere; }
+.pd-none { color: var(--pd-muted); font-size: var(--pd-text-sm); }
+/* When an entry changed and what it was. The triangle and the words carry
+   it; the color is the third signal. */
+.pd-was { display: flex; align-items: flex-start; gap: 0.375rem; margin-top: var(--pd-space-1); color: var(--pd-change); font-weight: 600; }
+.pd-was .pd-icon { width: 0.875em; height: 0.875em; margin-top: 0.3em; }
+
+/* ---------- The note ---------- */
+.pd-note { display: flex; flex-direction: column; gap: var(--pd-space-3); max-width: var(--pd-measure); padding: var(--pd-space-4) var(--pd-space-5); background: var(--pd-note-bg); border: 1px solid var(--pd-line); border-radius: var(--pd-radius); font-size: var(--pd-text-md); line-height: 1.6; }
+.pd-note footer { font-size: var(--pd-text-sm); color: var(--pd-muted); line-height: 1.5; }
+.pd-note--plain { gap: var(--pd-space-2); max-width: none; padding: 0; background: none; border: 0; font-size: inherit; line-height: inherit; }
+
+/* ---------- C: the list of changes ---------- */
+.pd-changes { background: var(--pd-surface); border: 1px solid var(--pd-line); border-radius: var(--pd-radius); }
+.pd-change { display: flex; flex-direction: column; gap: var(--pd-space-1); padding: var(--pd-space-3) var(--pd-space-4); font-size: var(--pd-text-sm); }
+.pd-change + .pd-change { border-top: 1px solid var(--pd-line); }
+.pd-change-field { font-size: var(--pd-text-xs); font-weight: 600; color: var(--pd-muted); }
+.pd-change .pd-was { margin-top: 0; }
+.pd-more summary { display: inline-flex; align-items: center; gap: var(--pd-space-2); min-height: var(--pd-control); cursor: pointer; color: var(--pd-accent); }
+.pd-more summary .pd-quiet { font-size: var(--pd-text-sm); }
+.pd-more[open], .pd-log { display: flex; flex-direction: column; gap: var(--pd-space-4); }
+.pd-log-title { font-size: var(--pd-text-lg); font-weight: 650; }
+
+/* ---------- Acting on a handover ---------- */
+.pd-decide { display: flex; flex-wrap: wrap; gap: var(--pd-space-2); }
+.pd-decision { display: flex; flex-direction: column; gap: var(--pd-space-3); min-width: 0; }
+.pd-form { display: flex; flex-direction: column; gap: var(--pd-space-4); max-width: var(--pd-measure); padding: var(--pd-space-4); background: var(--pd-surface); border: 1px solid var(--pd-line-strong); border-radius: var(--pd-radius); }
+.pd-form-title { font-size: var(--pd-text-lg); font-weight: 650; }
+.pd-form-lede { font-size: var(--pd-text-sm); }
+.pd-field-set { display: flex; flex-direction: column; gap: var(--pd-space-2); font-size: var(--pd-text-sm); }
+.pd-field-set > label, .pd-field-set > legend { font-weight: 600; }
+/* A legend is not a flex item, so the gap never reaches it. It brings its
+   own space, and the rows, which have a height of their own, sit without a
+   second gap between them. */
+fieldset.pd-field-set { gap: 0; }
+.pd-field-set > legend { padding-bottom: var(--pd-space-2); }
+.pd-field-set textarea { width: 100%; padding: var(--pd-space-2) var(--pd-space-3); background: var(--pd-surface); border: 1px solid var(--pd-line-strong); border-radius: var(--pd-radius); resize: vertical; }
+.pd-field-set textarea[aria-invalid="true"] { border-color: var(--pd-danger); border-width: 2px; }
+.pd-field-set > .pd-checkbox, .pd-field-set > .pd-radio { font-weight: 400; }
+.pd-checkbox, .pd-radio { display: flex; align-items: flex-start; gap: var(--pd-space-3); min-height: 2rem; padding: var(--pd-space-1) 0; cursor: pointer; }
+.pd-checkbox input, .pd-radio input { width: 1.125rem; height: 1.125rem; margin: 0.15em 0 0; flex: none; accent-color: var(--pd-accent); }
+.pd-hint { color: var(--pd-muted); }
+.pd-error { display: flex; align-items: flex-start; gap: var(--pd-space-2); color: var(--pd-danger); font-weight: 600; }
+.pd-error .pd-icon { margin-top: 0.15em; }
+.pd-form-actions { display: flex; flex-wrap: wrap; gap: var(--pd-space-2); }
+
+/* ---------- Home ---------- */
+.pd-card { display: flex; flex-direction: column; gap: var(--pd-space-3); max-width: var(--pd-measure); padding: var(--pd-space-5); background: var(--pd-surface); border: 1px solid var(--pd-line); border-radius: var(--pd-radius); }
+.pd-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--pd-space-2) var(--pd-space-4); }
+.pd-card-head h2 { font-size: var(--pd-text-lg); font-weight: 650; }
+.pd-card > .pd-quiet { font-size: var(--pd-text-sm); }
+.pd-table-wrap { background: var(--pd-surface); border: 1px solid var(--pd-line); border-radius: var(--pd-radius); overflow-x: auto; }
+.pd-table { width: 100%; border-collapse: collapse; font-size: var(--pd-text-sm); }
+.pd-table th, .pd-table td { padding: var(--pd-space-3) var(--pd-space-4); text-align: left; border-bottom: 1px solid var(--pd-line); vertical-align: middle; }
+.pd-table thead th { font-size: var(--pd-text-xs); font-weight: 600; color: var(--pd-muted); white-space: nowrap; }
+.pd-table tbody tr:last-child > * { border-bottom: 0; }
+.pd-table tbody th { font-weight: 600; white-space: nowrap; }
+
+/* ---------- Feedback ---------- */
+.pd-live { position: sticky; bottom: 0; z-index: 2; }
+.pd-notice { display: flex; align-items: center; gap: var(--pd-space-3); flex-wrap: wrap; margin: var(--pd-space-3) auto; padding: var(--pd-space-2) var(--pd-space-3) var(--pd-space-2) var(--pd-space-4); width: fit-content; max-width: calc(100% - 2rem); background: var(--pd-ink); color: var(--pd-surface); border-radius: var(--pd-radius); font-size: var(--pd-text-sm); font-weight: 600; }
+.pd-notice p { margin-right: var(--pd-space-2); }
+.pd-notice .pd-btn--quiet { color: var(--pd-surface); text-decoration: underline; text-underline-offset: 0.18em; }
+.pd-notice .pd-btn--quiet:hover { background: none; }
+.pd-notice :focus-visible { outline-color: var(--pd-surface); }
+.pd-alert { display: flex; gap: var(--pd-space-3); padding: var(--pd-space-3) var(--pd-space-4); border: 2px solid var(--pd-danger); border-radius: var(--pd-radius); background: var(--pd-surface); font-size: var(--pd-text-sm); }
+.pd-alert > .pd-icon { color: var(--pd-danger); margin-top: 0.15em; }
+.pd-alert-title { font-weight: 650; color: var(--pd-danger); }
+.pd-state { display: flex; flex-direction: column; align-items: flex-start; gap: var(--pd-space-3); padding: var(--pd-space-6) var(--pd-space-5); background: var(--pd-surface); border: 1px solid var(--pd-line); border-radius: var(--pd-radius); max-width: var(--pd-measure); font-size: var(--pd-text-sm); }
+.pd-state > .pd-icon { width: 1.5rem; height: 1.5rem; color: var(--pd-muted); }
+.pd-state h2 { font-size: var(--pd-text-lg); font-weight: 650; }
+.pd-lock, .pd-intro { display: flex; gap: var(--pd-space-3); align-items: flex-start; padding: var(--pd-space-3) var(--pd-space-4); background: var(--pd-accent-soft); border: 1px solid var(--pd-line); border-radius: var(--pd-radius); font-size: var(--pd-text-sm); max-width: var(--pd-measure); }
+.pd-lock > .pd-icon, .pd-intro > .pd-icon { margin-top: 0.15em; color: var(--pd-accent); }
+.pd-intro > div { flex: 1; min-width: 0; }
+.pd-intro-title { font-weight: 650; }
+.pd-skeleton { display: flex; flex-direction: column; background: var(--pd-surface); border: 1px solid var(--pd-line); border-radius: var(--pd-radius); }
+.pd-skeleton-row { display: grid; grid-template-columns: 1fr 2fr; gap: var(--pd-space-5); padding: var(--pd-space-4); border-bottom: 1px solid var(--pd-line); }
+.pd-skeleton-row:last-child { border-bottom: 0; }
+.pd-skeleton-row i { height: 0.875rem; border-radius: 3px; background: var(--pd-skeleton); animation: pd-pulse 1.4s ease-in-out infinite; }
+@keyframes pd-pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .pd-skeleton-row i { animation: none; } }
+
+/* ---------- Components view ---------- */
+.pd-gallery .pd-main { align-items: flex-start; justify-content: center; }
+.pd-specimen { width: 100%; max-width: var(--pd-measure); padding: var(--pd-space-5); background: var(--pd-surface); border: 1px dashed var(--pd-line-strong); border-radius: var(--pd-radius); }
+.pd-specimen .pd-live { position: static; }
+.pd-specimen .pd-notice { margin: 0; }
+
+/* ---------- Narrow ---------- */
+/* A field's name moves over what was written in it once the two no longer
+   fit side by side, which is also what a narrow pane in a comparison gets. */
+@media (max-width: 760px) {
+  .pd-top { gap: var(--pd-space-2) var(--pd-space-3); padding: var(--pd-space-2) var(--pd-space-4); }
+  .pd-user .pd-quiet { display: none; }
+  /* Nothing here may be wider than the screen, at any text size. */
+  .pd-btn, .pd-status, .pd-nav a { white-space: normal; text-align: left; }
+  .pd-btn { padding-block: var(--pd-space-2); }
+  /* A heading stops growing with the text size once one word of it would
+     no longer fit the screen. */
+  .pd-head h1 { font-size: min(var(--pd-text-2xl), 10vw); }
+  /* Padding is in rem, so at 200 percent text it would take a third of a
+     320-pixel screen from the words. It stops growing at a share of the
+     screen instead. */
+  .pd-main { padding: var(--pd-space-4) min(var(--pd-space-4), 4vw); gap: var(--pd-space-4); }
+  .pd-since { margin-top: calc(var(--pd-space-2) - var(--pd-space-4)); }
+  .pd-field { grid-template-columns: minmax(0, 1fr); }
+  .pd-field, .pd-change, .pd-outcome, .pd-alert, .pd-lock, .pd-intro { padding-inline: min(var(--pd-space-4), 4vw); }
+  .pd-note { padding: var(--pd-space-3) min(var(--pd-space-4), 4vw); }
+  .pd-note--plain { padding: 0; }
+  .pd-card, .pd-state { padding: var(--pd-space-4) min(var(--pd-space-4), 4vw); }
+  .pd-form { padding: min(var(--pd-space-4), 4vw); }
+  .pd-btn { padding-inline: min(var(--pd-space-4), 4vw); }
+  .pd-decide .pd-btn { flex: 1 1 auto; }
+  /* The table becomes a list of records: each row a block, each cell
+     carrying its column's name, so nothing scrolls sideways. */
+  .pd-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pd-table, .pd-table tbody, .pd-table tr { display: block; }
+  .pd-table tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pd-space-1); padding: var(--pd-space-3) var(--pd-space-4); border-bottom: 1px solid var(--pd-line); }
+  .pd-table tr:last-child { border-bottom: 0; }
+  .pd-table th, .pd-table td { display: block; padding: 0; border: 0; min-width: 0; }
+  .pd-table td[data-label="From"]::before { content: "From "; color: var(--pd-muted); }
+}

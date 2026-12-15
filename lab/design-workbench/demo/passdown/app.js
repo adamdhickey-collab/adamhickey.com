@@ -1,7 +1,7 @@
-/* app.js -- Larch's entry point: the router, the rendering loop, and the
+/* app.js -- Passdown's entry point: the router, the rendering loop, and the
    wiring between the store, the three alternatives, and the Workbench.
 
-   Larch is a demonstration product, not part of the Workbench. It talks to
+   Passdown is a demonstration product, not part of the Workbench. It talks to
    the Workbench only through src/client.js, the same file any other
    application would import, and shares no code with Alder.
 
@@ -32,7 +32,7 @@ import * as changes from './views/changes.js';
 const VIEWS = { checklist, note, changes };
 const DEFAULTS = { reader: 'regular', shift: 'typical', note: 'full', network: 'ok', validation: 'off' };
 
-const root = document.getElementById('larch') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'larch' }));
+const root = document.getElementById('passdown') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'passdown' }));
 const store = createStore();
 const ui = { alt: 'checklist', route: '/', draft: {}, introDismissed: false, open: {}, props: {} };
 let home = '/';
@@ -76,7 +76,7 @@ function render({ focusMain = false, focusInvalid = false, reveal = false } = {}
   prime();
   const ctx = { store, state: store.state, ui, draft: ui.draft, route: r, user: store.user() };
   root.innerHTML = r.name === 'component' ? renderComponent(r.id, ui.props) : VIEWS[ui.alt].render(ctx);
-  document.title = title(r) + ' · Larch';
+  document.title = title(r) + ' · Passdown';
 
   const form = root.querySelector('[data-form-title]');
   let target = null;
@@ -185,6 +185,6 @@ function configure(config = {}) {
   if (changed) { ui.introDismissed = false; ui.draft = {}; ui.open = {}; store.configure(params); } else render();
 }
 
-wb.ready({ components: manifest(), tokens: collectTokens('--lr-') });
+wb.ready({ components: manifest(), tokens: collectTokens('--pd-') });
 if (wb.embedded) setTimeout(() => { if (!started) configure({}); }, 600);
 else { const c = configFromLocation(); applyPresentation(c); configure(c); }
