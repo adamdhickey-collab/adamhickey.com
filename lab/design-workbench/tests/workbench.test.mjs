@@ -43,6 +43,9 @@ const browser = await chromium.launch(CHROME ? { executablePath: CHROME } : {});
 const cases = [];
 const test = (name, body, opts = {}) => cases.push({ name, body, opts });
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); };
+/* In Fit a record says the width the pane measured, which depends on the window. */
+const PANE = 'Pane width, \\d+ px';
+const like = (text, re, what = 'text') => { if (!re.test(text)) throw new Error(`${what} does not match ${re}: ${text.replace(/\s+/g, ' ').slice(0, 300)}`); };
 const has = (text, part, what = 'text') => { if (!text.includes(part)) throw new Error(`${what} does not include "${part}": ${text.replace(/\s+/g, ' ').slice(0, 300)}`); };
 const not = (text, part, what = 'text') => { if (text.includes(part)) throw new Error(`${what} includes "${part}"`); };
 
@@ -253,13 +256,13 @@ test('compare: evaluation exports, and nothing is scored or chosen for you', asy
   await page.getByRole('radiogroup', { name: 'Direction' }).getByLabel('C, Issues to review first').check();
   await page.getByLabel('Why').fill('The exception is the reason someone is looking.');
   md = await copyIt();
-  has(md, '### In: Typical week · Pane width · 100% text'); has(md, '**A, Payment details first.** The change is below the line items.');
+  like(md, new RegExp(`### In: Typical week · ${PANE} · 100% text`)); has(md, '**A, Payment details first.** The change is below the line items.');
   has(md, '| Does the reviewer meet the bank change before they can approve? | No | Not checked |');
   has(md, '| Clarity | Mixed | Not checked |'); has(md, '**C, Issues to review first.** The exception is the reason someone is looking.');
   await page.getByRole('button', { name: 'Record as a decision' }).click(); await settle(200);
   eq(await page.getByLabel('Title').inputValue(), 'Direction: C, Issues to review first', 'decision seeded');
   const seen = await page.getByLabel('What was observed').inputValue();
-  has(seen, 'In Typical week · Pane width · 100% text, A, Payment details first: The change is below the line items.', 'evidence carried into the decision');
+  like(seen, new RegExp(`In Typical week · ${PANE} · 100% text, A, Payment details first: The change is below the line items\\.`), 'evidence carried into the decision, with the width it was seen at');
   has(seen, 'A, Payment details first: no', 'answers carried into the decision');
   not(await page.getByLabel('Alternatives considered').inputValue(), 'B, Review queue', 'only the alternatives that were reviewed');
   await page.getByRole('button', { name: 'Open the review' }).click(); await settle(500);
@@ -279,7 +282,7 @@ test('compare: a review belongs to its conditions, and each condition keeps its 
   await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Payment details first' }).fill('Reads well with a full queue.');
   /* Change the scenario without leaving the comparison. */
   await scenario('Empty state'); await settle(400);
-  has(await page.locator('.wb-cond-now').innerText(), 'Empty state · Pane width · 100% text');
+  like(await page.locator('.wb-cond-now').innerText(), new RegExp(`Empty state · ${PANE} · 100% text`));
   eq(await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Payment details first' }).inputValue(), '', 'the observation did not follow into another scenario');
   await page.locator('.wb-panel summary').click();
   eq(await clarity.getByLabel('Not checked').isChecked(), true, 'nor did the rating');
@@ -288,7 +291,7 @@ test('compare: a review belongs to its conditions, and each condition keeps its 
   await page.locator('.wb-panel').getByRole('textbox', { name: 'A, Payment details first' }).fill('Says nothing is waiting.');
   const [d] = await Promise.all([page.waitForEvent('download'), page.locator('.wb-panel').getByRole('button', { name: 'Download .md' }).click()]);
   const md = fs.readFileSync(await d.path(), 'utf8');
-  const full = md.indexOf('### In: Typical week · Pane width · 100% text'); const empty = md.indexOf('### In: Empty state · Pane width · 100% text');
+  const full = md.search(new RegExp(`### In: Typical week · ${PANE} · 100% text`)); const empty = md.search(new RegExp(`### In: Empty state · ${PANE} · 100% text`));
   eq(full > 0 && empty > full, true, 'both conditions are in the export, each under its own name');
   has(md.slice(full, empty), 'Reads well with a full queue.'); has(md.slice(full, empty), '| Clarity | Strong |'); has(md.slice(empty), 'Says nothing is waiting.');
   not(md.slice(empty), 'Strong', 'the empty state');
@@ -393,6 +396,10 @@ test('decisions: saved, reloaded, and exported three ways', async ({ page, nav, 
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await page.getByRole('button', { name: 'Press again to delete' }).click();
   has(await page.locator('.wb-page').innerText(), 'No decisions recorded yet.');
+  /* The empty log offers the project's worked example. */
+  await page.getByRole('button', { name: 'Open an example decision' }).click(); await settle(200);
+  eq(await page.getByLabel('Title').inputValue(), 'Example: lead with the exception', 'the example opens as a decision');
+  has(await page.getByLabel('Why').inputValue(), 'The exception is the reason a person is reviewing at all.');
 });
 
 test('agent: a note becomes a prompt that carries its context', async ({ page, nav, tab, scenario, settle }) => {
@@ -404,6 +411,11 @@ test('agent: a note becomes a prompt that carries its context', async ({ page, n
   await page.getByLabel('The outcome you want').fill('The reviewer knows who can decide.');
   await page.getByLabel('Acceptance criteria').fill('The message names a person\nThe name is text, not only a link');
   const prompt = await page.locator('#wb-prompt').inputValue();
+  /* Fit is not "full width": the note was written with this panel open, and
+     the brief gives the width the product was actually laid out at. */
+  const seenAt = Math.round(await page.locator('.wb-frame-box').first().evaluate((e) => e.clientWidth));
+  has(prompt, `Viewport: Fit to the pane, ${seenAt} px wide`, 'the brief gives the measured width');
+  not(prompt, 'full width', 'prompt');
   for (const part of ['## Where', 'at route `/payments/PAY-2041`', 'demo/alder/views/classic.js', 'Restricted permissions', 'user: restricted', 'does not say who to ask by name', '- [ ] The message names a person', '## Design system constraints', '## Accessibility requirements', '## Leave unchanged', 'stop and ask']) has(prompt, part, 'prompt');
   not(prompt, 'undefined', 'prompt');
   /* The brief stays aimed at where the note was written. */

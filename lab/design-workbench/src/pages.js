@@ -96,7 +96,11 @@ export function createPages(store, stage, bus, actions, host) {
         all.length ? h('button', { type: 'button', class: 'wb-btn', onClick: () => show('Rules for an agent instruction file', guidelines(project, all), 'design-guidelines.md', 'text/markdown') }, 'Export agent guidelines') : null),
       exported,
     ];
-    if (!d) return [...head, h('div', { class: 'wb-empty wb-empty--page' }, h('p', {}, h('strong', {}, 'No decisions recorded yet.')), h('p', {}, 'Compare the alternatives, choose a direction, and record it from the Evaluate tab. Or start one here.'), h('div', { class: 'wb-actions' }, h('button', { type: 'button', class: 'wb-btn', onClick: () => actions.setView('compare') }, 'Compare alternatives')))];
+    if (!d) return [...head, h('div', { class: 'wb-empty wb-empty--page' }, h('p', {}, h('strong', {}, 'No decisions recorded yet.')), h('p', {}, 'Compare the alternatives, choose a direction, and record it from the Evaluate tab. Or start one here.'), h('div', { class: 'wb-actions' }, h('button', { type: 'button', class: 'wb-btn', onClick: () => actions.setView('compare') }, 'Compare alternatives'),
+      /* An empty log says nothing about what a decision holds. The project's
+         own example is one press away, and it is an ordinary decision once
+         opened: it can be edited, exported, or deleted. */
+      project.example?.decision ? h('button', { type: 'button', class: 'wb-btn', onClick: () => add(project.example.decision) }, 'Open an example decision') : null))];
     const item = (x) => h('li', {}, h('button', { type: 'button', class: 'wb-decision-item', 'aria-current': x.id === selected ? 'true' : null, onClick: () => { selected = x.id; render(); } }, h('span', { class: 'wb-decision-title', dataset: { id: x.id } }, x.title || 'Untitled decision'), h('span', { class: 'wb-hint' }, `${x.status[0].toUpperCase() + x.status.slice(1)} · ${x.date}`)));
     const remove = h('button', { type: 'button', class: 'wb-btn', onClick: (e) => {
       if (e.currentTarget.dataset.armed) { store.update((w) => { w.decisions = w.decisions.filter((x) => x.id !== selected); }); selected = null; render(); announce('Decision deleted.'); el.querySelector('#wb-new-decision')?.focus(); } else { e.currentTarget.dataset.armed = '1'; e.currentTarget.lastChild.textContent = 'Press again to delete'; }

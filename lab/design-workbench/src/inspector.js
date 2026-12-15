@@ -29,7 +29,10 @@ export function createInspector(store, stage, bus, actions) {
   const el = h('aside', { class: 'wb-inspector', 'aria-label': 'Design inspector' }, tablist, panel);
   const events = [];
   const agentForm = { title: '', problem: '', outcome: '', criteria: '', unchanged: '', useSystem: true, useA11y: true, useFindings: true, useDecisions: true, target: null, from: null, decision: null };
-  const here = () => conditionOf(project, state);
+  /* The width the product is laid out at in Fit, measured now. It goes into
+     every record, because this panel opening is what changes it. */
+  const paneWidth = () => (state.viewport === 'fit' && stage.primary?.box ? Math.round(stage.primary.box.clientWidth) || null : null);
+  const here = () => conditionOf(project, { ...state, paneWidth: paneWidth() });
   let findings = [];
 
   const altName = (id) => { const a = project.alternatives.find((x) => x.id === id); return a ? `${a.letter}, ${a.name}` : ''; };
@@ -208,7 +211,7 @@ export function createInspector(store, stage, bus, actions) {
   }
   const briefDecision = () => store.work().decisions.find((d) => d.id === agentForm.decision) || null;
   function context() {
-    return { view: state.view, alt: state.view === 'compare' ? state.vs.join(',') : state.alt, route: state.route, preset: state.preset, params: state.params, viewport: state.viewport, theme: state.theme, textScale: state.textScale, component: state.view === 'components' ? state.component : null };
+    return { view: state.view, alt: state.view === 'compare' ? state.vs.join(',') : state.alt, route: state.route, preset: state.preset, params: state.params, viewport: state.viewport, theme: state.theme, textScale: state.textScale, paneWidth: paneWidth(), component: state.view === 'components' ? state.component : null };
   }
   function notesPanel() {
     const text = h('textarea', { class: 'wb-input', rows: '3', id: 'wb-note-text', placeholder: '' });
@@ -219,7 +222,7 @@ export function createInspector(store, stage, bus, actions) {
       clear(list).append(...(notes.length ? notes.map((n) => h('li', { class: 'wb-notecard' },
         h('p', { class: 'wb-note-kind', dataset: { kind: n.kind } }, n.kind[0].toUpperCase() + n.kind.slice(1)),
         h('p', { class: 'wb-note-text' }, n.text),
-        h('p', { class: 'wb-hint' }, [n.context.component ? 'Component ' + n.context.component : screenName(n.context.route), altName(n.context.alt.split(',')[0]), n.context.preset !== 'default' ? project.scenarios.presets.find((p) => p.id === n.context.preset)?.name || 'Custom scenario' : null, VIEWPORTS[n.context.viewport]?.name].filter(Boolean).join(' · ')),
+        h('p', { class: 'wb-hint' }, [n.context.component ? 'Component ' + n.context.component : screenName(n.context.route), altName(n.context.alt.split(',')[0]), n.context.preset !== 'default' ? project.scenarios.presets.find((p) => p.id === n.context.preset)?.name || 'Custom scenario' : null, VIEWPORTS[n.context.viewport]?.w ? VIEWPORTS[n.context.viewport].name : n.context.paneWidth ? `Pane width, ${n.context.paneWidth} px` : VIEWPORTS[n.context.viewport]?.name].filter(Boolean).join(' · ')),
         h('div', { class: 'wb-actions' },
           h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => actions.restore(n.context) }, 'Go there'),
           h('button', { type: 'button', class: 'wb-linkbtn', onClick: () => briefFrom(n) }, 'Send to agent'),
@@ -255,7 +258,7 @@ export function createInspector(store, stage, bus, actions) {
       alternative: comp ? null : project.alternatives.find((a) => a.id === c.alt.split(',')[0]), component: comp,
       screen: screenName(c.route), route: c.route,
       scenario: c.preset === 'custom' ? { name: 'Custom scenario' } : project.scenarios.presets.find((p) => p.id === c.preset) || project.scenarios.presets[0], params: c.params,
-      viewport: vp.w ? `${vp.name}, ${vp.w} × ${vp.h}` : 'Desktop, full width', theme: c.theme, textScale: c.textScale,
+      viewport: vp.w ? `${vp.name}, ${vp.w} × ${vp.h}` : c.paneWidth ? `Fit to the pane, ${c.paneWidth} px wide` : 'Fit to the pane', theme: c.theme, textScale: c.textScale,
       /* Findings are read off the live screen, so they belong in the brief
          only while the live screen is the one the brief is aimed at. */
       findings: live && doc && doc.body ? audit(doc).filter((f) => f.level === 'fail') : [],
