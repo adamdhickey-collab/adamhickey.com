@@ -1,8 +1,8 @@
 /* main.js -- the Workbench shell: the top bar, the project navigation, the
    toolbar over the live experience, and the actions that tie the views
-   together. To show a different application, change the project import. */
+   together. Which application it shows is a line in projects/index.js. */
 
-import project from '../projects/alder.js';
+import { PROJECTS } from '../projects/index.js';
 import { h, clear, icon, iconButton, select, copy, announce } from './dom.js';
 import { createState } from './state.js';
 import { createStage, createBus, VIEWPORTS } from './stage.js';
@@ -12,6 +12,10 @@ import { createPages } from './pages.js';
 import { createTour } from './tour.js';
 import { evidence } from './exports.js';
 import { reviewed, conditionOf } from './conditions.js';
+
+/* WHICH PROJECT. The first one listed, unless the address asks for another
+   by name: ?project=larch. */
+const project = PROJECTS.find((p) => p.id === new URLSearchParams(location.search).get('project')) || PROJECTS[0];
 
 const root = document.getElementById('workbench');
 /* Links that belong to wherever the Workbench is hosted, not to it. */
@@ -161,11 +165,19 @@ const inspector = createInspector(store, stage, bus, { ...actions, evaluateQuest
 const tour = createTour(store, actions, project);
 
 /* ---------- Top bar ---------- */
+/* ANOTHER PROJECT IS ANOTHER ADDRESS. The view, the scenario, and the saved
+   work all belong to a project, so choosing one loads the page for it and
+   carries nothing over. A Workbench inside another page shows the project
+   that page is about and offers no other. */
+const openProject = (id) => { const u = new URL(location.href); if (id === PROJECTS[0].id) u.searchParams.delete('project'); else u.searchParams.set('project', id); u.hash = ''; location.assign(u.toString()); };
+const projectName = PROJECTS.length > 1 && !embedded
+  ? select(Object.fromEntries(PROJECTS.map((p) => [p.id, p.name])), project.id, openProject, { class: 'wb-select wb-project-pick', 'aria-label': 'Project' })
+  : project.name;
 const leftBtn = iconButton('left', 'Project navigation', { 'aria-controls': 'wb-nav', onClick: () => store.set({ left: !state.left, ...(narrow.matches ? { right: false } : {}) }) });
 const rightBtn = iconButton('right', 'Design inspector', { 'aria-controls': 'wb-side', onClick: () => store.set({ right: !state.right, ...(narrow.matches ? { left: false } : {}) }) });
 const top = h('header', { class: 'wb-top' }, leftBtn,
   h('h1', { class: 'wb-brand' }, h('span', { class: 'wb-mark', 'aria-hidden': 'true', html: '<svg viewBox="0 0 32 32" focusable="false"><rect class="wb-mark-tile" width="32" height="32" rx="7"/><g class="wb-mark-line"><rect x="6" y="12.8" width="20" height="3.4" rx="1.2"/><path d="M9.6 16.2v9.2M22.4 16.2v9.2M9.6 21.6h12.8M12.4 8.2h7.2"/></g><circle class="wb-mark-dot" cx="10.2" cy="8.2" r="1.6"/><circle class="wb-mark-dot" cx="21.8" cy="8.2" r="1.6"/></svg>' }), 'Design Workbench'),
-  h('p', { class: 'wb-project' }, project.name, h('span', { class: 'wb-tag' }, project.kind)),
+  h('p', { class: 'wb-project' }, projectName, h('span', { class: 'wb-tag' }, project.kind)),
   h('div', { class: 'wb-top-end' },
     h('button', { type: 'button', class: 'wb-btn wb-btn--quiet', id: 'wb-tour-btn', onClick: () => tour.start() }, icon('help'), h('span', { class: 'wb-btn-label' }, 'Tour')),
     host.caseStudy ? h('a', { class: 'wb-btn wb-btn--quiet', href: host.caseStudy }, h('span', {}, 'Case study')) : null, rightBtn));

@@ -53,7 +53,7 @@ class AppFrame {
     if (project.app.document) this.iframe.srcdoc = documentFor(project.app, config);
     else this.iframe.src = urlFor(project.app, config);
     this.size = h('span', { class: 'wb-frame-size' });
-    /* Whether the thing a comparison is about is on this pane's screen
+    /* Whether each thing a comparison is about is on this pane's screen
        (stage's `find`). Empty when the project names nothing to find. */
     this.find = h('span', { class: 'wb-frame-find' });
     this.about = alt?.summary ? h('p', { class: 'wb-frame-about' }, alt.summary) : null;
@@ -118,18 +118,21 @@ export function createStage(store, bus) {
       if (f.about && f.about.textContent !== line) f.about.textContent = line;
     });
   }
+  /* A project names one thing to find or a list of them. Each is reported
+     on its own, so a pane can say that one is on screen and another is not. */
   function find() {
     frames.forEach((f) => {
       const focus = focusFor(f.route);
-      const doc = focus?.find ? f.doc : null;
-      const target = doc?.querySelector(focus.find.selector);
-      let text = '';
-      if (target && !f.el.hidden) {
+      const doc = focus?.find && !f.el.hidden ? f.doc : null;
+      const parts = (doc ? [].concat(focus.find) : []).map((want) => {
+        const target = doc.querySelector(want.selector);
+        if (!target) return null;
         const r = target.getBoundingClientRect(); const vh = doc.documentElement.clientHeight;
-        text = r.top >= vh - 8 ? `${focus.find.name} is further down ↓` : r.bottom <= 8 ? `${focus.find.name} is further up ↑` : `${focus.find.name} in view`;
-      }
-      if (f.find.textContent !== text) f.find.textContent = text;
-      f.find.dataset.where = text.endsWith('view') ? 'in' : text ? 'out' : '';
+        return r.top >= vh - 8 ? [`${want.name} is further down ↓`, 'out'] : r.bottom <= 8 ? [`${want.name} is further up ↑`, 'out'] : [`${want.name} in view`, 'in'];
+      }).filter(Boolean);
+      const text = parts.map(([words]) => words).join(' · ');
+      if (f.find.textContent === text) return;
+      clear(f.find).append(...parts.flatMap(([words, where], i) => [i ? ' · ' : '', h('span', { dataset: { where } }, words)]));
     });
   }
   let finding = 0;

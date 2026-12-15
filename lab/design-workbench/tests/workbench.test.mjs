@@ -19,6 +19,8 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
+import { dataset as larchData } from '../demo/larch/data.js';
+
 const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -695,6 +697,17 @@ if (AXE) {
     }
     if (bad.length) throw new Error(bad.join('\n      '));
   });
+  test('axe: the second sample product, each alternative, light and dark', async ({ page, settle }) => {
+    const bad = [];
+    await page.evaluate(() => localStorage.setItem('design-workbench:larch', JSON.stringify({ tourSeen: true })));
+    for (const alt of ['checklist', 'note', 'changes']) for (const theme of ['light', 'dark']) for (const [route, sc] of [['/', 'default'], ['/handovers/H-1209-N', 'default'], ['/handovers/H-1209-N', 'busy'], ['/handovers/H-1209-N/accept', 'default'], ['/handovers/H-1209-N/raise', 'validation'], ['/handovers/H-1209-N', 'restricted'], ['/handovers/H-1209-N', 'network-failure'], ['/', 'new']]) {
+      await page.goto('about:blank');
+      await page.goto(`${ORIGIN}/index.html?project=larch#view=screens&alt=${alt}&theme=${theme}&scenario=${sc}&route=${encodeURIComponent(route)}`); await settle(750);
+      const frame = page.frames().find((f) => f.parentFrame());
+      bad.push(...await run(frame, `${alt} ${theme} ${route} ${sc}`));
+    }
+    if (bad.length) throw new Error(bad.join('\n      '));
+  });
 }
 
 test('a link to Accessibility opens the Accessibility tab, and documents hide the inspector', async ({ page, settle }) => {
@@ -724,6 +737,168 @@ test('a second application, registered by address, works without a change to src
   await lamp.getByText('The bulb is broken.').waitFor();
   await lamp.getByRole('switch').waitFor();
 });
+
+/* ---------- The second sample project ---------- */
+/* Larch, the shift handover, is opened by name. These cases hold the
+   promises the README makes about any project: the alternatives differ in
+   where things are and never in what can be found, and nothing scrolls
+   sideways. They also hold what the shell gained for it: a project asked
+   for in the address, two things reported per pane, and a tour that
+   changes a scenario. */
+const LARCH = `${ORIGIN}/index.html?project=larch`;
+const HANDOVER = '/handovers/H-1209-N';
+const LARCH_ALTS = ['checklist', 'note', 'changes'];
+const larch = async (page, hash = '') => {
+  await page.evaluate(() => localStorage.setItem('design-workbench:larch', JSON.stringify({ tourSeen: true })));
+  await page.goto('about:blank'); await page.goto(LARCH + (hash ? '#' + hash : '')); await page.waitForTimeout(800);
+};
+const flat = (text) => text.replace(/\s+/g, ' ');
+
+test('larch: a project is opened by name, and the top bar changes it', async ({ page, appText, settle }) => {
+  await larch(page);
+  has(await appText(), 'Read the handover');
+  const picker = page.getByRole('combobox', { name: 'Project', exact: true });
+  eq(await picker.inputValue(), 'larch', 'the picker shows the open project');
+  await picker.selectOption({ label: 'Alder approvals' }); await settle(900);
+  eq(new URL(page.url()).search, '', 'the first project is the plain address');
+  has(await appText(), 'Awaiting your approval');
+  /* Each project keeps its own saved work. */
+  eq(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('design-workbench:')).sort()), ['design-workbench:alder', 'design-workbench:larch'], 'one saved record a project');
+  /* A Workbench inside another page shows the project that page is about. */
+  await page.goto('about:blank'); await page.goto(`${LARCH}&embed#view=compare&vs=checklist,note`); await settle(800);
+  eq(await page.getByRole('combobox', { name: 'Project', exact: true }).count(), 0, 'no picker when embedded');
+  eq(await page.locator('.wb-frame').count(), 2, 'the named project runs embedded');
+});
+
+test('larch: every alternative gives the incoming operator the same entries, the same note, and the same sign-off', async ({ page, settle }) => {
+  /* Placement differs by design. What can be found must not, whoever is
+     reading and whatever the last shift wrote: every entry, when it changed
+     and what it was, the whole note, and the three ways out. */
+  const worlds = { default: {}, away: {}, busy: { shift: 'busy' }, brief: { note: 'brief' }, long: { note: 'long' } };
+  for (const [scenario, params] of Object.entries(worlds)) {
+    const [h] = larchData(params);
+    const facts = [...h.entries.map((e) => e.text), ...h.note.map((p) => p.text), 'Changed Dec 8, 22:40. Was: In service.', ...(params.shift ? [] : ['None outside limits.']), 'Ben Tran, night shift. Written Dec 9, 05:50.', 'Accept the handover', 'Ask a question', 'Raise with the supervisor'];
+    for (const alt of LARCH_ALTS) {
+      await larch(page, `view=screens&alt=${alt}&scenario=${scenario}&route=${encodeURIComponent(HANDOVER)}`);
+      const text = flat(await page.frameLocator('.wb-iframe').first().locator('body').evaluate((el) => el.textContent));
+      for (const f of facts) has(text, flat(f), `${alt}, ${scenario}`);
+      if (scenario !== 'default') continue;
+      await page.frameLocator('.wb-iframe').first().getByRole('link', { name: 'Accept the handover' }).click(); await settle(300);
+      has(flat(await page.frameLocator('.wb-iframe').first().locator('body').innerText()), 'I have read the bypass still in place: P-103 low-flow trip.', `${alt}, the same confirmation before accepting`);
+    }
+  }
+});
+
+test('larch: accepting needs the bypass confirmed, the designs stay in step, and it can be undone', async ({ page, app, appText, settle }) => {
+  await larch(page, `view=compare&vs=checklist,note&route=${encodeURIComponent(HANDOVER)}`);
+  await app(0).getByRole('link', { name: 'Accept the handover' }).click(); await settle(400);
+  has(await appText(1), 'I have read the bypass still in place', 'the other design opens the same form');
+  eq(await app(0).locator('form[data-form]').evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), true, 'the form at the bottom of the checklist is brought into view');
+  await app(0).getByRole('button', { name: 'Accept and take the unit' }).click(); await settle(400);
+  has(await appText(0), 'Confirm that you have read the bypass still in place before accepting.');
+  await app(0).getByRole('checkbox').check();
+  await app(0).getByRole('button', { name: 'Accept and take the unit' }).click(); await settle();
+  for (const i of [0, 1]) has(await appText(i), 'Accepted H-1209-N. You have the unit.', 'pane ' + (i + 1));
+  await app(0).getByRole('button', { name: 'Undo' }).click(); await settle(400);
+  for (const i of [0, 1]) has(await appText(i), 'Waiting for you', 'undone in pane ' + (i + 1));
+});
+
+test('larch: each pane reports the noise and the bypass, and the reader decides what counts as changed', async ({ page, appText, scenario }) => {
+  await larch(page, `view=compare&vs=checklist,note,changes&route=${encodeURIComponent(HANDOVER)}`);
+  eq(await page.locator('.wb-frame-find').allInnerTexts(), ['Noise is further down ↓ · Bypass in view', 'Noise in view · Bypass is further down ↓', 'Noise is further down ↓ · Bypass in view'], 'where the two facts are, per pane');
+  /* The name over a pane is a select set heavier than its options. It is
+     as wide as the name it shows, whichever that is. */
+  eq(await page.locator('.wb-frame-pick').evaluateAll((els) => els.filter((el) => {
+    const cs = getComputedStyle(el); const c = document.createElement('canvas').getContext('2d'); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    return el.getBoundingClientRect().width < c.measureText(el.selectedOptions[0].textContent).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  }).map((el) => el.selectedOptions[0].textContent)), [], 'no pane’s name is cut short');
+  has(await appText(2), 'Changed since your last shift 6');
+  await scenario('Back after 11 days');
+  has(await appText(2), 'Changed since your last shift 20', 'the list is this reader’s');
+  has(await appText(0), 'Nov 28, 11 days ago', 'and the form says since when');
+  await scenario('One-line note');
+  has(await appText(1), 'Quiet night. P-103 sounds a bit rough.');
+  await scenario('Busy night');
+  has(await appText(2), 'Changed since your last shift 23');
+});
+
+test('larch: every preset changes the running app, in every alternative', async ({ page, scenario, appText, nav, settle }) => {
+  await larch(page); await nav('Scenarios');
+  const expect = {
+    'Back after 11 days': ['11 days ago'], 'Second week on the unit': ['New to this unit?'], 'One-line note': ['Quiet night. P-103 sounds a bit rough.'],
+    'Five-paragraph note': ['His tools are in the cage'], 'Busy night': ['LAH-306'], 'Nothing waiting': ['Nothing is waiting for you'],
+    'Loading state': ['Loading the handover'], 'Network failure': ['The handover could not load'], 'Failed save': ['Send question'],
+    'Validation errors': ['Choose what you are raising.'], 'Read-only role': ['Your role can read handovers but not accept them.'],
+  };
+  for (const alt of ['A, The checklist', 'B, The note', 'C, What changed']) {
+    await page.getByRole('button', { name: alt }).click(); await settle(600);
+    for (const [name, parts] of Object.entries(expect)) { await scenario(name); for (const p of parts) has(await appText(), p, `${alt} / ${name}`); }
+  }
+});
+
+test('larch: 320 pixels with text at 200 percent scrolls nowhere, in every alternative', async ({ page }) => {
+  const stops = [['/', 'default'], [HANDOVER, 'default'], [HANDOVER, 'busy'], [HANDOVER, 'long'], [HANDOVER + '/accept', 'default'], [HANDOVER + '/ask', 'default'], [HANDOVER + '/raise', 'validation'], ['/handovers/H-1208-E', 'default'], ['/', 'empty']];
+  for (const alt of LARCH_ALTS) for (const [route, sc] of stops) {
+    await larch(page, `view=screens&alt=${alt}&scenario=${sc}&vp=small&scale=2&route=${encodeURIComponent(route)}`);
+    const html = page.frameLocator('.wb-iframe').first().locator('html');
+    eq(await html.evaluate((el) => [el.clientWidth, el.scrollWidth - el.clientWidth]), [320, 0], `${alt} ${route} ${sc} overflow`);
+    eq(await html.evaluate((el) => [...el.querySelectorAll('body *')].filter((x) => x.clientWidth > 1 && x.scrollWidth > x.clientWidth + 1 && !x.matches('textarea, input, select') && !x.closest('.lr-visually-hidden, thead')).map((x) => x.tagName.toLowerCase() + '.' + x.className)), [], `${alt} ${route} ${sc} overflow inside the page`);
+  }
+});
+
+test('larch: the journey forks three ways, and an undo reopens the fork', async ({ page, app, step, settle, appText }) => {
+  await larch(page);
+  eq(await step(), 'Land', 'first step');
+  await app().getByRole('link', { name: 'Read the handover' }).click(); await settle(200);
+  eq(await step(), 'Read it', 'map follows the app');
+  eq(await page.locator('.wb-step[data-state="locked"]').count(), 1, 'confirmation is locked');
+  await app().getByRole('link', { name: 'Ask a question' }).click(); await settle(200);
+  eq(await step(), 'Ask a question', 'map follows into the branch');
+  await app().getByRole('textbox').fill('What did the rattle sound like, and is it getting worse?');
+  await app().getByRole('button', { name: 'Send question' }).click(); await settle();
+  eq(await step(), 'Confirmation', 'branch completes');
+  has(await page.locator('.wb-journey-say').innerText(), 'A question sent to the outgoing operator');
+  has(await appText(), 'Question sent to Ben Tran.');
+  await app().getByRole('button', { name: 'Undo' }).click(); await settle(200);
+  eq(await page.locator('.wb-step[data-state="locked"]').count(), 1, 'undo reopens the fork');
+});
+
+test('larch: a failed save keeps the question', async ({ page, app, step, settle, nav, appText }) => {
+  await larch(page); await nav('Recover from a failed save'); await settle(900);
+  eq(await step(), 'Write the question', 'first step');
+  const asked = 'What did the rattle sound like, and is it getting worse?';
+  await app().getByRole('textbox').fill(asked);
+  await app().getByRole('button', { name: 'Send question' }).click(); await settle();
+  eq(await step(), 'The save fails', 'failure moves the map');
+  has(await appText(), 'Nothing was saved');
+  eq(await app().getByRole('textbox').inputValue(), asked, 'question kept');
+  await page.locator('.wb-step', { hasText: 'Network returns' }).click(); await settle(400);
+  eq(await app().getByRole('textbox').inputValue(), asked, 'question kept after recovery');
+  await app().getByRole('button', { name: 'Send question' }).click(); await settle();
+  eq(await step(), 'Send again', 'retry completes');
+});
+
+test('larch: the tour changes what the last shift wrote, and cleans up after itself', async ({ page, appText, settle, nav }) => {
+  await page.goto('about:blank'); await page.goto(LARCH); await settle(800);
+  has(await page.locator('.wb-tour').innerText(), 'a working shift handover product');
+  await page.getByRole('button', { name: 'Take the one-minute tour' }).click();
+  for (let i = 0; i < 5; i++) {
+    await settle(700);
+    eq(await page.evaluate(() => document.activeElement.className), 'wb-tour-title', 'focus on step ' + (i + 1));
+    if (i === 2) {
+      eq(await page.locator('[data-cond="preset"]').evaluate((el) => el.selectedOptions[0].textContent), 'One-line note', 'the condition changed is a scenario');
+      has(await appText(1), 'Quiet night. P-103 sounds a bit rough.', 'in the running product');
+      eq(await page.locator('.wb-frame').count(), 2, 'in both designs');
+    }
+    if (i === 4) { const brief = await page.locator('#wb-prompt').inputValue(); has(brief, 'Move the operator’s note above the fourteen fields'); has(brief, 'One-line note', 'the example brief names its conditions'); }
+    await page.locator('.wb-tour').getByRole('button', { name: i === 4 ? 'Done' : 'Next' }).click();
+  }
+  /* Like Alder's tour, which ends at the viewport it changed to, this one
+     ends in the scenario it changed to: the last step's brief is aimed there. */
+  has(page.url(), 'scenario=brief', 'the tour ends where its last step was');
+  await nav('Design decisions');
+  has(await page.locator('.wb-page').innerText(), 'No decisions recorded yet.');
+}, { welcome: true });
 
 /* ---------- Run ---------- */
 const only = process.argv[2];

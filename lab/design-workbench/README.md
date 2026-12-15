@@ -12,8 +12,9 @@ when creating software is no longer the bottleneck?**
 
 This is an independently developed, experimental product. It has not been
 tested with designers other than its author, and nothing here claims
-otherwise. The product inside it, Alder, is a fictional payment approvals
-application on synthetic data.
+otherwise. The two products inside it are fictional and run on synthetic
+data: Alder, a payment approvals application, and Larch, a shift handover for
+a control room.
 
 ## What it does
 
@@ -92,8 +93,11 @@ src/                  the Workbench. Nothing in here names a product
   exports.js            prompt, rationale, and decision log, as plain functions
   pages.js  tour.js     overview, tokens, and decisions; the guided tour
   client.js             the one file an application imports
-projects/alder.js     the project file: everything the Workbench knows
-demo/alder/           the sample product, three alternatives on one store
+projects/index.js     the projects the Workbench can open, by name
+projects/alder.js     a project file: everything the Workbench knows
+projects/larch.js     the second sample's project file
+demo/alder/           a sample product, three alternatives on one store
+demo/larch/           the second sample product, built the same way
 tests/                the suite, and a second application it drives
 ```
 
@@ -107,6 +111,21 @@ Three parts, and each can be replaced without touching the other two:
    a handful of messages: `configure`, `navigate`, `action`, and `reset` one
    way, `ready`, `route`, `event`, and `action` the other. The header of
    `src/client.js` has the whole protocol.
+
+## The two sample products
+
+**Alder** is payment approvals, and it opens at the plain address. Its three
+designs differ in where a warning sits relative to the button it warns about.
+
+**Larch** is a shift handover for a utilities control room, at
+`?project=larch`. The night shift heard a noise in a pump that no instrument
+shows, and a trip on the same pump is bypassed. The form has a field for the
+bypass and none for the noise. Its three designs each lead with something
+different: the fixed form, the outgoing operator's own note, or what changed
+since this reader was last on the unit. Each has a cost, and which one holds
+up depends on who is reading and what the last shift wrote, so Larch's
+scenarios change those: a reader back after eleven days, a one-line note, a
+busy night.
 
 ## Registering an application
 
@@ -132,8 +151,10 @@ wb.event('order.approved');       // whenever something a journey waits for happ
 the application is a module beside the Workbench instead, use `app.document`,
 as `projects/alder.js` does.
 
-**3. Import it** at the top of `src/main.js`, in place of `alder.js`, and give
-it a line in the import map in `index.html`. The map puts one version number
+**3. List it** in `projects/index.js`, and give it a line in the import map in
+`index.html`. The first project listed opens at the plain address. Any other
+opens at `?project=<id>`, or from the project's name in the top bar, and each
+keeps its own saved work. The map puts one version number
 on every module the Workbench loads, so a browser holding an old copy of one
 cannot run it against a new copy of another. Bump that number, on every line
 and on `main.js`, whenever any of them changes.
@@ -192,7 +213,8 @@ The first option of each dimension is its default. A preset can also ask for a
 A step with a `route` is a place. A step with `branches` is a fork, and each
 branch names the event that completes it. A step with `after: 'event'` waits
 for its `done` event. A step can switch the `scenario`, which is how Alder's
-failed save recovers. Write `about` as the question to ask at that step.
+failed save recovers. An event whose name ends in `.undo` reopens the fork it
+closed. Write `about` as the question to ask at that step.
 
 ## Adding a design alternative
 
@@ -219,7 +241,8 @@ things are, what is shown first, what is one press away, and where the
 decision sits. They do not differ in what a reviewer can find out. Alder's
 suite holds that for the flagged payment: all three give the bank change,
 both account numbers, what to confirm, the record, and the same three
-decisions under the same rule.
+decisions under the same rule. Larch's holds it for every entry in the
+handover, the whole note, and the sign-off, in five scenarios.
 
 A comparison asks the project's own questions before any general rating. They
 go in `review`, and each is answered Yes, Partly, No, or Not checked for each
@@ -240,7 +263,14 @@ preset can carry an `evaluate` of its own, which replaces the review's while
 that scenario runs, and the question is kept with whatever is recorded under
 it. Leave `review` out and the comparison asks only for observations. The tour's
 words come from `example` (`welcome`, `steps`, a `decision`, and a `prompt`),
-and a project without them gets words that are true of any product.
+and a project without them gets words that are true of any product. The one
+condition the tour changes is a smaller screen (`example.viewport`) or one of
+the project's scenarios (`example.preset`).
+
+`review.focus` names a screen a comparison is about, and what to `find` on it:
+one `{ name, selector }` or a list of them. Each pane then says, for each,
+whether it is in view or further down. Larch names two, a noise and a bypass,
+because its question is whether a reader meets both.
 
 **What Sync mirrors.** Navigation, and actions the application reports through
 `action()`, such as a decision, so both designs are compared under the same
@@ -331,7 +361,7 @@ judgment, and are never added up. A total would look like evidence.
 
 ## Limitations
 
-- One project is loaded at a time, chosen in code.
+- One project is open at a time. Opening another loads the page again.
 - Everything is saved in one browser. There are no accounts and no sharing,
   apart from links that carry the view, the scenario, and the route. A link
   does not carry what was typed or decided in the product.
@@ -342,10 +372,10 @@ judgment, and are never added up. A total would look like evidence.
   phone's browser, or a screen reader.
 - Accessibility checks and the token list need the application on the same
   origin.
-- The component list comes from the application. Alder writes its own; there is
-  no scan of source code.
-- Alder is a demonstration. Its data resets on reload and its network is
-  simulated.
+- The component list comes from the application. Alder and Larch each write
+  their own; there is no scan of source code.
+- Alder and Larch are demonstrations. Their data resets on reload and their
+  network is simulated.
 
 ## Roadmap
 
@@ -354,8 +384,7 @@ Not built, in the order it seems worth doing:
 1. Put a product in it that was not written for it.
 2. Watch other designers use it, and change what doesn't hold up.
 3. An adapter for Storybook, so a scenario can drive a story.
-4. A project picker, with project files loaded by name.
-5. Links into [Agent Review](../agent-review.html), a separate project about
+4. Links into [Agent Review](../agent-review.html), a separate project about
    judging the changes an agent proposes. It is not part of this one.
 
 ## License
