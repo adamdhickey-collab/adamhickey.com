@@ -53,6 +53,11 @@
   const main = document.querySelector('main');
   if (!main) return;
 
+  /* The page's own recording, where it has one: the path its script tag gives,
+     resolved against the page. See "The recording" below. */
+  const tag = document.currentScript;
+  const recordingAt = tag && tag.dataset.recording;
+
   const HAS_HL = typeof CSS !== 'undefined' && CSS.highlights &&
                  typeof window.Highlight === 'function';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -469,6 +474,52 @@
   pickVoice();
 
   /* --------------------------------------------------------------------
+     The recording.
+
+     Since 2026-12-15 a page can carry its own reading, made ahead of time in
+     Adam's cloned voice by scripts/narrate.mjs: an audio file, and a JSON
+     file holding every piece of text in it with the time each word starts.
+     Where there is one it is the default, and the browser's voices stay in
+     the picker behind it. Everything else here is the same either way: the
+     same pieces, the same marks, the same player.
+
+     IT IS PLAYED ONLY IF IT SAYS WHAT THE PAGE SAYS. Each piece on the page
+     has to be found in the recording, in order and word for word, or the
+     whole reading goes to the browser's voice: a page edited since it was
+     recorded must not be read out as it used to be. The other direction is
+     allowed, because a piece can be in the recording and not on this screen
+     (a line hidden on a phone); that stretch is skipped. Whitespace is
+     flattened on both sides, since re-wrapping the HTML changes nothing a
+     listener hears, and words are matched by position for the same reason. */
+  const RECORDED = '\u0000recording';       /* no voice can be called this */
+  const SOURCE_KEY = 'adamhickey:read-aloud-source';
+  let recording = null, useRecording = false, audio = null, frame = 0;
+
+  const flat = (t) => t.replace(/\s+/g, ' ').trim();
+
+  const align = (list) => {
+    let j = 0;
+    const found = [];
+    for (const seg of list) {
+      const want = flat(seg.text);
+      while (j < recording.segs.length && recording.segs[j].text !== want) j++;
+      if (j === recording.segs.length) return false;
+      found.push(j++);
+    }
+    list.forEach((seg, i) => {
+      const rec = recording.segs[found[i]];
+      const after = recording.segs[found[i] + 1];
+      seg.rec = {
+        from: i ? rec.w[0] : 0,
+        to: after ? after.w[0] : Infinity,
+        w: rec.w,
+        words: [...seg.text.matchAll(/\S+/g)].map((m) => [m.index, m[0].length])
+      };
+    });
+    return true;
+  };
+
+  /* --------------------------------------------------------------------
      The controls. -----------------------------------------------------
      A `run` token guards every callback: cancel() makes the synthesiser
      fire end or error on whatever it was holding, and without the guard
@@ -595,21 +646,28 @@
   const showCurrent = () => {
     voiceSel.innerHTML = '';
     const o = document.createElement('option');
-    o.value = voice ? voice.name : '';
-    o.textContent = voice ? label(voice) : 'System voice';
+    o.value = useRecording ? RECORDED : voice ? voice.name : '';
+    o.textContent = useRecording ? recording.voice : voice ? label(voice) : 'System voice';
     voiceSel.appendChild(o);
-    voiceSel.disabled = !voice;
+    voiceSel.disabled = !voice && !recording;
   };
   const fill = () => {
     const list = usable();
     if (filled || !list.length) return;
     filled = true;
     voiceSel.innerHTML = '';
+    if (recording) {
+      const o = document.createElement('option');
+      o.value = RECORDED;
+      o.textContent = recording.voice;
+      o.selected = useRecording;
+      voiceSel.appendChild(o);
+    }
     for (const v of list) {
       const o = document.createElement('option');
       o.value = v.name;
       o.textContent = label(v);
-      if (voice && v.name === voice.name) o.selected = true;
+      if (!useRecording && voice && v.name === voice.name) o.selected = true;
       voiceSel.appendChild(o);
     }
   };
@@ -621,10 +679,17 @@
   voiceSel.addEventListener('focus', fill);
 
   voiceSel.addEventListener('change', () => {
+    const own = !!recording && voiceSel.value === RECORDED;
     const chosen = usable().find((v) => v.name === voiceSel.value);
-    if (!chosen) return;
-    voice = chosen;
-    remember(chosen.name);
+    if (!own && !chosen) return;
+    if (audio) audio.pause();
+    useRecording = own;
+    if (chosen) { voice = chosen; remember(chosen.name); }
+    /* Kept apart from the voice's name: a browser voice picked before there
+       was a recording was not a choice against it. */
+    if (recording) {
+      try { localStorage.setItem(SOURCE_KEY, own ? 'recording' : 'browser'); } catch (e) { /* as above */ }
+    }
     if (!playing) return;
     /* Re-speak the piece being read, so the change can be heard against the
        sentence that prompted it rather than at the start of the next one. */
@@ -669,8 +734,92 @@
       '<span class="ra-btn-label">' + (paused ? 'Resume' : 'Pause') + '</span>';
   };
 
+  /* The recording's clock drives the marks: the piece is the last one that
+     has started, the word the last one in it that has. Read once a frame
+     while the page is on screen, and from timeupdate as well, because frames
+     stop in a background tab and the audio does not. */
+  /* The timings name a word's start a little after the ear does: measured
+     against the silences in the first recording, 80ms is the usual lag. */
+  const LEAD = 0.08;
+  let wordAt = -1;
+  const tick = () => {
+    if (!playing || !useRecording) return;
+    const t = audio.currentTime + LEAD;
+    let n = at;
+    while (n + 1 < segs.length && t >= segs[n + 1].rec.from) n++;
+    while (n > 0 && t < segs[n].rec.from) n--;
+    const rec = segs[n].rec;
+    /* Past the end of this piece and not yet at the next: what plays here is
+       in the recording and not on the page. */
+    if (t >= rec.to) {
+      if (n + 1 >= segs.length) { stop(); return; }
+      audio.currentTime = segs[n + 1].rec.from;
+      return;
+    }
+    if (n !== at || wordAt < 0) {
+      at = n;
+      wordAt = -1;
+      report();
+      markSegment(segs[n]);
+      follow(segs[n]);
+    }
+    let w = 0;
+    while (w + 1 < rec.w.length && t >= rec.w[w + 1]) w++;
+    if (w !== wordAt && rec.words[w]) {
+      wordAt = w;
+      markWord(segs[n], { charIndex: rec.words[w][0], charLength: rec.words[w][1] });
+    }
+  };
+  const loop = () => {
+    cancelAnimationFrame(frame);
+    if (!playing || !useRecording || paused) return;
+    tick();
+    frame = requestAnimationFrame(loop);
+  };
+
+  /* The file would not play: finish the reading in the browser's voice, from
+     the piece it had reached. */
+  const giveUp = () => {
+    if (!useRecording) return;
+    useRecording = false;
+    recording = null;
+    filled = false;
+    showCurrent();
+    if (playing) restart();
+  };
+
+  const playFrom = (n) => {
+    at = n;
+    wordAt = -1;
+    report();
+    if (!audio) {
+      audio = new Audio(recording.audio);
+      audio.addEventListener('timeupdate', tick);
+      audio.addEventListener('ended', () => { if (playing && useRecording) stop(); });
+      audio.addEventListener('error', giveUp);
+      /* A headset or a lock screen pauses the file without asking this
+         script, so the button follows the audio rather than the press. */
+      audio.addEventListener('pause', () => {
+        if (!playing || !useRecording || audio.ended) return;
+        paused = true;
+        setPaused(true);
+      });
+      audio.addEventListener('play', () => {
+        if (!playing || !useRecording) return;
+        paused = false;
+        setPaused(false);
+        loop();
+      });
+    }
+    audio.playbackRate = RATES[rateIx];
+    audio.currentTime = segs[n].rec.from;
+    const started = audio.play();
+    if (started) started.catch((e) => { if (e.name !== 'AbortError') giveUp(); });
+  };
+
   const speakAt = (n, tries = 0) => {
     if (n >= segs.length) { stop(); return; }
+    if (useRecording) { playFrom(n); return; }
     at = n;
     report();
     const mine = run;
@@ -748,6 +897,12 @@
     synth.cancel();
     segs = build();
     if (!segs.length) return;
+    if (recording && !align(segs)) {
+      recording = null;
+      useRecording = false;
+      filled = false;
+      showCurrent();
+    }
     sawWords = false;
     root.classList.remove('ra-no-words');
     clearGap();
@@ -774,6 +929,8 @@
     paused = false;
     resumeAt = null;
     synth.cancel();
+    if (audio) audio.pause();
+    cancelAnimationFrame(frame);
     unmark();
     /* Focus has to leave the player BEFORE it goes inert, or the browser
        drops it on the body and a keyboard reader is returned to the top of
@@ -790,6 +947,10 @@
   stopBtn.addEventListener('click', () => stop(true));
 
   toggle.addEventListener('click', () => {
+    if (useRecording) {
+      if (audio.paused) audio.play().catch(giveUp); else audio.pause();
+      return;
+    }
     if (paused) {
       paused = false;
       setPaused(false);
@@ -809,6 +970,7 @@
   rateBtn.addEventListener('click', () => {
     rateIx = (rateIx + 1) % RATES.length;
     rateBtn.textContent = RATES[rateIx] + '\u00d7';
+    if (useRecording) { if (audio) audio.playbackRate = RATES[rateIx]; return; }
     if (!playing) return;
     restart();
   });
@@ -825,5 +987,23 @@
      mid-sentence and the voice carries on over the next one. */
   window.addEventListener('pagehide', () => {
     run++; playing = false; clearGap(); synth.cancel();
+    if (audio) audio.pause();
   });
+
+  /* The timings are fetched at load rather than at the press: a browser lets
+     a page start sound only in direct answer to a press, and waiting on the
+     network first can lose that. The audio itself waits for the press. Until
+     this arrives, or if it never does, Listen is the browser's voice. */
+  if (recordingAt) {
+    const url = new URL(recordingAt, location.href);
+    fetch(url).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (!j || playing) return;
+      recording = { ...j, audio: new URL(j.audio, url).href };
+      let source = null;
+      try { source = localStorage.getItem(SOURCE_KEY); } catch (e) { /* as above */ }
+      useRecording = source !== 'browser';
+      filled = false;
+      showCurrent();
+    }).catch(() => {});
+  }
 })();
