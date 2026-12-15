@@ -148,13 +148,15 @@ export function createStage(store, bus) {
     annotate();
     const vp = VIEWPORTS[state.viewport] || VIEWPORTS.fit;
     el.dataset.viewport = state.viewport;
-    /* One at a time: both alternatives keep running, and the one not shown
+    /* One at a time: every alternative keeps running, and the one not shown
        keeps its place, so switching is a flip between two live screens. */
     const solo = state.view === 'compare' && frames.some((f) => f.alt?.id === state.solo) ? state.solo : null;
     frames.forEach((f) => { f.el.hidden = !!solo && f.alt.id !== solo; });
     const n = solo ? 1 : frames.length || 1;
     const gap = 16, pad = 16;
-    const stacked = n > 1 && el.clientWidth < 620;
+    /* Side by side needs about 300px a design: two stack under 620, three
+       under 930. */
+    const stacked = n > 1 && el.clientWidth < 310 * n;
     el.dataset.stacked = String(stacked);
     const availW = Math.max(120, stacked ? el.clientWidth - pad * 2 : (el.clientWidth - pad * 2 - gap * (n - 1)) / n);
     /* A caption wide enough holds the name, the line about the design, and

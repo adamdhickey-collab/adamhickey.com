@@ -212,7 +212,7 @@ const altName = (a) => `${a.letter}, ${a.name}`;
 /* What a comparison says about Sync. The words are held to what stage.js
    does: a route and a reported action are passed to the other frame, and
    nothing else is. */
-const SYNC_ON = 'Navigation and decisions stay synchronized so you can compare both designs under the same conditions. Typed input and selections remain independent.';
+const SYNC_ON = 'Navigation and decisions stay synchronized so you can compare the designs under the same conditions. Typed input and selections remain independent.';
 const SYNC_OFF = 'Each design moves on its own, from the same conditions.';
 const viewports = () => segmented('Viewport', Object.entries(VIEWPORTS).map(([id, v]) => [id, v.name, v.w ? `${v.name}, ${v.w} by ${v.h}` : 'Fit, the product lays itself out for the pane’s width']), state.viewport, (id) => store.set({ viewport: id }));
 const themeButton = (key) => iconButton(state.theme === 'dark' ? 'sun' : 'moon', state.theme === 'dark' ? 'Show the preview in light mode' : 'Show the preview in dark mode', { [key]: 'theme', onClick: () => store.set({ theme: state.theme === 'dark' ? 'light' : 'dark' }) });
@@ -225,7 +225,7 @@ const themeButton = (key) => iconButton(state.theme === 'dark' ? 'sun' : 'moon',
 const pick = (i) => select(Object.fromEntries(project.alternatives.map((a) => [a.id, altName(a)])), state.vs[i], (id) => {
   const vs = [...state.vs]; const other = vs.indexOf(id); if (other > -1) vs[other] = vs[i]; vs[i] = id; store.set({ vs, solo: null });
   requestAnimationFrame(() => stage.el.querySelector(`[data-pick="${i}"]`)?.focus({ preventScroll: true }));
-}, { class: 'wb-select wb-frame-pick', 'aria-label': i ? 'Right alternative' : 'Left alternative', 'data-pick': String(i) });
+}, { class: 'wb-select wb-frame-pick', 'aria-label': `${({ 2: ['Left', 'Right'], 3: ['Left', 'Middle', 'Right'] }[state.vs.length] || [])[i] || 'Pane ' + (i + 1)} alternative`, 'data-pick': String(i) });
 stage.picker = pick;
 
 /* THE COMPARISON'S CONTROLS ARE ONE ROW, in the order a person asks about
@@ -238,14 +238,20 @@ function drawBar() {
   const focus = bar.contains(document.activeElement) ? document.activeElement.dataset.bar : null;
   const compare = state.view === 'compare';
   const current = project.alternatives.find((a) => a.id === state.alt);
+  const all = project.alternatives.length > 2 && state.vs.length === project.alternatives.length;
   const which = compare
-    ? [h('div', { class: 'wb-bar-group wb-bar-together', role: 'group', 'aria-label': 'How the two designs behave together' },
+    ? [h('div', { class: 'wb-bar-group wb-bar-together', role: 'group', 'aria-label': 'How the designs behave together' },
         h('button', { type: 'button', class: 'wb-btn wb-toggle', 'aria-pressed': String(state.sync), 'aria-describedby': 'wb-sync-about', 'data-bar': 'sync', title: state.sync ? SYNC_ON : SYNC_OFF, onClick: () => { store.set({ sync: !state.sync }); announce(state.sync ? 'Navigation and decisions are synchronized.' : 'Each design moves on its own.'); } }, icon('sync'), h('span', {}, 'Sync'), h('span', { class: 'wb-sync-state' }, state.sync ? 'On' : 'Off')),
         /* EVERY DESIGN HAS A LETTER HERE, since 2026-12-14 (Adam): with only
            the pair's two letters, a project with three designs looked like
            it had two. A letter outside the pair takes a pane to be shown:
            the one on its own now, or else the right one. */
-        segmented('Show', [['', 'Both', 'Show both, side by side'], ...project.alternatives.map((a) => [a.id, a.letter, `Show only ${altName(a)}`])], state.solo && state.vs.includes(state.solo) ? state.solo : '', (id) => {
+        /* ALL OF THEM IS THE FIRST CHOICE, since 2026-12-14 (Adam): the
+           comparison opens on every design the project has, because the
+           welcome card over it says three. A pair, which the tour and a
+           saved review narrow to, adds Both for as long as it is shown. */
+        segmented('Show', [...(project.alternatives.length > 2 ? [['all', 'All', `Show all ${project.alternatives.length}, side by side`]] : []), ...(all ? [] : [['', 'Both', 'Show both, side by side']]), ...project.alternatives.map((a) => [a.id, a.letter, `Show only ${altName(a)}`])], state.solo && state.vs.includes(state.solo) ? state.solo : all ? 'all' : '', (id) => {
+          if (id === 'all') { store.set({ vs: project.alternatives.map((a) => a.id), solo: null }); return; }
           if (!id || state.vs.includes(id)) { store.set({ solo: id || null }); return; }
           const vs = [...state.vs]; vs[state.vs.includes(state.solo) ? vs.indexOf(state.solo) : vs.length - 1] = id; store.set({ vs, solo: id });
         }),

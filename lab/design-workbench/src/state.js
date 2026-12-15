@@ -21,7 +21,7 @@ export function createState(project, { fresh = false } = {}) {
   const state = {
     ...VIEW_DEFAULTS,
     journey: project.journeys[0]?.id, screen: project.screens[0]?.id,
-    alt: project.alternatives[0]?.id, vs: project.alternatives.slice(0, 2).map((a) => a.id),
+    alt: project.alternatives[0]?.id, vs: project.alternatives.map((a) => a.id),
     route: project.home,
     left: true, right: true, max: false, step: null, solo: null,
   };
