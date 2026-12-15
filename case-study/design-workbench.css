@@ -276,25 +276,31 @@
   }
 }
 
-/* The walkthrough video, since 2026-12-14: a second button in the hero and
-   the dialog it opens. The dialog is the video at 16:9 on the lightbox's
-   scrim, with Close above its right corner. */
+/* The walkthrough videos, since 2026-12-14, in one dialog. It covers the
+   screen, with the video centered at 16:9 on the lightbox's scrim and the
+   lightbox's own close button (.ah-lightbox-close, the site's one close) in
+   the screen's upper right corner. Until 2026-12-15 a bordered button reading
+   "Close" sat over the video (Adam: clunky). The 8rem the height gives up
+   keeps the video clear of the button on a short screen. */
 .dw-video {
-  width: min(72rem, calc(100vw - 2 * var(--space-lg)));
+  width: 100%;
+  height: 100%;
   max-width: none;
   max-height: none;
-  margin: auto;
+  margin: 0;
   padding: 0;
   border: 0;
   background: none;
-  overflow: visible;
+  overflow: hidden;
 }
+.dw-video[open] { display: grid; place-items: center; opacity: 1; transition: opacity var(--motion-move) var(--ease); }
+@starting-style { .dw-video[open] { opacity: 0; } }
 .dw-video::backdrop { background: color-mix(in srgb, var(--color-scrim) 88%, transparent); }
-.dw-video form { display: flex; justify-content: flex-end; margin: 0 0 var(--space-sm); }
+.dw-video form { display: contents; }
+.dw-video .ah-lightbox-close { padding: 0; cursor: pointer; }
 .dw-video-frame {
+  width: min(72rem, 100vw - 2 * var(--space-lg), (100vh - 8rem) * 16 / 9);
   aspect-ratio: 16 / 9;
-  max-height: calc(100vh - 8rem);
-  margin: 0 auto;
   border-radius: var(--space-sm);
   background: var(--color-charcoal);
   box-shadow: var(--shadow-lightbox);
