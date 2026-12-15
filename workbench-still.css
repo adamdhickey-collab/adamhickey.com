@@ -1,0 +1,193 @@
+/* ---------- A labeled Workbench: the product at a glance ----------
+   Since 2026-12-14 (Adam: a simplified view of the interface, with a few
+   labels on its key sections; then, more like the actual prototype). The
+   picture is the Workbench drawn in bars, in its own colors: the top bar
+   with its mark, the user flow as a row of steps over three versions side
+   by side, none picked, and on the right the scenario they are tested in
+   and the decision still to make. Each version's screen is its own layout
+   in the sample product's colors: A a record under its buttons, B a queue
+   with its buttons at the foot, C the flagged issue first. Four labels in
+   the Workbench's violet name the parts, and they are the only words.
+   THE COLORS are the two products' own, copied here under their own names
+   from lab/design-workbench/workbench.css (--wb-*) and
+   demo/alder/alder.css (--al-*), because this page does not load either.
+   The labels are --wb-accent on --wb-ground, 6.6:1.
+   IN ITS OWN FILE since 2026-12-15, out of thumb-loop.css: the homepage,
+   the lab index, and the hero of the case study draw the same picture
+   (Adam: use this graphic over "Watch the walkthrough"), and the case
+   study loads none of the cards' other rules. */
+.explore-still--app {
+  --wb-ground: #1b1e24; --wb-surface: #242831; --wb-well: #15171b;
+  --wb-ink: #f2f3f5; --wb-muted: #b0b7c3; --wb-line: #3b414d;
+  --wb-line-control: #758095; --wb-accent: #9d95ff; --wb-accent-soft: #35314d;
+  --al-canvas: #f6f7f9; --al-surface: #ffffff; --al-ink: #171a21;
+  --al-line: #d9dde4; --al-accent: #2f4bd0; --al-warn: #8a4b00;
+  --al-warn-bg: #fff4e0; --al-skeleton: #e4e7ec;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.42fr);
+  grid-template-rows: auto 1fr;
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+  background: var(--wb-ground);
+}
+.case-thumb--still:has(> .explore-still--app) { background: none; }
+.writing-list--wide .explore-still.explore-still--app { grid-template-rows: auto 1fr; }
+.explore-still--app i { display: block; }
+.app-top {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  background: var(--wb-well);
+  border-bottom: 1px solid var(--wb-line);
+}
+.app-top svg { flex: none; width: var(--space-md); height: var(--space-md); }
+.app-mark-tile { fill: var(--wb-ink); }
+.app-mark-dot { fill: var(--wb-well); }
+.app-mark-line { fill: none; stroke: var(--wb-well); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.app-top i { height: var(--space-2xs); border-radius: var(--radius-pill); background: var(--wb-line-control); }
+.app-top .app-word { width: var(--space-4xl); background: var(--wb-ink); }
+.app-top .app-crumb { width: var(--space-2xl); margin-right: auto; }
+.app-top .app-tool { width: var(--space-xl); height: var(--space-sm); border-radius: var(--space-2xs); background: var(--wb-surface); }
+.app-main, .app-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+}
+.app-side { background: var(--wb-well); border-left: 1px solid var(--wb-line); }
+.app-label {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-ui);
+  color: var(--wb-accent);
+}
+.app-label--end { margin-top: auto; }
+/* The flow: four steps on one line, one done and one in view. */
+.app-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+}
+.app-flow i {
+  position: relative;
+  height: var(--space-md);
+  border-radius: var(--space-2xs);
+  box-shadow: inset 0 0 0 1px var(--wb-line-control);
+}
+.app-flow .is-done { box-shadow: inset 0 0 0 1px var(--wb-accent); }
+.app-flow .is-current { background: var(--wb-accent); box-shadow: none; }
+.app-flow i:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: var(--space-sm);
+  border-top: 1px solid var(--wb-line-control);
+}
+.app-panes {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xs);
+  min-height: calc(3 * var(--space-4xl));
+}
+.app-pane {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--space-2xs);
+  box-shadow: 0 0 0 1px var(--wb-line);
+  overflow: hidden;
+}
+.app-pane-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-2xs) var(--space-xs);
+  background: var(--wb-surface);
+  font-size: var(--text-xs);
+  line-height: var(--leading-ui);
+  color: var(--wb-accent);
+}
+.app-pane-head i { width: 50%; height: var(--space-2xs); border-radius: var(--radius-pill); background: var(--wb-line-control); }
+/* The sample product, in its own colors. Every bar is one height. */
+.app-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  background: var(--al-canvas);
+}
+.app-screen i { height: 3px; border-radius: var(--radius-pill); background: var(--al-skeleton); }
+.app-screen .al-h { width: 70%; height: var(--space-2xs); background: var(--al-ink); }
+.app-screen .al-sub { width: 45%; }
+.al-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs); }
+.al-btns i { height: var(--space-sm); border-radius: 2px; background: var(--al-surface); box-shadow: inset 0 0 0 1px var(--al-line); }
+.al-btns .is-go { background: var(--al-accent); box-shadow: none; }
+.al-btns--end { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: auto; }
+.al-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: 2px;
+  background: var(--al-surface);
+  box-shadow: 0 0 0 1px var(--al-line);
+}
+.al-card:last-child { flex: 1; }
+.al-card > i:nth-child(odd) { width: 80%; }
+.al-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); padding-block: 2px; }
+.al-row i:first-child { width: 60%; }
+.al-row i:last-child { background: var(--al-line); }
+.al-card--lead { padding-block: var(--space-xs); gap: var(--space-xs); }
+.al-card--next { opacity: 0.6; }
+.al-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2xs); }
+.al-steps .is-on { background: var(--al-accent); }
+.al-flag {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-xs);
+  border-radius: 2px;
+  background: var(--al-warn-bg);
+  box-shadow: inset 0 0 0 1px var(--al-warn);
+}
+.al-flag i { background: var(--al-warn); opacity: 0.55; }
+.al-flag i:first-child { width: 55%; opacity: 1; }
+.al-flag i:last-child { width: 75%; }
+/* The inspector: one wide control over two pairs, as the Scenario tab has. */
+.app-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
+.app-fields i {
+  height: var(--space-md);
+  border-radius: 2px;
+  background: var(--wb-surface);
+  box-shadow: inset 0 0 0 1px var(--wb-line-control);
+}
+.app-fields .is-wide { grid-column: 1 / -1; }
+.app-decision {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border-radius: var(--space-2xs);
+  background: var(--wb-surface);
+  box-shadow: 0 0 0 1px var(--wb-line);
+  font-size: var(--text-xs);
+  line-height: var(--leading-ui);
+}
+.app-decision i { height: 3px; border-radius: var(--radius-pill); background: var(--wb-line-control); }
+.app-decision i:nth-of-type(2) { width: 70%; }
+.app-decision .app-go { height: var(--space-md); border-radius: 2px; background: var(--wb-accent); }
+.app-pick { display: flex; gap: var(--space-2xs); }
+.app-pick b {
+  flex: 1;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--wb-line-control);
+  font-weight: var(--weight-regular);
+  text-align: center;
+  color: var(--wb-muted);
+}
