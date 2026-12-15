@@ -279,6 +279,56 @@
   }
 }
 
+/* THE THREE ON ONE PAYMENT, since 2026-12-15. Each version's real screen in
+   a card under its letter and name, three across the frame, so the orange
+   warning can be read against the blue Approve button from one to the next.
+   The comparison is the figure, so it takes --col-full: at --col-wide the
+   product's text printed at under half its size. Under 64rem three across
+   would do the same, so the row swipes sideways as .build-flow-row does,
+   bleeding through the gutter with the next card showing at its edge, and
+   takes a narrower capture whose text is larger. */
+.dw-versions { max-width: var(--col-full); }
+.dw-versions-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+.dw-version {
+  border: 1px solid var(--rule-card);
+  border-radius: var(--space-sm);
+  background: var(--color-white);
+  overflow: hidden;
+}
+.case-section .dw-version-name {
+  margin: 0;
+  padding: var(--space-sm);
+  border-bottom: 1px solid var(--rule-card);
+  font: var(--weight-semibold) var(--text-sm) / var(--leading-ui) var(--font-sans);
+  color: var(--color-charcoal);
+}
+.dw-version-name b { margin-right: var(--space-2xs); font-weight: inherit; color: var(--color-accent-text); }
+.dw-version img { border-radius: 0; box-shadow: none; }
+.dw-versions figcaption { margin-top: var(--space-md); }
+@media (max-width: 63.98rem) {
+  .dw-versions-row {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(calc(100% - var(--space-3xl)), 20rem);
+    gap: var(--space-md);
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: thin;
+  }
+  .dw-version { scroll-snap-align: start; }
+}
+
 /* The walkthrough videos, since 2026-12-14, in one dialog. It covers the
    screen, with the video centered at 16:9 on the lightbox's scrim and the
    lightbox's own close button (.ah-lightbox-close, the site's one close) in
