@@ -7,6 +7,9 @@
  *   journey, decision            the whole Workbench, at a laptop's width
  *                                and at a phone's (the comparison is not
  *                                pictured: the write-up's hero runs it)
+ *   version-a, -b, -c            one payment in each of the three designs, at
+ *                                a window's width and at a narrower one for
+ *                                the row a small screen swipes
  *   empty-before, empty-after    the sample product alone, with nothing
  *                                waiting for a decision: design A as it was
  *                                first built, and as it is
@@ -86,6 +89,24 @@ const inside = async (page, bottom) => {
   const b = await page.locator('.wb-frame-box').first().boundingBox();
   return { x: b.x + 1, y: b.y + 1, width: b.width - 2, height: Math.min(b.height - 2, bottom ?? Infinity) };
 };
+/* One payment in the three designs, for the row under "The answer". Its
+ * vendor's bank details changed, and where that warning lands against the
+ * Approve button is the difference between the designs, so every crop runs
+ * to the end of it in design A, which shows it last. The three share one
+ * crop: a shorter design ends in its own empty space. */
+for (const [suffix, width, bottom] of [['', 620, 1072], ['-phone', 540, 1094]]) {
+  const { context, page, open } = await session(1440, 1400, 2);
+  for (const [letter, alt] of [['a', 'classic'], ['b', 'focus'], ['c', 'signal']]) {
+    await open(`view=screens&alt=${alt}&route=${PAYMENT}`);
+    await page.addStyleTag({ content: `.wb-frame-box { width: ${width + 2}px !important; height: 1160px !important; }` });
+    await page.waitForTimeout(500);
+    const warning = await page.frameLocator('.wb-iframe').first().locator('.al-exception').first().evaluate((el) => el.getBoundingClientRect().bottom);
+    if (warning > bottom - 12) { console.error(`✗ version-${letter}${suffix}: the warning ends at ${warning}, past the picture`); process.exit(1); }
+    await webp(await page.screenshot({ clip: await inside(page, bottom) }), `design-workbench-version-${letter}${suffix}`);
+  }
+  await context.close();
+}
+
 /* The empty queue, before and after. The two sit side by side, so they are
  * one size: at 540 pixels wide the tiles and the panel end on the same line,
  * and the picture stops just above "Recently decided", which follows both. */
