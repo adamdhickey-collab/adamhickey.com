@@ -5,8 +5,11 @@
  *   node scripts/workbench-shots.mjs
  *
  *   journey, decision            the whole Workbench, at a laptop's width
- *                                and at a phone's (the comparison is not
- *                                pictured: the write-up's hero runs it)
+ *                                and at a phone's (the write-up's hero runs
+ *                                the comparison, so it has no picture there)
+ *   compare                      designs A and C on one payment, for the card
+ *                                under "Decide where a person stays in
+ *                                charge" on how-i-work.html
  *   version-a, -b, -c            one payment in each of the three designs, at
  *                                a window's width and at a narrower one for
  *                                the row a small screen swipes
@@ -29,7 +32,8 @@
  * capture stops and says so.
  *
  * Chromium's WebP encoder is not byte-stable, so run it when the application
- * changed, and bump ?v= on the addresses in case-study/design-workbench.html. */
+ * changed, and bump ?v= on the addresses in case-study/design-workbench.html
+ * and how-i-work.html. */
 import fs from 'node:fs';
 import { findChrome, loadChromium, serve } from './lib/harness.mjs';
 
@@ -104,6 +108,25 @@ for (const [suffix, width, bottom] of [['', 620, 1072], ['-phone', 540, 1094]]) 
     if (warning > bottom - 12) { console.error(`✗ version-${letter}${suffix}: the warning ends at ${warning}, past the picture`); process.exit(1); }
     await webp(await page.screenshot({ clip: await inside(page, bottom) }), `design-workbench-version-${letter}${suffix}`);
   }
+  await context.close();
+}
+
+/* Two designs on that same payment, cropped to the pair: A has Approve on
+ * screen and the bank change out of sight, and C has the change above
+ * Approve. 1080 is the narrowest window where the two panes start on one
+ * line, and the narrowest is the one whose words print largest on a card. */
+{
+  const { context, page, open } = await session(1080, 1100, 2);
+  await open(`view=compare&vs=classic%2Csignal&route=${PAYMENT}`);
+  const tops = await page.locator('.wb-frame-box').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+  if (tops.length !== 2 || tops[0] !== tops[1]) { console.error(`✗ compare: the two panes start at ${tops.join(' and ')}`); process.exit(1); }
+  const pane = await page.locator('.wb-frame').first().boundingBox();
+  const clip = { x: 0, y: Math.round(pane.y) - 15, width: 1080, height: 675 };
+  const end = clip.y + clip.height;
+  const at = async (pane, sel) => (await page.locator('.wb-frame-box').nth(pane).boundingBox()).y
+    + await page.frameLocator('.wb-iframe').nth(pane).locator(sel).first().evaluate((el) => { const r = el.getBoundingClientRect(); return r.top; });
+  if (await at(0, '.al-exception') < end || await at(1, '.al-exception') > end) { console.error('✗ compare: the bank change should be out of sight in A and in view in C'); process.exit(1); }
+  await webp(await page.screenshot({ clip }), 'design-workbench-compare');
   await context.close();
 }
 
