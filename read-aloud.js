@@ -566,10 +566,12 @@
   listen.className = 'ra-listen';
   bar.appendChild(listen);
 
-  /* Adam, talking: drawn small on purpose, for the size it is shown at. The
+  /* Adam at rest, with a small speech bubble clear of his face. The first one
+     was drawn mid-sentence with the bubble against his glasses, and at this
+     size it was loud and crowded (owner, 2026-12-15). The
      label beside it says what it shows, so it is empty to a screen reader. */
-  const ME = '<img class="ra-me" src="' + new URL('img/site/adam-speaking.webp?v=1', tag ? tag.src : location.href).href +
-    '" width="40" height="40" alt="" decoding="async">';
+  const ME = '<img class="ra-me" src="' + new URL('img/site/adam-speaking.webp?v=2', tag ? tag.src : location.href).href +
+    '" width="47" height="40" alt="" decoding="async">';
 
   /* Under the dek, above the first section: the offer to listen belongs
      next to the sentence that says what the page is, not at the top of the
