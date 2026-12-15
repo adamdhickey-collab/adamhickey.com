@@ -16,16 +16,20 @@ export function scenarioName(project, c) {
   return c.preset === 'custom' ? 'Custom scenario' : project.scenarios.presets.find((p) => p.id === c.preset)?.name || project.scenarios.presets[0].name;
 }
 
-export function viewportName(id, short) {
+/* Fit has no size of its own: the product is laid out for whatever the
+   pane measures, and opening a panel narrows the pane. So a record made in
+   Fit carries the width it was measured at, and says it. */
+export function viewportName(id, short, paneWidth) {
   const v = VIEWPORTS[id] || VIEWPORTS.fit;
-  return v.w ? (short ? `${v.name}, ${v.w} px` : `${v.name}, ${v.w} × ${v.h}`) : 'Pane width';
+  return v.w ? (short ? `${v.name}, ${v.w} px` : `${v.name}, ${v.w} × ${v.h}`) : paneWidth ? `Pane width, ${paneWidth} px` : 'Pane width';
 }
 
 /* `s` is the Workbench's state, or a context saved from it. */
 export function conditionOf(project, s) {
   const context = { preset: s.preset || 'default', params: { ...(s.params || {}) }, viewport: s.viewport || 'fit', textScale: s.textScale || 1, theme: s.theme || 'light' };
+  if (context.viewport === 'fit' && s.paneWidth) context.paneWidth = s.paneWidth;
   const scenario = context.preset === 'custom' ? 'custom:' + JSON.stringify(sorted(context.params)) : context.preset;
-  const parts = [scenarioName(project, context), viewportName(context.viewport, true), `${Math.round(context.textScale * 100)}% text`];
+  const parts = [scenarioName(project, context), viewportName(context.viewport, true, context.paneWidth), `${Math.round(context.textScale * 100)}% text`];
   if (context.theme === 'dark') parts.push('Dark theme');
   return { key: [scenario, context.viewport, context.textScale, context.theme].join('|'), label: parts.join(' · '), parts, context };
 }
