@@ -11,13 +11,14 @@
    above its controls, so the phone's height grew by that strip, and a tablet
    takes a height too: at 16:10 its two screens were left 57 pixels tall.
 
-   TWO SMALL PICTURES. The empty queue and the 320-pixel pair are pictures of
-   a small screen. At the column's width they printed the product's text at
-   twice the size of the page's own, so each is held to about the width it
-   was captured at. The pair stays two across on a phone for the same reason:
-   stacked, each one filled the screen. At this size a label laid over the
-   picture covered the product's logo, so each label is a strip above its
-   picture instead. */
+   TWO PAIRS, BEFORE AND AFTER. The empty queue takes the column's width, two
+   across, and stacks on a phone, where half the screen is too little to read
+   a dashboard in. The 320-pixel pair is a picture of a small screen. At the
+   column's width it printed the product's text at twice the size of the
+   page's own, so it is held to about the width it was captured at, and it
+   stays two across on a phone for the same reason: stacked, each one filled
+   the screen. A label laid over either picture covered the product's logo,
+   so each label is a strip above its picture instead. */
 .dw-live .try-lead { margin-bottom: var(--space-md); }
 .dw-live-frame {
   height: 46rem;
@@ -35,10 +36,13 @@
   .dw-live-frame { height: auto; aspect-ratio: 16 / 10; }
 }
 
-.dw-small img { max-width: 26rem; }
 .dw-pair .build-pair-row { max-width: 22rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
 .dw-pair .build-pair-item { display: flex; flex-direction: column; }
 .dw-pair .build-pair-label { position: static; order: -1; border-radius: 0; background: var(--color-warm); }
+.dw-pair--wide .build-pair-row { max-width: none; gap: var(--space-md); }
+@media (max-width: 640px) {
+  .dw-pair--wide .build-pair-row { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* WHAT THE CAPTION NAMES, ON THE PICTURE. The two full-Workbench pictures
    each carry a caption that names regions of a dense screen ("the journey on

@@ -7,14 +7,23 @@
  *   journey, decision            the whole Workbench, at a laptop's width
  *                                and at a phone's (the comparison is not
  *                                pictured: the write-up's hero runs it)
- *   empty                        the sample product alone, with nothing
- *                                waiting for a decision
+ *   empty-before, empty-after    the sample product alone, with nothing
+ *                                waiting for a decision: design A as it was
+ *                                first built, and as it is
  *   reflow-after                 the sample product at 320 pixels with text
  *                                at 200 percent
  *
  * img/lab/design-workbench-reflow-before.webp is NOT retaken here. It is a
  * picture of the sample product before its navigation was allowed to wrap,
  * taken on 2026-12-11 from the code as it then was, and that code is gone.
+ *
+ * empty-before IS retaken, because the change it shows was two lines of
+ * design A's dashboard: the panel was added, and the tiles were hidden while
+ * the queue is empty. EMPTY_FIX holds those two lines as they are and as they
+ * were, and the capture serves the view with them put back, so the pair
+ * differs in that change and nothing else. It was made before the first
+ * commit, so git has no copy of the original. If the view's lines move, the
+ * capture stops and says so.
  *
  * Chromium's WebP encoder is not byte-stable, so run it when the application
  * changed, and bump ?v= on the addresses in case-study/design-workbench.html. */
@@ -72,18 +81,32 @@ for (const [suffix, width, height, scale] of [['', 1280, 800, 2], ['-phone', 390
 
 /* The product alone, without the Workbench around it. Each is the frame's
  * box less its one-pixel hairline: a picture that brings its own square
- * border into a rounded figure shows both at the corners. The empty queue
- * stops under its panel, where the screen has an edge of its own, so the
- * picture does not end mid-row. */
+ * border into a rounded figure shows both at the corners. */
 const inside = async (page, bottom) => {
   const b = await page.locator('.wb-frame-box').first().boundingBox();
   return { x: b.x + 1, y: b.y + 1, width: b.width - 2, height: Math.min(b.height - 2, bottom ?? Infinity) };
 };
-{
-  const { context, page, open } = await session(1280, 800, 2);
+/* The empty queue, before and after. The two sit side by side, so they are
+ * one size: at 540 pixels wide the tiles and the panel end on the same line,
+ * and the picture stops just above "Recently decided", which follows both. */
+const EMPTY_FIX = {
+  now: "    ${open.length ? '' : emptyQueue()}\n    <ul class=\"al-tiles\"${open.length ? '' : ' hidden'}>\n",
+  was: '    <ul class="al-tiles">\n',
+};
+for (const when of ['before', 'after']) {
+  const { context, page, open } = await session(1280, 800, 3);
+  if (when === 'before') await context.route(/\/views\/classic\.js/, async (route) => {
+    const response = await route.fetch();
+    const code = await response.text();
+    if (!code.includes(EMPTY_FIX.now)) { console.error('✗ empty-before: the lines EMPTY_FIX puts back are not in classic.js'); process.exit(1); }
+    await route.fulfill({ response, body: code.replace(EMPTY_FIX.now, EMPTY_FIX.was) });
+  });
   await open('view=scenarios&alt=classic&scenario=empty&p.data=empty');
-  const under = await page.frameLocator('.wb-iframe').first().locator('.al-state').evaluate((el) => el.getBoundingClientRect().bottom);
-  await webp(await page.screenshot({ clip: await inside(page, Math.round(under) + 16) }), 'design-workbench-empty');
+  await page.addStyleTag({ content: '.wb-frame-box { width: 542px !important; }' });
+  await page.waitForTimeout(500);
+  const next = await page.frameLocator('.wb-iframe').first().locator('#recent').evaluate((el) => el.getBoundingClientRect().top);
+  if (Math.floor(next) < 376) { console.error(`✗ empty-${when}: "Recently decided" starts at ${next}, inside the picture`); process.exit(1); }
+  await webp(await page.screenshot({ clip: await inside(page, 376) }), `design-workbench-empty-${when}`);
   await context.close();
 }
 {
