@@ -12,9 +12,9 @@ when creating software is no longer the bottleneck?**
 
 This is an independently developed, experimental product. It has not been
 tested with designers other than its author, and nothing here claims
-otherwise. The two products inside it are fictional and run on synthetic
-data: Alder, a payment approvals application, and Larch, a shift handover for
-a control room.
+otherwise. The product it opens on is fictional and runs on synthetic data:
+Larch, a shift handover for a control room. Alder, a payment approvals
+application, was the first sample and is still opened by name.
 
 ## What it does
 
@@ -94,10 +94,10 @@ src/                  the Workbench. Nothing in here names a product
   pages.js  tour.js     overview, tokens, and decisions; the guided tour
   client.js             the one file an application imports
 projects/index.js     the projects the Workbench can open, by name
-projects/alder.js     a project file: everything the Workbench knows
-projects/larch.js     the second sample's project file
-demo/alder/           a sample product, three alternatives on one store
-demo/larch/           the second sample product, built the same way
+projects/larch.js     a project file: everything the Workbench knows
+projects/alder.js     the first sample's project file
+demo/larch/           the sample product, three alternatives on one store
+demo/alder/           the first sample product, built the same way
 tests/                the suite, and a second application it drives
 ```
 
@@ -112,13 +112,10 @@ Three parts, and each can be replaced without touching the other two:
    way, `ready`, `route`, `event`, and `action` the other. The header of
    `src/client.js` has the whole protocol.
 
-## The two sample products
+## The sample products
 
-**Alder** is payment approvals, and it opens at the plain address. Its three
-designs differ in where a warning sits relative to the button it warns about.
-
-**Larch** is a shift handover for a utilities control room, at
-`?project=larch`. The night shift heard a noise in a pump that no instrument
+**Larch** is a shift handover for a utilities control room, and it opens at
+the plain address. The night shift heard a noise in a pump that no instrument
 shows, and a trip on the same pump is bypassed. The form has a field for the
 bypass and none for the noise. Its three designs each lead with something
 different: the fixed form, the outgoing operator's own note, or what changed
@@ -126,6 +123,12 @@ since this reader was last on the unit. Each has a cost, and which one holds
 up depends on who is reading and what the last shift wrote, so Larch's
 scenarios change those: a reader back after eleven days, a one-line note, a
 busy night.
+
+**Alder** is payment approvals, at `?project=alder`. Its three designs differ
+in where a warning sits relative to the button it warns about, and most
+people pick the same one, which is why it stopped being the example. It
+stays for two reasons: most of the suite drives the Workbench through it,
+and pages written about it open it by name. The top bar does not offer it.
 
 ## Registering an application
 
@@ -153,15 +156,15 @@ as `projects/alder.js` does.
 
 **3. List it** in `projects/index.js`, and give it a line in the import map in
 `index.html`. The first project listed opens at the plain address. Any other
-opens at `?project=<id>`, or from the project's name in the top bar, and each
-keeps its own saved work. The map puts one version number
+opens at `?project=<id>`, a link copied there keeps the name, and each
+project keeps its own saved work. The map puts one version number
 on every module the Workbench loads, so a browser holding an old copy of one
 cannot run it against a new copy of another. Bump that number, on every line
 and on `main.js`, whenever any of them changes.
 
 `tests/second-app/` is the smallest complete example: 40 lines of application
-and 40 of project file. The suite loads it in place of Alder and walks it, with
-no change to `src/`.
+and 40 of project file. The suite loads it in place of the first project and
+walks it, with no change to `src/`.
 
 **What another origin changes.** Journeys, scenarios, and comparison work
 through messages, so they work anywhere. The accessibility checks and the token

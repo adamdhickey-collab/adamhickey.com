@@ -41,7 +41,9 @@ const root = process.cwd();
 const { server, origin } = await serve(root);
 const chromium = loadChromium('workbench-shots.mjs');
 const browser = await chromium.launch({ executablePath: findChrome() });
-const APP = `${origin}/lab/design-workbench/index.html#`;
+/* The write-up's pictures are of the payment approvals sample, which the
+   Workbench opens by name since the handover became the one it opens on. */
+const APP = `${origin}/lab/design-workbench/index.html?project=alder#`;
 const PAYMENT = encodeURIComponent('/payments/PAY-2041');
 const encoder = await (await browser.newContext()).newPage();
 

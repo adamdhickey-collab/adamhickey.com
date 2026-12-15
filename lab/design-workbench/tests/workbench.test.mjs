@@ -40,6 +40,11 @@ const server = http.createServer((req, res) => {
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const ORIGIN = `http://127.0.0.1:${server.address().port}`;
+/* The plain address opens the handover. These cases were written against the
+   payment approvals product, which is opened by name; the cases for the
+   handover are at the foot of the file, and the last of the older ones
+   swaps the first project for a third. */
+const ALDER = `${ORIGIN}/index.html?project=alder`;
 const browser = await chromium.launch(CHROME ? { executablePath: CHROME } : {});
 
 const cases = [];
@@ -100,7 +105,7 @@ test('opens on a working example, with a welcome that can be dismissed', async (
 
 test('embedded in another page: no welcome card, and no link back to the page it is in', async ({ page }) => {
   await page.evaluate(() => localStorage.clear());
-  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html?embed#view=compare&vs=classic,signal`); await page.waitForTimeout(700);
+  await page.goto('about:blank'); await page.goto(`${ALDER}&embed#view=compare&vs=classic,signal`); await page.waitForTimeout(700);
   eq(await page.getByRole('button', { name: 'Look around' }).count(), 0, 'welcome card');
   eq(await page.getByRole('link', { name: 'Case study' }).count(), 0, 'case study link');
   eq(await page.locator('.wb-frame').count(), 2, 'both designs running');
@@ -195,7 +200,7 @@ test('scenarios: 320 pixels with text at 200 percent scrolls nowhere, in every a
      dialog can scroll sideways inside its own box while the page does not. */
   const routes = ['/', '/payments', '/payments/PAY-2041', '/payments/PAY-2041/approve', '/payments/PAY-2046/request-changes', '/payments/PAY-2042/reject'];
   for (const alt of ['classic', 'focus', 'signal']) for (const route of routes) {
-    await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=screens&alt=${alt}&vp=small&scale=2&route=${encodeURIComponent(route)}`); await settle(800);
+    await page.goto('about:blank'); await page.goto(`${ALDER}#view=screens&alt=${alt}&vp=small&scale=2&route=${encodeURIComponent(route)}`); await settle(800);
     const html = page.frameLocator('.wb-iframe').first().locator('html');
     eq(await html.evaluate((el) => el.scrollWidth - el.clientWidth), 0, `${alt} ${route} overflow`);
     eq(await html.evaluate((el) => [...el.querySelectorAll('body *')].filter((x) => x.clientWidth > 1 && x.scrollWidth > x.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(x).overflowX) && !x.matches('pre, table, textarea, input, select') && !x.querySelector('table, pre')).map((x) => x.tagName.toLowerCase() + '.' + x.className)), [], `${alt} ${route} overflow inside the page`);
@@ -223,7 +228,7 @@ test('compare: synced frames follow each other, independent ones do not', async 
   await nav('Design alternatives'); await settle(900);
   eq(await page.locator('.wb-iframe').count(), 3, 'it opens on every design the project has, each a live frame');
   eq(await page.getByRole('button', { name: 'Show all 3, side by side' }).getAttribute('aria-pressed'), 'true', 'and the toolbar says all of them are shown');
-  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=compare&vs=classic,focus`); await settle(900);
+  await page.goto('about:blank'); await page.goto(`${ALDER}#view=compare&vs=classic,focus`); await settle(900);
   await page.getByLabel('Right alternative', { exact: true }).selectOption('signal'); await settle(900);
   await app(0).getByRole('link', { name: 'Payments', exact: true }).click(); await settle(200);
   await app(0).getByRole('link', { name: 'PAY-2046' }).click(); await settle(300);
@@ -241,7 +246,7 @@ test('compare: synced frames follow each other, independent ones do not', async 
 
 test('compare: evaluation exports, and nothing is scored or chosen for you', async ({ page, nav, settle }) => {
   /* A review of two of the three: the third is not in what it exports. */
-  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=compare&vs=classic,focus`); await settle(900);
+  await page.goto('about:blank'); await page.goto(`${ALDER}#view=compare&vs=classic,focus`); await settle(900);
   const copyIt = async () => { const [d] = await Promise.all([page.waitForEvent('download'), page.locator('.wb-panel').getByRole('button', { name: 'Download .md' }).click()]); return fs.readFileSync(await d.path(), 'utf8'); };
   eq(await page.locator('.wb-inspector').isVisible(), false, 'the previews get the room: the inspector starts closed');
   await page.getByLabel('Right alternative', { exact: true }).selectOption('signal'); await settle(900);
@@ -318,7 +323,7 @@ test('compare: says what is compared, what each design is trying, and what to lo
      pane says where its design puts things, and each pane reports whether
      the bank change is on its screen. The report is measured: it changes
      when the page is scrolled. */
-  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=compare&vs=classic%2Csignal&route=${encodeURIComponent('/payments/PAY-2041')}`); await settle(900);
+  await page.goto('about:blank'); await page.goto(`${ALDER}#view=compare&vs=classic%2Csignal&route=${encodeURIComponent('/payments/PAY-2041')}`); await settle(900);
   has(await brief(), 'Situation Kessler Fastener Supply’s bank account changed 3 days before this $18,450 payment was submitted.');
   eq(await page.locator('.wb-frame-about').allInnerTexts(), ['Decision buttons first, then the full record. The bank change is in the third section, below the line items.', 'The bank change first, with both accounts. The decision buttons follow it, and the full record opens below them.'], 'what differs, per pane');
   eq(await page.locator('.wb-frame-find').allInnerTexts(), ['Bank change is further down ↓', 'Bank change in view'], 'where the bank change is, per pane');
@@ -346,7 +351,7 @@ test('compare: every alternative gives the reviewer the same facts about the fla
   const facts = ['Bank details changed', 'First Prairie Bank •••• 4821', 'Coastline Federal •••• 7730', 'Changed Dec 1', 'vendor portal', 'Call the vendor on a number already on file and confirm the new account.',
     'INV-88213', 'PO-5521', 'Marcus Bell', '$18,450.00', 'Q4 restock of M8 and M10 hardware for line 3.', 'M8 hex bolts, zinc, 5,000 ct', 'Approve', 'Request changes', 'Reject'];
   for (const alt of ['classic', 'focus', 'signal']) {
-    await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=screens&alt=${alt}&route=${encodeURIComponent('/payments/PAY-2041')}`); await settle(800);
+    await page.goto('about:blank'); await page.goto(`${ALDER}#view=screens&alt=${alt}&route=${encodeURIComponent('/payments/PAY-2041')}`); await settle(800);
     const text = (await page.frameLocator('.wb-iframe').first().locator('body').evaluate((el) => el.textContent)).replace(/\s+/g, ' ');
     for (const f of facts) has(text, f, `${alt}, on the payment`);
     await page.frameLocator('.wb-iframe').first().getByRole('link', { name: /^Approve/ }).click(); await settle(300);
@@ -355,7 +360,7 @@ test('compare: every alternative gives the reviewer the same facts about the fla
 });
 
 test('compare: one alternative at a time keeps both running, at the same viewport', async ({ page, app, nav, settle, appText }) => {
-  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=compare&vs=classic,focus`); await settle(900);
+  await page.goto('about:blank'); await page.goto(`${ALDER}#view=compare&vs=classic,focus`); await settle(900);
   const widths = async () => page.locator('.wb-frame-box').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
   const [side] = await widths();
   has(await page.locator('.wb-frame-size').first().innerText(), `Pane width, ${side - 2} px`, 'the caption says the product is laid out for the pane');
@@ -450,7 +455,7 @@ test('agent: a note becomes a prompt that carries its context', async ({ page, n
 
 test('agent: a decision becomes a brief that carries its reason, constraints, and open questions', async ({ page, settle }) => {
   /* A review at a phone width, with C preferred, recorded as a decision. */
-  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=compare&vs=classic%2Csignal&vp=mobile&route=%2Fpayments%2FPAY-2041`); await settle(900);
+  await page.goto('about:blank'); await page.goto(`${ALDER}#view=compare&vs=classic%2Csignal&vp=mobile&route=%2Fpayments%2FPAY-2041`); await settle(900);
   await page.getByRole('button', { name: 'Record what you saw' }).click(); await settle(200);
   await page.getByRole('radio', { name: /^C, / }).check();
   await page.getByRole('button', { name: 'Record as a decision' }).click(); await settle(300);
@@ -488,7 +493,7 @@ test('agent: a decision becomes a brief that carries its reason, constraints, an
 test('agent: a brief from a payment review stays aimed at the payment after a trip to another scenario', async ({ page, scenario, settle }) => {
   /* The audit's steps: a note on PAY-2041 in A and C, to Empty and back,
      which leaves the previews on Home, then a decision and its brief. */
-  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=compare&vs=classic%2Csignal&route=%2Fpayments%2FPAY-2041`); await settle(900);
+  await page.goto('about:blank'); await page.goto(`${ALDER}#view=compare&vs=classic%2Csignal&route=%2Fpayments%2FPAY-2041`); await settle(900);
   await page.getByRole('button', { name: 'Record what you saw' }).click(); await settle(200);
   await page.locator('.wb-panel').getByRole('textbox', { name: 'C, Issues to review first' }).fill('The bank-change warning sits right above Approve.');
   await scenario('Empty state'); await scenario('Typical week'); await settle(400);
@@ -503,7 +508,7 @@ test('agent: a brief from a payment review stays aimed at the payment after a tr
 });
 
 test('agent: a decision from several screens makes the brief ask which one', async ({ page, scenario, settle }) => {
-  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=compare&vs=classic%2Csignal&route=%2Fpayments%2FPAY-2041`); await settle(900);
+  await page.goto('about:blank'); await page.goto(`${ALDER}#view=compare&vs=classic%2Csignal&route=%2Fpayments%2FPAY-2041`); await settle(900);
   await page.getByRole('button', { name: 'Record what you saw' }).click(); await settle(200);
   await page.locator('.wb-panel').getByRole('textbox', { name: 'C, Issues to review first' }).fill('The bank change leads.');
   await scenario('Empty state'); await settle(300);
@@ -521,7 +526,7 @@ test('agent: a decision from several screens makes the brief ask which one', asy
 test('compare: acting in one design keeps focus in that design', async ({ page, app, settle }) => {
   const frameWithFocus = () => page.evaluate(() => [...document.querySelectorAll('.wb-iframe')].indexOf(document.activeElement));
   for (const i of [1, 0]) {
-    await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=compare&vs=classic%2Csignal&route=%2Fpayments%2FPAY-2041`); await settle(900);
+    await page.goto('about:blank'); await page.goto(`${ALDER}#view=compare&vs=classic%2Csignal&route=%2Fpayments%2FPAY-2041`); await settle(900);
     await app(i).getByRole('link', { name: 'Approve', exact: true }).first().focus();
     await page.keyboard.press('Enter'); await settle(800);
     eq(await frameWithFocus(), i, `after Approve in pane ${i}, focus stays in that pane`);
@@ -573,7 +578,7 @@ test('accessibility: findings come from the live screen and can be shown on it',
 
 /* ---------- The shell ---------- */
 test('embedded with a task: starts on one design at the home screen, walks to the comparison, and starts over on a reload', async ({ page, appText, settle }) => {
-  const url = `${ORIGIN}/index.html?embed=start#view=compare&vs=classic,signal&route=/payments/PAY-2041`;
+  const url = `${ALDER}&embed=start#view=compare&vs=classic,signal&route=/payments/PAY-2041`;
   const open = async () => { await page.goto('about:blank'); await page.goto(url); await page.waitForTimeout(700); };
   await page.evaluate(() => localStorage.clear());
   await open();
@@ -681,9 +686,9 @@ if (AXE) {
   const VIEWS = ['overview', 'journeys', 'screens', 'scenarios', 'compare', 'components', 'tokens', 'accessibility', 'decisions', 'agent-review'];
   test('axe: every Workbench view and inspector tab', async ({ page, tab, settle }) => {
     const bad = [];
-    for (const v of VIEWS) { await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=${v}`); await settle(600); bad.push(...await run(page.mainFrame(), v)); }
+    for (const v of VIEWS) { await page.goto('about:blank'); await page.goto(`${ALDER}#view=${v}`); await settle(600); bad.push(...await run(page.mainFrame(), v)); }
     /* The last view is a document, and a document has no inspector. */
-    await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=screens`); await settle(600);
+    await page.goto('about:blank'); await page.goto(`${ALDER}#view=screens`); await settle(600);
     for (const t of ['Accessibility', 'Notes', 'Agent']) { await tab(t); await settle(300); bad.push(...await run(page.mainFrame(), 'tab ' + t)); }
     if (bad.length) throw new Error(bad.join('\n      '));
   });
@@ -691,7 +696,7 @@ if (AXE) {
     const bad = [];
     for (const alt of ['classic', 'focus', 'signal']) for (const theme of ['light', 'dark']) for (const [route, sc] of [['/', 'default'], ['/payments', 'default'], ['/payments/PAY-2041', 'default'], ['/payments/PAY-2042/reject', 'validation'], ['/payments/PAY-2041', 'restricted'], ['/payments', 'network-failure']]) {
       await page.goto('about:blank');
-      await page.goto(`${ORIGIN}/index.html#view=screens&alt=${alt}&theme=${theme}&scenario=${sc}&route=${encodeURIComponent(route)}`); await settle(750);
+      await page.goto(`${ALDER}#view=screens&alt=${alt}&theme=${theme}&scenario=${sc}&route=${encodeURIComponent(route)}`); await settle(750);
       const frame = page.frames().find((f) => f.parentFrame());
       bad.push(...await run(frame, `${alt} ${theme} ${route} ${sc}`));
     }
@@ -702,7 +707,7 @@ if (AXE) {
     await page.evaluate(() => localStorage.setItem('design-workbench:larch', JSON.stringify({ tourSeen: true })));
     for (const alt of ['checklist', 'note', 'changes']) for (const theme of ['light', 'dark']) for (const [route, sc] of [['/', 'default'], ['/handovers/H-1209-N', 'default'], ['/handovers/H-1209-N', 'busy'], ['/handovers/H-1209-N/accept', 'default'], ['/handovers/H-1209-N/raise', 'validation'], ['/handovers/H-1209-N', 'restricted'], ['/handovers/H-1209-N', 'network-failure'], ['/', 'new']]) {
       await page.goto('about:blank');
-      await page.goto(`${ORIGIN}/index.html?project=larch#view=screens&alt=${alt}&theme=${theme}&scenario=${sc}&route=${encodeURIComponent(route)}`); await settle(750);
+      await page.goto(`${LARCH}#view=screens&alt=${alt}&theme=${theme}&scenario=${sc}&route=${encodeURIComponent(route)}`); await settle(750);
       const frame = page.frames().find((f) => f.parentFrame());
       bad.push(...await run(frame, `${alt} ${theme} ${route} ${sc}`));
     }
@@ -711,15 +716,15 @@ if (AXE) {
 }
 
 test('a link to Accessibility opens the Accessibility tab, and documents hide the inspector', async ({ page, settle }) => {
-  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=accessibility`); await settle(500);
+  await page.goto('about:blank'); await page.goto(`${ALDER}#view=accessibility`); await settle(500);
   const tab = page.getByRole('tab', { name: 'Accessibility', exact: true });
   if (await tab.getAttribute('aria-selected') !== 'true') throw new Error('the Accessibility tab is not the selected one');
-  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html#view=tokens`); await settle(500);
+  await page.goto('about:blank'); await page.goto(`${ALDER}#view=tokens`); await settle(500);
   if (await tab.isVisible()) throw new Error('the inspector is showing beside a document');
 });
 
 test('a second application, registered by address, works without a change to src/', async ({ page, nav, tab, settle }) => {
-  await page.route((u) => u.pathname.endsWith('/projects/alder.js'), (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(HERE, 'second-app/project.js'), 'utf8') }));
+  await page.route((u) => u.pathname.endsWith('/projects/larch.js'), (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(HERE, 'second-app/project.js'), 'utf8') }));
   await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html`); await settle(600);
   const skip = page.getByRole('button', { name: /skip|dismiss|explore on your own|look around/i }).first();
   if (await skip.isVisible().catch(() => false)) await skip.click();
@@ -744,8 +749,9 @@ test('a second application, registered by address, works without a change to src
    where things are and never in what can be found, and nothing scrolls
    sideways. They also hold what the shell gained for it: a project asked
    for in the address, two things reported per pane, and a tour that
-   changes a scenario. */
-const LARCH = `${ORIGIN}/index.html?project=larch`;
+   changes a scenario. The handover is the first project, so its address
+   is the plain one. */
+const LARCH = `${ORIGIN}/index.html`;
 const HANDOVER = '/handovers/H-1209-N';
 const LARCH_ALTS = ['checklist', 'note', 'changes'];
 const larch = async (page, hash = '') => {
@@ -754,20 +760,30 @@ const larch = async (page, hash = '') => {
 };
 const flat = (text) => text.replace(/\s+/g, ' ');
 
-test('larch: a project is opened by name, and the top bar changes it', async ({ page, appText, settle }) => {
+test('larch: the plain address opens the handover, and another project is opened by name', async ({ page, appText, settle }) => {
   await larch(page);
   has(await appText(), 'Read the handover');
-  const picker = page.getByRole('combobox', { name: 'Project', exact: true });
-  eq(await picker.inputValue(), 'larch', 'the picker shows the open project');
-  await picker.selectOption({ label: 'Alder approvals' }); await settle(900);
   eq(new URL(page.url()).search, '', 'the first project is the plain address');
+  has(await page.locator('.wb-project').innerText(), 'Larch handover', 'the top bar names the project');
+  eq(await page.getByRole('combobox', { name: 'Project', exact: true }).count(), 0, 'the top bar offers no other project');
+  /* A link copied from the plain address stays plain. */
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.locator('[data-bar="link"]').click(); await settle(200);
+  not(await page.evaluate(() => navigator.clipboard.readText()), '?project=', 'a link to the first project');
+  /* Another project is in the address, and a link copied there keeps it. */
+  await page.goto('about:blank'); await page.goto(`${ALDER}#view=screens`); await settle(900);
   has(await appText(), 'Awaiting your approval');
+  has(await page.locator('.wb-project').innerText(), 'Alder', 'the top bar names the project asked for');
+  await page.locator('[data-bar="link"]').click(); await settle(200);
+  has(await page.evaluate(() => navigator.clipboard.readText()), 'index.html?project=alder#', 'a link to a project opened by name');
   /* Each project keeps its own saved work. */
   eq(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('design-workbench:')).sort()), ['design-workbench:alder', 'design-workbench:larch'], 'one saved record a project');
-  /* A Workbench inside another page shows the project that page is about. */
-  await page.goto('about:blank'); await page.goto(`${LARCH}&embed#view=compare&vs=checklist,note`); await settle(800);
-  eq(await page.getByRole('combobox', { name: 'Project', exact: true }).count(), 0, 'no picker when embedded');
-  eq(await page.locator('.wb-frame').count(), 2, 'the named project runs embedded');
+  /* A name the Workbench does not know opens the first project. */
+  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html?project=nothing`); await settle(900);
+  has(await appText(), 'Read the handover');
+  /* Inside another page it runs the same way. */
+  await page.goto('about:blank'); await page.goto(`${LARCH}?embed#view=compare&vs=checklist,note`); await settle(800);
+  eq(await page.locator('.wb-frame').count(), 2, 'the handover runs embedded');
 });
 
 test('larch: every alternative gives the incoming operator the same entries, the same note, and the same sign-off', async ({ page, settle }) => {
@@ -912,8 +928,8 @@ for (const c of picked) {
   page.setDefaultTimeout(5000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto(`${ORIGIN}/index.html`);
-  if (!c.opts.welcome) { await page.evaluate(() => localStorage.setItem('design-workbench:alder', JSON.stringify({ tourSeen: true }))); await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html`); }
+  await page.goto(ALDER);
+  if (!c.opts.welcome) { await page.evaluate(() => localStorage.setItem('design-workbench:alder', JSON.stringify({ tourSeen: true }))); await page.goto('about:blank'); await page.goto(ALDER); }
   await page.waitForTimeout(700);
   try { await c.body(tools(page)); if (errors.length) throw new Error('page error: ' + errors[0]); console.log('  ✓ ' + c.name); } catch (e) { failed++; console.log('  ✗ ' + c.name + '\n      ' + String(e.message).split('\n').slice(0, 14).join('\n      ')); }
   await context.close();

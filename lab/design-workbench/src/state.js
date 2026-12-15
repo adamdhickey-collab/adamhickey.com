@@ -27,6 +27,9 @@ export function createState(project, { fresh = false } = {}) {
   };
 
   const key = 'design-workbench:' + project.id;
+  /* The project the address names, if it names one. A plain address opens
+     the first project, and its links stay plain. */
+  const named = new URLSearchParams(location.search).get('project') === project.id ? project.id : null;
   let work = { notes: [], evaluation: { conditions: {}, preferred: null, rationale: '' }, decisions: [], checklist: {}, tourSeen: false };
   /* fresh: the Workbench is a demonstration in someone else's page, and a
      reload of that page starts it over, saved work included. */
@@ -93,7 +96,9 @@ export function createState(project, { fresh = false } = {}) {
   return {
     state, set, project,
     on: (keys, fn) => listeners.push([keys, fn]),
-    link: () => location.origin + location.pathname + toHash(),
+    /* A project opened by name is part of the address, so a link to a
+       screen in it carries the name too. */
+    link: () => location.origin + location.pathname + (named ? '?project=' + encodeURIComponent(named) : '') + toHash(),
     hash: toHash,
     /* Goes to a state saved as an address, such as a review's. */
     open: (hash) => set({ preset: 'default', params: {}, viewport: 'fit', theme: 'light', textScale: 1, solo: null, ...fromHash(hash) }),

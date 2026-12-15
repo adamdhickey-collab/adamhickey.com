@@ -1,6 +1,10 @@
-/* index.js -- the projects the Workbench can open, by name. The first is
-   the one a plain address opens; any other is asked for in the address,
-   as ?project=larch, or picked in the top bar.
+/* index.js -- the projects the Workbench can open. The first is the one a
+   plain address opens. Any other is opened by name, in the address:
+   ?project=alder.
+
+   Larch, the shift handover, is the sample the Workbench shows. Alder, the
+   payment approvals product, was the first sample and is kept by name: the
+   suite drives the Workbench through it, and pages written about it open it.
 
    A project file is data, a few kilobytes of it, so every one is imported
    here and the Workbench has its project the moment it starts. The product
@@ -8,7 +12,7 @@
    To add a project, write its file beside this one and give it a line here
    and a line in the import map in index.html. */
 
-import alder from './alder.js';
 import larch from './larch.js';
+import alder from './alder.js';
 
-export const PROJECTS = [alder, larch];
+export const PROJECTS = [larch, alder];
