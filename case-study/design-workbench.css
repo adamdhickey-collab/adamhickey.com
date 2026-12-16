@@ -312,6 +312,17 @@
 .dw-version-name b { margin-right: var(--space-2xs); font-weight: inherit; color: var(--color-accent-text); }
 .dw-version img { border-radius: 0; box-shadow: none; }
 .dw-versions figcaption { margin-top: var(--space-md); }
+/* WHAT EACH ONE LEADS WITH, since 2026-12-16. One mark a screen, on the
+   block that design puts first, so the three concepts read without reading
+   the screens. These screens are light, so the mark is the Workbench's own
+   violet, the color it selects A, B, or C in, rather than the sage the dark
+   pictures take; the name sits on top of the outline at its right end,
+   where the row beside every heading is empty. Boxes are measured by
+   scripts/workbench-shots.mjs, one set for each capture, switched where the
+   <picture> switches. */
+.dw-versions { --wb-accent: #9d95ff; --wb-on-accent: #17152a; }
+.dw-versions .dw-mark { border-color: var(--wb-accent); }
+.dw-versions .dw-mark-tag { bottom: 100%; background: var(--wb-accent); color: var(--wb-on-accent); }
 @media (max-width: 63.98rem) {
   .dw-versions-row {
     grid-template-columns: none;
@@ -327,6 +338,8 @@
     scrollbar-width: thin;
   }
   .dw-version { scroll-snap-align: start; }
+  .dw-versions .dw-marks--wide { display: none; }
+  .dw-versions .dw-marks--phone { display: block; }
 }
 
 /* The walkthrough videos, since 2026-12-14, in one dialog. It covers the
