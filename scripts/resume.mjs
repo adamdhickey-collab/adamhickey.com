@@ -108,7 +108,10 @@
  * editor. From 2026-12-14, at Adam's choice, Design Workbench leads the
  * independent work in both copies, then Agent Review, then After Send, as
  * the homepage's prototypes have run since 2026-12-11; Door County Found
- * moves to the closing line of the detailed copy. The summaries match the homepage's second sentence. It was Lora and Figtree until 2026-09-05 -- a document nobody had
+ * moves to the closing line of the detailed copy. From 2026-12-16 both
+ * copies say the order review has Shipped, where they said Approved for
+ * implementation. The summaries match the homepage's second sentence.
+ * It was Lora and Figtree until 2026-09-05 -- a document nobody had
  * reconciled with TYPOGRAPHY.md, and the only one of the practice's artifacts
  * that actually reaches people.
  *
@@ -255,7 +258,7 @@ const html = String.raw`<!doctype html>
   <div class="job"><span><b>RBA Inc</b> — Lead UX Product Designer</span><span class="dates">2013 – 2026</span></div>
   <ul>
     <li><b><a href="https://adamhickey.com/case-study/sap-product-maturity.html">Led UX to make 40+ SAP apps feel like one product.</a></b> Ran the field research, wrote the shared standards for design and accessibility, and trained teams to check their own releases. Production UI defects fell by roughly half, the wait from design to development by about a third, and NPS rose about 20 points over several releases.</li>
-    <li><b><a href="https://adamhickey.com/case-study/agentic-sto-approval.html">Designed human oversight for AI-generated SAP orders.</a></b> Prototyped the review step and worked with the product owner and developers to distinguish blocking errors from warnings an approver could resolve, on screens built from a design system made in code with Claude Code. Approved for implementation.</li>
+    <li><b><a href="https://adamhickey.com/case-study/agentic-sto-approval.html">Designed human oversight for AI-generated SAP orders.</a></b> Prototyped the review step and worked with the product owner and developers to distinguish blocking errors from warnings an approver could resolve, on screens built from a design system made in code with Claude Code. Shipped.</li>
     <li>Led UX and visual design for complex B2B web applications and design systems for clients in logistics, manufacturing, healthcare, financial services, and the public sector, including compliance-sensitive work for a federal agency, a regional bank, and healthcare providers.</li>
     <li><b><a href="https://adamhickey.com/case-study/usda-operational-overhead.html">Cut grant analysis from 45–55 hours a request to just over 10.</a></b> Led the design of one USDA-backed platform in place of spreadsheets, with one record from application through analysis.</li>
     <li><b><a href="https://adamhickey.com/case-study/dispatch-complexity.html">Moved the map out of a dispatch dashboard for a 450+ truck fleet.</a></b> Watched dispatchers work, then rebuilt the screen as sortable cards. Time to assign every waiting order fell roughly 30%.</li>
@@ -456,7 +459,7 @@ const reading = String.raw`<!doctype html>
     <h2>Selected work</h2>
     <ul>
       <li><b><a href="https://adamhickey.com/case-study/sap-product-maturity.html">Led UX to make 40+ SAP apps feel like one product.</a></b> Wrote the shared standards and trained teams to check their own releases. Production UI defects fell by roughly half.</li>
-      <li><b><a href="https://adamhickey.com/case-study/agentic-sto-approval.html">Designed human oversight for AI-generated SAP orders.</a></b> Prototyped a review step that separates blocking errors from warnings an approver can resolve. Approved for implementation.</li>
+      <li><b><a href="https://adamhickey.com/case-study/agentic-sto-approval.html">Designed human oversight for AI-generated SAP orders.</a></b> Prototyped a review step that separates blocking errors from warnings an approver can resolve. Shipped.</li>
       <li><b><a href="https://adamhickey.com/case-study/usda-operational-overhead.html">Cut grant analysis from 45–55 hours a request to just over 10</a></b> with one USDA-backed platform in place of spreadsheets.</li>
       <li><b><a href="https://adamhickey.com/case-study/dispatch-complexity.html">Moved the map out of a fleet dispatch dashboard.</a></b> Sortable cards cut the time to assign every waiting order roughly 30%.</li>
           </ul>
