@@ -12,7 +12,7 @@
    A panel is drawn when its tab opens and edits its own fields in place
    after that, so typing in one never redraws it. */
 
-import { h, clear, icon, field, select, copy, download, announce } from './dom.js';
+import { h, clear, icon, field, select, copy, download, announce, localDate } from './dom.js';
 import { audit, mark, MANUAL, RULES } from './a11y.js';
 import { agentPrompt, rationale } from './exports.js';
 import { conditionOf, reviewed } from './conditions.js';
@@ -20,7 +20,7 @@ import { VIEWPORTS } from './stage.js';
 
 const TABS = { context: 'Scenario', a11y: 'Accessibility', notes: 'Notes', agent: 'Agent' };
 const CONTEXT_NAME = { components: 'Properties', compare: 'Evaluate' };
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDate();
 
 export function createInspector(store, stage, bus, actions) {
   const { state, project } = store;

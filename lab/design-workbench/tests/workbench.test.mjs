@@ -859,6 +859,10 @@ test('accessibility: a link straight to the view checks the product and not the 
   has(panel, 'No findings from the automated checks');
   eq(panel.includes('Page language is not set'), false, 'nothing reported about the blank page');
 });
+test('a date is the reader\'s own day, not UTC', async ({ page }) => {
+  const day = await page.evaluate(async () => (await import('./src/dom.js')).localDate(new Date(2026, 11, 15, 22, 30)));
+  eq(day, '2026-12-15');
+});
 test('passdown: 320 pixels with text at 200 percent scrolls nowhere, in every alternative', async ({ page }) => {
   const stops = [['/', 'default'], [HANDOVER, 'default'], [HANDOVER, 'busy'], [HANDOVER, 'long'], [HANDOVER + '/accept', 'default'], [HANDOVER + '/ask', 'default'], [HANDOVER + '/raise', 'validation'], ['/handovers/H-1208-E', 'default'], ['/', 'empty']];
   for (const alt of PASSDOWN_ALTS) for (const [route, sc] of stops) {
