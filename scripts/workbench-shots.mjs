@@ -27,8 +27,8 @@
  * back, so the pair differs in that change and nothing else. If the lines
  * move, the capture stops and says so.
  *
- * The script prints where each label on the journey and decision pictures
- * goes, as the percentages case-study/design-workbench.html sets on
+ * The script prints where each label on the journey, decision, and version
+ * pictures goes, as the percentages case-study/design-workbench.html sets on
  * .dw-mark, so a layout change in the Workbench is a copy from here.
  *
  * Chromium's WebP encoder is not byte-stable, so run it when the application
@@ -164,9 +164,15 @@ for (const [suffix, width] of [['', 620], ['-phone', 540]]) {
   }
   const bottom = between(Object.values(rows), end + 8, `version${suffix}`);
   if (noise.a[0] < bottom || noise.b[1] > bottom || noise.c[1] > bottom) stop(`version${suffix}: the picture ends at ${bottom}, and the noise is at ${JSON.stringify(noise)}`);
+  /* What each design leads with, as the row's .dw-mark wants it: the box in
+   * the product, six pixels out, as a share of the picture. */
+  const leads = { a: ['The same fields, every shift', '.pd-fields'], b: ['The operator\u2019s note, first', '[data-note]'], c: ['Only what changed', '.pd-change >> xpath=..'] };
   for (const [letter, alt] of designs) {
     await show(alt);
     await webp(await page.screenshot({ clip: await inside(page, bottom) }), `design-workbench-version-${letter}${suffix}`);
+    const [name, sel] = leads[letter], pad = 6;
+    const b = await product(page).locator(sel).first().evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top + el.ownerDocument.documentElement.scrollTop, w: r.width, h: r.height }; });
+    console.log(`    ${name}: left: ${pct((b.x - pad) / width)}%; top: ${pct((b.y - pad) / bottom)}%; width: ${pct((b.w + 2 * pad) / width)}%; height: ${pct((b.h + 2 * pad) / bottom)}%`);
   }
   await context.close();
 }
