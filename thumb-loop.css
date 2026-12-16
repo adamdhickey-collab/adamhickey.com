@@ -779,21 +779,19 @@
    equal, which is what the block above is for; both come in together. The
    gaps grew down the card, 8, 24, then 32, and the 32 over the link was
    also the gap to the next card on a phone, so the link belonged to
-   neither. Now: the kicker sits --space-xs over the title it labels (it
-   was --space-md, as far from the title as from the picture), the tags
-   --space-md under the words, and the link --space-md under the tags. The
-   lab card's tag row keeps its own --space-sm bottom margin, so its link
-   takes --space-2xs of padding to make the same 16. A built product has no
-   tags: its link is an inline-flex, whose margin does not collapse into
-   the description's, so it takes what is left of 16 at each width. The
-   picture comes a step closer only where a kicker follows it. Between
-   cards, style.css, ".case-grid--four". */
-.case-grid--four .case-card .case-kicker,
-.case-card--lab .case-kicker { margin-bottom: var(--space-xs); }
-.case-grid--four .case-thumb:has(+ .case-kicker) { margin-bottom: var(--space-xs); }
+   neither. Now: the tags --space-md under the words, and the link
+   --space-md under the tags. The lab card's tag row keeps its own
+   --space-sm bottom margin, so its link takes --space-2xs of padding to
+   make the same 16. A built product has no tags: its link is an
+   inline-flex, whose margin does not collapse into the description's, so
+   it takes what is left of 16 at each width. Between cards, style.css,
+   ".case-grid--four".
+   The kicker that sat --space-xs over each title, and the picture that
+   came a step closer to it, went on 2026-12-15 with the status lines
+   (Adam: too busy); the picture now takes style.css's own gap to the
+   title. */
 .case-grid--four .case-card .case-desc + .case-go { margin-top: var(--space-xs); }
 @media (min-width: 768px) {
-  .case-grid--four .case-thumb:has(+ .case-kicker) { margin-bottom: var(--space-sm); }
   .case-grid--four .case-card .case-desc + .case-go { margin-top: var(--space-2xs); }
 }
 
