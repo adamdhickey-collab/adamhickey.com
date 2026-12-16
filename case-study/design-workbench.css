@@ -28,6 +28,29 @@
   overflow: hidden;
 }
 .dw-live-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* ON A PHONE IT IS A PICTURE, since 2026-12-16 (Adam). At 390 pixels more
+   than half of the Workbench is its own controls and one design shows at a
+   time, so under 48rem the frame gives way to a capture at that width with
+   its parts named, the page's two buttons that open the Workbench are not
+   shown, and the caption says where it is meant to be used. The picture
+   takes the frame's hairline, corner, and shadow, and is held to the width
+   it was captured at, so its text is never larger than the product's. */
+.dw-live-still {
+  display: none;
+  max-width: 24.375rem;
+  margin-inline: auto;
+  border: 1px solid var(--rule-card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-media);
+  overflow: hidden;
+}
+.dw-live-still img { display: block; width: 100%; height: auto; border-radius: 0; box-shadow: none; }
+.dw-live-phone { display: none; }
+@media (max-width: 47.98rem) {
+  .dw-live-frame, .dw-live-wide, .dw-open { display: none; }
+  .dw-live-still { display: block; }
+  .dw-live-phone { display: inline; }
+}
 @media (min-width: 48rem) {
   .dw-live-frame { height: 44rem; }
 }
@@ -109,7 +132,7 @@
   grid-row: span 3;
   grid-template-rows: subgrid;
   justify-items: center;
-  margin-bottom: var(--space-xl);
+  margin-bottom: calc(var(--space-4xl) + var(--space-md));
   padding: var(--space-lg) var(--space-md);
   border: 1px solid var(--rule-card);
   border-radius: var(--radius-xl);
@@ -253,10 +276,15 @@
 }
 .dw-gap-arrow {
   position: absolute;
+  /* Stacked, since 2026-12-16 (Adam: cramped): --space-4xl and --space-md
+     between two stages and an arrow of --space-2xl in the middle of it,
+     which puts its foot --space-4xl under the stage it leaves and its head
+     clear of the Workbench's label, which stands --space-sm over its card.
+     They were --space-xl each, so the arrow touched both. */
   left: 50%;
-  bottom: calc(-1 * var(--space-xl));
-  width: var(--space-xl);
-  height: var(--space-xl);
+  bottom: calc(-1 * var(--space-4xl));
+  width: var(--space-2xl);
+  height: var(--space-2xl);
   transform: translateX(-50%) rotate(90deg);
   fill: none;
   stroke: var(--color-accent-text);
@@ -275,6 +303,8 @@
     right: calc(-1 * var(--space-xl));
     top: 50%;
     bottom: auto;
+    width: var(--space-xl);
+    height: var(--space-xl);
     transform: translateY(-50%);
   }
 }

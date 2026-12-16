@@ -93,7 +93,7 @@
   <link rel="stylesheet" href="../reveal.css?v=2" />
   <link rel="stylesheet" href="../read-aloud.css?v=9" />
   <link rel="stylesheet" href="../workbench-still.css?v=3" />
-  <link rel="stylesheet" href="design-workbench.css?v=19" />
+  <link rel="stylesheet" href="design-workbench.css?v=20" />
   <script src="../site-nav.js?v=20260906a" defer></script>
   <script src="../reveal.js?v=1" defer></script>
   <script src="../read-aloud.js?v=11" data-recording="../audio/case-study/design-workbench.json" defer></script>
@@ -224,7 +224,13 @@
             <p class="case-kicker">Lab &middot; Design Workbench &middot; <span class="case-readtime">6 min read</span></p>
             <h1 class="case-title"><span class="dw-sentence">Three designs worked.</span> <span class="dw-sentence">Which should ship?</span></h1>
             <p class="build-dek">Coding agents can build three working versions of a screen in an afternoon, and they build well from a clear brief. The step between, choosing which version to keep and saying why, still mostly happens in browser tabs. Design Workbench is my experiment in giving it a workspace.</p>
-            <p class="build-hero-act" data-read-aloud="skip after"><a class="btn btn-primary" href="../lab/design-workbench/index.html#view=compare&amp;vs=checklist%2Cnote%2Cchanges&amp;route=%2Fhandovers%2FH-1209-N">Explore the Workbench</a></p>
+            <!-- NOT ON A PHONE, since 2026-12-16 (Adam: it isn't made for one).
+                 The Workbench runs at 390 pixels, and more than half the
+                 screen is its own controls, with one design showing at a
+                 time, which is not the comparison this page describes. So
+                 under 48rem neither button that opens it is shown, here or
+                 at the close, and the walkthrough is the way in. -->
+            <p class="build-hero-act dw-open" data-read-aloud="skip after"><a class="btn btn-primary" href="../lab/design-workbench/index.html#view=compare&amp;vs=checklist%2Cnote%2Cchanges&amp;route=%2Fhandovers%2FH-1209-N">Explore the Workbench</a></p>
           </div>
           <!-- THE FIGURE PLAYS THE WALKTHROUGH, since 2026-12-14 (Adam): the
                graphic and "Watch the walkthrough" are one link, hovered and
@@ -274,12 +280,37 @@
              =start, since 2026-12-13 (Adam: the comparison was the middle
              of something), opens it on the task instead: design A alone,
              from the home screen, under a card with two ways on. -->
+        <!-- A PICTURE ON A PHONE, since 2026-12-16 (Adam). Under 48rem the
+             application does not load: the frame is not shown, and the
+             script under it only gives the iframe its address from 48rem
+             up. In its place, the Workbench at a phone's width with two of
+             its parts named, as the picture under "The answer" names them.
+             That one is design A on the second step, so this one is design
+             B on the first, where B's difference is on the screen. -->
         <figure class="build-shot dw-live" id="try-it" data-read-aloud="skip">
           <div class="dw-live-frame">
-            <iframe src="../lab/design-workbench/index.html?embed=start#view=compare&amp;vs=checklist%2Cnote&amp;route=%2Fhandovers%2FH-1209-N" title="Design Workbench, the live application, opening on a task that ends in two designs for one shift handover"></iframe>
+            <iframe data-src="../lab/design-workbench/index.html?embed=start#view=compare&amp;vs=checklist%2Cnote&amp;route=%2Fhandovers%2FH-1209-N" title="Design Workbench, the live application, opening on a task that ends in two designs for one shift handover"></iframe>
           </div>
-          <figcaption>The task ends on one handover in two of the three designs, under the same conditions. Design B opens with a noise the night shift heard in a pump; design A has it in the last of fourteen fields</figcaption>
+          <div class="dw-live-still dw-marked">
+            <img src="../img/lab/design-workbench-start-phone.webp?v=1" width="1170" height="2040" loading="lazy" decoding="async"
+                 alt="Design Workbench at a phone&rsquo;s width, on design B. Across the top, the task Take the shift in steps: Land, Read it, and Decide. Under it, the working handover product on its first screen, which quotes the night shift&rsquo;s note about a noise in pump P-103." />
+            <div class="dw-marks" aria-hidden="true">
+              <span class="dw-mark" style="left: 1.54%; top: 21.76%; width: 96.92%; height: 20.6%"><span class="dw-mark-tag">The task, in steps</span></span>
+              <span class="dw-mark" style="left: 1.54%; top: 43.38%; width: 96.92%; height: 55.74%"><span class="dw-mark-tag">Design B, working</span></span>
+            </div>
+          </div>
+          <figcaption><span class="dw-live-wide">The task ends on one handover in two of the three designs, under the same conditions. Design B opens with a noise the night shift heard in a pump; design A has it in the last of fourteen fields</span><span class="dw-live-phone">Design B on the first step of the task, where it opens with the night shift&rsquo;s note about a pump. The Workbench is built for a larger screen, where the three designs run side by side</span></figcaption>
         </figure>
+        <script>
+          (function () {
+            var f = document.querySelector('.dw-live iframe[data-src]');
+            if (!f || !window.matchMedia) return;
+            var wide = matchMedia('(min-width: 48rem)');
+            function load() { if (wide.matches && !f.getAttribute('src')) f.src = f.dataset.src; }
+            load();
+            wide.addEventListener('change', load);
+          })();
+        </script>
       </div>
     </header>
 
@@ -327,7 +358,6 @@
           </ol>
           <figcaption>Most tools work at the two ends. The middle is a designer&rsquo;s judgment, and the Workbench is built for it</figcaption>
         </figure>
-        <p>I saw the gap in <a href="../lab/agent-review.html">Agent Review</a>, where agents built three fixes for one screen and all three passed their checks. The code was done. The design decision hadn&rsquo;t started.</p>
         <p>So I suspect most versions get judged once, on a laptop, with perfect data. Nobody sees the empty list or the save that fails until a customer does.</p>
       </div>
     </section>
@@ -540,10 +570,9 @@
         <ul class="build-list">
           <li>Watch other designers use it, and see how much they have to write twice</li>
           <li>Connect a product I didn&rsquo;t build for it, and count the setup</li>
-          <li>Link it to Agent Review, which picks up where this stops: judging the change an agent sends back</li>
         </ul>
         <p>I&rsquo;m less sure about the form. Maybe this belongs inside the code editor, or in a browser panel. I&rsquo;m surer about the need: <strong>when three versions cost the same as one, somebody still has to know which one to keep.</strong></p>
-        <p class="build-hero-act"><a class="btn btn-primary" href="../lab/design-workbench/index.html#view=compare&amp;vs=checklist%2Cnote%2Cchanges&amp;route=%2Fhandovers%2FH-1209-N">Open the comparison</a>
+        <p class="build-hero-act"><a class="btn btn-primary dw-open" href="../lab/design-workbench/index.html#view=compare&amp;vs=checklist%2Cnote%2Cchanges&amp;route=%2Fhandovers%2FH-1209-N">Open the comparison</a>
           <!-- THE FULL WALKTHROUGH, since 2026-12-15 (Adam): every part of the
                Workbench, 20:03, unlisted on YouTube. It sits here and not in
                the hero, which has the five-minute one. The narration skips it,

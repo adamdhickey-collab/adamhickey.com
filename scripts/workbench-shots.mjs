@@ -7,8 +7,11 @@
  *   node scripts/workbench-shots.mjs
  *
  *   journey, decision            the whole Workbench, at a laptop's width
- *                                and at a phone's (the write-up's hero runs
- *                                the comparison, so it has no picture there)
+ *                                and at a phone's
+ *   start-phone                  the Workbench at a phone's width on design
+ *                                B, for the write-up's hero, which runs the
+ *                                application from a tablet up and shows this
+ *                                picture under that
  *   compare                      designs A and B on one handover, for the card
  *                                under "Decide where a person stays in
  *                                charge" on how-i-work.html
@@ -106,6 +109,19 @@ for (const [suffix, width, height, scale] of [['', 1280, 800, 2], ['-phone', 390
   await webp(await page.screenshot(), `design-workbench-decision${suffix}`);
   await mark(page, 'Carried in from the review', ['.wb-page .wb-note'], 10);
   await mark(page, 'What was seen, and where', ['.wb-page .wb-field:has-text("What was observed") label', '.wb-page .wb-field:has-text("What was observed") textarea'], 10);
+  await context.close();
+}
+
+/* The hero's picture on a phone: design B on the task's first step, where
+ * its start screen quotes the night shift's note. The journey picture above
+ * is design A on the second step, so the two are not one picture twice. */
+{
+  const { context, page, open } = await session(390, 680, 3);
+  await open('view=journeys&alt=note');
+  await page.waitForTimeout(700);
+  await webp(await page.screenshot(), 'design-workbench-start-phone');
+  await mark(page, 'The task, in steps', ['.wb-journey']);
+  await mark(page, 'Design B, working', ['.wb-frame']);
   await context.close();
 }
 
