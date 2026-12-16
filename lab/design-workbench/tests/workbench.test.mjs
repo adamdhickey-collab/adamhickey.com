@@ -852,6 +852,13 @@ test('passdown: every preset changes the running app, in every alternative', asy
   }
 });
 
+test('accessibility: a link straight to the view checks the product and not the blank page before it', async ({ page }) => {
+  await passdown(page, 'view=accessibility&alt=checklist&route=%2F');
+  await page.waitForTimeout(900);
+  const panel = await page.locator('.wb-panel').innerText();
+  has(panel, 'No findings from the automated checks');
+  eq(panel.includes('Page language is not set'), false, 'nothing reported about the blank page');
+});
 test('passdown: 320 pixels with text at 200 percent scrolls nowhere, in every alternative', async ({ page }) => {
   const stops = [['/', 'default'], [HANDOVER, 'default'], [HANDOVER, 'busy'], [HANDOVER, 'long'], [HANDOVER + '/accept', 'default'], [HANDOVER + '/ask', 'default'], [HANDOVER + '/raise', 'validation'], ['/handovers/H-1208-E', 'default'], ['/', 'empty']];
   for (const alt of PASSDOWN_ALTS) for (const [route, sc] of stops) {

@@ -204,6 +204,9 @@ export function home(ctx, { title, intro, teaser }) {
 
 export const missing = (id) => `<div class="pd-head"><h1 tabindex="-1" data-main>Handover not found</h1></div><p>There is no handover ${esc(id)} in the log. <a class="pd-link" href="#/">Back to handovers</a></p>`;
 
-export const header = (ctx) => `<header class="pd-top"><a class="pd-brand" href="#/" data-fk="brand"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 5h11M12 9.5v9.5M7.5 14.5 12 19l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Passdown</span></a><nav class="pd-nav" aria-label="Passdown"><a href="#/"${ctx.route.name === 'home' ? ' aria-current="page"' : ''} data-fk="nav-home">Handovers</a></nav><p class="pd-user"><span>${esc(ctx.user.name)}</span><span class="pd-quiet">${esc(ctx.user.title)}</span></p></header>`;
+/* The mark is two shifts overlapping, with the overlap filled in. It was an
+   arrow under a bar, which read as a download button (Adam, 2026-12-15): a
+   mark here never borrows the shape of a control. */
+export const header = (ctx) => `<header class="pd-top"><a class="pd-brand" href="#/" data-fk="brand"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="8.7" cy="12" r="6.2"/><circle cx="15.3" cy="12" r="6.2"/></g><path d="M12 6.75a6.2 6.2 0 0 1 0 10.5a6.2 6.2 0 0 1 0-10.5z" fill="currentColor"/></svg><span>Passdown</span></a><nav class="pd-nav" aria-label="Passdown"><a href="#/"${ctx.route.name === 'home' ? ' aria-current="page"' : ''} data-fk="nav-home">Handovers</a></nav><p class="pd-user"><span>${esc(ctx.user.name)}</span><span class="pd-quiet">${esc(ctx.user.title)}</span></p></header>`;
 
 export { day, when, FIELDS };
