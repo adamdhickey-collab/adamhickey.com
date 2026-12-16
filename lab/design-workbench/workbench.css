@@ -210,13 +210,18 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--wb-accent); wi
    touch screen it keeps the 44px target every control here has, but lays
    out in the caption's own row and lets the rest of the target overhang
    the padding around it, so choosing a design costs the preview nothing. */
-.wb-frame-pick { width: auto; max-width: 100%; margin-left: calc(-1 * var(--wb-space-03)); border-color: transparent; background-color: transparent; font-weight: 600; color: var(--wb-ink); }
+/* The picker starts a padding's width to the left of its box, so it may be
+   that much wider than the box before it has to give anything up. Held to
+   100% it lost those pixels from every name: "A, The checkl…". */
+.wb-frame-pick { width: auto; max-width: calc(100% + var(--wb-space-03)); margin-left: calc(-1 * var(--wb-space-03)); border-color: transparent; background-color: transparent; font-weight: 600; color: var(--wb-ink); }
 .wb-frame-pick:hover { background-color: var(--wb-hover); }
 @media (pointer: coarse) { .wb-frame-pick { position: relative; margin-block: calc((var(--wb-cap-row) - var(--wb-control)) / 2); } }
 .wb-frame-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 var(--wb-space-04); min-width: 0; margin-left: auto; }
-.wb-frame-find { white-space: nowrap; }
+/* Several things to find wrap between them, never inside one. */
+.wb-frame-find { min-width: 0; text-align: right; }
+.wb-frame-find span { white-space: nowrap; }
 .wb-frame-find:empty { display: none; }
-.wb-frame-find[data-where="out"] { color: var(--wb-ink); font-weight: 600; }
+.wb-frame-find [data-where="out"] { color: var(--wb-ink); font-weight: 600; }
 .wb-frame-size { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wb-frame[data-cap="row"] .wb-frame-cap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--wb-space-05); }
 .wb-frame[data-cap="row"] .wb-frame-head { display: contents; }

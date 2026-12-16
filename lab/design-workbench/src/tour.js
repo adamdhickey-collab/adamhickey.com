@@ -22,6 +22,11 @@ export function createTour(store, actions, project) {
   ];
   let at = -1; let lit = null; let seeded = null; let brief = null; let cameFrom = null;
   const start0 = { preset: 'default', params: {}, textScale: 1, theme: 'light', solo: null };
+  /* The one condition the tour changes. A project whose designs trade
+     places under a scenario names it (`preset`); otherwise it is a smaller
+     screen. */
+  const turn = project.scenarios.presets.find((p) => p.id === example.preset);
+  const changed = turn ? { ...start0, preset: turn.id, params: { ...(turn.params || {}) }, viewport: turn.viewport || 'fit', textScale: turn.textScale || 1 } : { ...start0, viewport: example.viewport };
 
   const light = (sel) => {
     lit?.removeAttribute('data-lit');
@@ -38,13 +43,13 @@ export function createTour(store, actions, project) {
     { title: 'Compare another design', text: example.steps[1], target: '.wb-stage',
       run: () => { store.set({ ...start0, viewport: 'fit' }); actions.setView('compare', { vs: example.compare, route: example.route }); } },
     { title: 'Change one condition', text: example.steps[2], target: '.wb-cond',
-      run: () => { store.set({ ...start0, viewport: example.viewport }); actions.setView('compare', { vs: example.compare, route: example.route }); } },
+      run: () => { store.set(changed); actions.setView('compare', { vs: example.compare, route: example.route }); } },
     { title: 'Record the judgment', text: example.steps[3], target: '.wb-page',
       run: () => { if (!seeded) { seeded = actions.seedDecision(example.decision); } actions.setView('decisions'); } },
     { title: 'Brief the agent', text: example.steps[4], target: '.wb-inspector',
       run: () => {
-        store.set({ ...start0, viewport: example.viewport }); actions.setView('screens', { route: example.route, alt: example.compare[0] });
-        const aim = { target: { view: 'screens', alt: example.compare[0], route: example.route, ...start0, viewport: example.viewport, component: null }, from: null };
+        store.set(changed); actions.setView('screens', { route: example.route, alt: example.compare[0] });
+        const aim = { target: { view: 'screens', alt: example.compare[0], route: example.route, ...changed, component: null }, from: null };
         brief = brief || (seeded && actions.fillAgentFrom(seeded.id, { ...example.prompt, ...aim })) || actions.fillAgent({ ...example.prompt, ...aim });
         actions.openTab('agent');
       } },

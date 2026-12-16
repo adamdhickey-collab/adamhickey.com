@@ -224,7 +224,7 @@
             <p class="case-kicker">Lab &middot; Design Workbench &middot; <span class="case-readtime">6 min read</span></p>
             <h1 class="case-title"><span class="dw-sentence">Three designs worked.</span> <span class="dw-sentence">Which should ship?</span></h1>
             <p class="build-dek">Coding agents can build three working versions of a screen in an afternoon, and they build well from a clear brief. The step between, choosing which version to keep and saying why, still mostly happens in browser tabs. Design Workbench is my experiment in giving it a workspace.</p>
-            <p class="build-hero-act" data-read-aloud="skip after"><a class="btn btn-primary" href="../lab/design-workbench/index.html#view=compare&amp;vs=classic%2Cfocus%2Csignal&amp;route=%2Fpayments%2FPAY-2041">Explore the Workbench</a></p>
+            <p class="build-hero-act" data-read-aloud="skip after"><a class="btn btn-primary" href="../lab/design-workbench/index.html#view=compare&amp;vs=checklist%2Cnote%2Cchanges&amp;route=%2Fhandovers%2FH-1209-N">Explore the Workbench</a></p>
           </div>
           <!-- THE FIGURE PLAYS THE WALKTHROUGH, since 2026-12-14 (Adam): the
                graphic and "Watch the walkthrough" are one link, hovered and
@@ -262,7 +262,7 @@
 
         <dl class="glance-facts dw-facts">
           <div><dt>Role</dt><dd>The concept, the interaction design, and the visual direction. Claude Code built it to my designs</dd></div>
-          <div><dt>Sample product</dt><dd>A made-up payment approvals app, on synthetic data</dd></div>
+          <div><dt>Sample product</dt><dd>A made-up shift handover app for a plant control room, on synthetic data</dd></div>
           <div><dt>Status</dt><dd>Experimental, and not yet tested with other designers</dd></div>
         </dl>
 
@@ -276,9 +276,9 @@
              from the home screen, under a card with two ways on. -->
         <figure class="build-shot dw-live" id="try-it" data-read-aloud="skip">
           <div class="dw-live-frame">
-            <iframe src="../lab/design-workbench/index.html?embed=start#view=compare&amp;vs=classic%2Csignal&amp;route=%2Fpayments%2FPAY-2041" title="Design Workbench, the live application, opening on a task that ends in two designs for one flagged payment"></iframe>
+            <iframe src="../lab/design-workbench/index.html?embed=start#view=compare&amp;vs=checklist%2Cnote&amp;route=%2Fhandovers%2FH-1209-N" title="Design Workbench, the live application, opening on a task that ends in two designs for one shift handover"></iframe>
           </div>
-          <figcaption>The task ends on one payment in two of the three designs, under the same conditions. Design C puts the bank change above Approve; design A puts it three sections down</figcaption>
+          <figcaption>The task ends on one handover in two of the three designs, under the same conditions. Design B opens with a noise the night shift heard in a pump; design A has it in the last of fourteen fields</figcaption>
         </figure>
       </div>
     </header>
@@ -310,8 +310,8 @@
               <p class="dw-gap-tag">Design Workbench</p>
               <div class="dw-gap-pic" aria-hidden="true">
                 <span class="dw-gap-screen is-passed"><b>A</b><i></i><i></i><i></i></span>
-                <span class="dw-gap-screen is-passed"><b>B</b><i></i><i></i><i></i></span>
-                <span class="dw-gap-screen is-picked"><b>C</b><i></i><i></i><i></i><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+                <span class="dw-gap-screen is-picked"><b>B</b><i></i><i></i><i></i><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+                <span class="dw-gap-screen is-passed"><b>C</b><i></i><i></i><i></i></span>
               </div>
               <p class="dw-gap-name">Choose one, and say why</p>
               <p class="dw-gap-line">Side by side, with the reason written down</p>
@@ -319,7 +319,7 @@
             </li>
             <li class="dw-gap-step">
               <div class="dw-gap-pic" aria-hidden="true">
-                <span class="dw-gap-prompt"><span class="dw-gap-bar"><i></i><i></i><i></i><code>brief.md</code></span><span class="dw-gap-code"><code><b>$</b> agent build brief.md</code><code><b>#</b> Design change: C</code><code>Why: the bank change</code><code>comes before Approve<i></i></code></span></span>
+                <span class="dw-gap-prompt"><span class="dw-gap-bar"><i></i><i></i><i></i><code>brief.md</code></span><span class="dw-gap-code"><code><b>$</b> agent build brief.md</code><code><b>#</b> Design change: B</code><code>Why: the noise has no</code><code>field in the form<i></i></code></span></span>
               </div>
               <p class="dw-gap-name">Build from the brief</p>
               <p class="dw-gap-line">The agent gets the decision and the reason</p>
@@ -335,13 +335,13 @@
     <section class="case-section case-overview build-chapter ground-warm">
       <div class="container case-narrow">
         <h2>The answer: the same task, the same conditions, a different design</h2>
-        <p>I wanted the whole task: a person, a payment, a decision, and what goes wrong on the way. The sample product has three versions, each a different idea of how a reviewer works:</p>
+        <p>I wanted the whole task: a person, a decision, and what goes wrong on the way. In the sample, an operator takes over a control room from the night shift. Three versions each lead with something different:</p>
         <ul class="build-list">
-          <li><strong>A, Payment details first:</strong> the whole payment on one page</li>
-          <li><strong>B, Review queue:</strong> payments come one at a time, and the next opens after each decision</li>
-          <li><strong>C, Issues to review first:</strong> whatever looks wrong comes first, above Approve</li>
+          <li><strong>A, The checklist:</strong> the same fourteen fields every shift, then the sign-off</li>
+          <li><strong>B, The note:</strong> the last operator&rsquo;s own words first, with the log underneath</li>
+          <li><strong>C, What changed:</strong> only what&rsquo;s different since the reader&rsquo;s last shift, then the note</li>
         </ul>
-        <!-- THE THREE ON ONE PAYMENT, since 2026-12-15 (Adam: the list wanted
+        <!-- THE THREE ON ONE HANDOVER, since 2026-12-15 (Adam: the list wanted
              a picture under it). The product itself rather than a third
              drawing of it: the hero and the gap figure already draw A, B,
              and C in bars. Not read aloud, so the page's recording still
@@ -349,100 +349,98 @@
         <figure class="build-shot dw-versions" data-read-aloud="skip">
           <ul class="dw-versions-row">
             <li class="dw-version">
-              <p class="dw-version-name"><b>A</b> Payment details first</p>
+              <p class="dw-version-name"><b>A</b> The checklist</p>
               <picture>
-                <source media="(max-width: 63.98rem)" srcset="../img/lab/design-workbench-version-a-phone.webp" width="1080" height="2188" />
-                <img src="../img/lab/design-workbench-version-a.webp" width="1240" height="2144" loading="lazy" decoding="async"
-                     alt="Design A. Request changes, Reject, and Approve sit at the top, under the vendor and the amount. Payment details and line items follow, and the warning that the bank details changed is last." />
+                <source media="(max-width: 63.98rem)" srcset="../img/lab/design-workbench-version-a-phone.webp?v=2" width="1080" height="2808" />
+                <img src="../img/lab/design-workbench-version-a.webp?v=2" width="1240" height="2516" loading="lazy" decoding="async"
+                     alt="Design A. Numbered fields run down the page, starting with Safety. Field 2 says the low-flow trip on pump P-103 is bypassed. The picture ends at field 8, before the note and the sign-off." />
               </picture>
             </li>
             <li class="dw-version">
-              <p class="dw-version-name"><b>B</b> Review queue</p>
+              <p class="dw-version-name"><b>B</b> The note</p>
               <picture>
-                <source media="(max-width: 63.98rem)" srcset="../img/lab/design-workbench-version-b-phone.webp" width="1080" height="2188" />
-                <img src="../img/lab/design-workbench-version-b.webp" width="1240" height="2144" loading="lazy" decoding="async"
-                     alt="Design B, on payment 1 of 9. The amount and three facts come first, then the same warning under Check before you decide, and the buttons are below it." />
+                <source media="(max-width: 63.98rem)" srcset="../img/lab/design-workbench-version-b-phone.webp?v=2" width="1080" height="2808" />
+                <img src="../img/lab/design-workbench-version-b.webp?v=2" width="1240" height="2516" loading="lazy" decoding="async"
+                     alt="Design B. Owen Burke&rsquo;s note about a noise in pump P-103 comes first, then Accept the handover, Ask a question, and Raise with the supervisor. The shift log, with the bypass in field 2, is under them." />
               </picture>
             </li>
             <li class="dw-version">
-              <p class="dw-version-name"><b>C</b> Issues to review first</p>
+              <p class="dw-version-name"><b>C</b> What changed</p>
               <picture>
-                <source media="(max-width: 63.98rem)" srcset="../img/lab/design-workbench-version-c-phone.webp" width="1080" height="2188" />
-                <img src="../img/lab/design-workbench-version-c.webp" width="1240" height="2144" loading="lazy" decoding="async"
-                     alt="Design C. The same warning comes straight after the amount, under Why this needs you, with Approve below it. The full record is folded away." />
+                <source media="(max-width: 63.98rem)" srcset="../img/lab/design-workbench-version-c-phone.webp?v=2" width="1080" height="2808" />
+                <img src="../img/lab/design-workbench-version-c.webp?v=2" width="1240" height="2516" loading="lazy" decoding="async"
+                     alt="Design C. Six changes since the reader&rsquo;s last shift come first, led by the bypass. The same note follows, then the sign-off. Fifteen unchanged entries are folded away." />
               </picture>
             </li>
           </ul>
-          <figcaption>The same payment in all three, with the vendor&rsquo;s bank details changed. A puts the change below the line items, B just above the buttons, and C right under the amount</figcaption>
+          <figcaption>The same handover in all three. Pump P-103 has a noise no instrument shows, and a safety trip on the same pump is bypassed. No design puts the two facts together</figcaption>
         </figure>
-        <p>All three share the same payments, permissions, and rules, so the design is the only difference. The Workbench shows them side by side and says so above them, along with the reviewer&rsquo;s goal and what to look for. Around them, it does three things:</p>
+        <p>All three share the same entries, permissions, and rules, so the design is the only difference. The Workbench shows them side by side and says so above them, along with the operator&rsquo;s goal and what to look for. Around them, it does three things:</p>
         <ul class="build-list">
           <li><strong>Journey Explorer:</strong> press a step and the product goes there. Use the product, and the map follows.</li>
-          <li><strong>Scenario Simulator:</strong> thirteen conditions, from a first-time user to a save that fails, and any mix of them.</li>
+          <li><strong>Scenario Simulator:</strong> fourteen conditions, from a one-line note to a save that fails, and any mix of them.</li>
           <li><strong>Design Comparison:</strong> all three side by side, any two, or one at full size. Decide in one, and the others do the same.</li>
         </ul>
         <figure class="build-shot">
           <div class="build-laptop build-laptop--adapts"><div class="build-laptop-lid"><div class="dw-marked">
             <picture>
-              <source media="(max-width: 640px)" srcset="../img/lab/design-workbench-journey-phone.webp?v=8" width="1170" height="2040" />
-              <img src="../img/lab/design-workbench-journey.webp?v=8" width="2560" height="1600" loading="lazy" decoding="async"
-                   alt="Design Workbench with a payment approval journey open. A map across the top reads Land, Find it, Read it, Decide, and Confirmation, with three ways to decide. Under it, the working payment screen for Kessler Fastener Supply, and on the right, the scenario it is running in." />
+              <source media="(max-width: 640px)" srcset="../img/lab/design-workbench-journey-phone.webp?v=9" width="1170" height="2040" />
+              <img src="../img/lab/design-workbench-journey.webp?v=9" width="2560" height="1600" loading="lazy" decoding="async"
+                   alt="Design Workbench with the journey Take the shift open. A map across the top reads Land, Read it, Decide, and Confirmation, with three ways to decide. Under it, the working handover screen, and on the right, the scenario it is running in." />
             </picture>
             <div class="dw-marks dw-marks--wide" aria-hidden="true">
               <span class="dw-mark" style="left: 18.59%; top: 18.5%; width: 54.69%; height: 27.25%"><span class="dw-mark-tag">The journey</span></span>
               <span class="dw-mark" style="left: 18.59%; top: 47.25%; width: 54.69%; height: 52%"><span class="dw-mark-tag">The working product</span></span>
-              <span class="dw-mark" style="left: 74.14%; top: 11.63%; width: 25.55%; height: 60.25%"><span class="dw-mark-tag">Its conditions</span></span>
+              <span class="dw-mark" style="left: 74.14%; top: 12.38%; width: 25.55%; height: 69%"><span class="dw-mark-tag">Its conditions</span></span>
             </div>
             <div class="dw-marks dw-marks--phone" aria-hidden="true">
-              <span class="dw-mark" style="left: 1.54%; top: 21.76%; width: 96.92%; height: 19.86%"><span class="dw-mark-tag">The journey</span></span>
+              <span class="dw-mark" style="left: 1.54%; top: 21.76%; width: 96.92%; height: 20.6%"><span class="dw-mark-tag">The journey</span></span>
               <span class="dw-mark" style="left: 1.54%; top: 43.38%; width: 96.92%; height: 55.74%"><span class="dw-mark-tag">The working product</span></span>
             </div>
           </div></div></div>
           <figcaption>The journey on top, the working product under it, and its conditions on the right</figcaption>
         </figure>
-        <p>What the designer writes down stays with the conditions it was seen in. A rating given on a full queue doesn&rsquo;t follow to an empty one. The Workbench never adds anything up or picks.</p>
-        <p>Making three versions is the cheap part. <strong>The Workbench is for the evidence:</strong> which design held up with an empty queue, a failed save, or a 320-pixel screen, in the words of the designer who used it.</p>
+        <p>What the designer writes down stays with the conditions it was seen in. A rating given on a quiet night doesn&rsquo;t follow to a busy one. The Workbench never adds anything up or picks.</p>
+        <p>Making three versions is the cheap part. <strong>The Workbench is for the evidence:</strong> which design held up with a one-line note, a failed save, or a 320-pixel screen, in the words of the designer who used it.</p>
       </div>
     </section>
 
     <section class="case-section case-overview build-chapter ground-white">
       <div class="container case-narrow">
-        <h2>What it caught: a screen that only looked finished</h2>
-        <p>I ran design A, Payment details first, with nothing left to approve. It showed three tiles reading zero, and nothing told the reviewer they were done. <strong>It had looked finished until the list was empty.</strong></p>
+        <h2>What it caught: a design that depends on who wrote the note</h2>
+        <p>Design B looks like the one to keep. The noise has no field in the form, and B puts it first. Then the scenario changes, and the night operator writes one line. <strong>B looked finished until the note was short.</strong></p>
         <ul class="build-list">
-          <li><strong>Condition:</strong> the approval queue is empty</li>
-          <li><strong>Problem:</strong> a zero doesn&rsquo;t say whether the work is done or the page is broken</li>
-          <li><strong>Change:</strong> the screen says nothing is waiting, says when more will arrive, and links to past decisions</li>
-          <li><strong>Not proven:</strong> whether other reviewers read it the way I meant</li>
+          <li><strong>Condition:</strong> the note is seven words</li>
+          <li><strong>Problem:</strong> the page leads with almost nothing, and the bypassed trip sits below the sign-off</li>
+          <li><strong>Decision:</strong> the note leads, all fourteen fields stay under it, and the sign-off comes last</li>
+          <li><strong>Not proven:</strong> whether a real operator would connect the two facts</li>
         </ul>
-        <!-- "before and" is not read aloud, so the page's recording, which
-             was made when the figure showed the after alone, still matches. -->
         <figure class="build-pair dw-pair dw-pair--wide">
           <div class="build-pair-row">
             <div class="build-pair-item">
-              <img src="../img/lab/design-workbench-empty-before.webp" width="1620" height="1128" loading="lazy" decoding="async"
-                   alt="The sample product&rsquo;s dashboard with an empty queue, as first built. Three tiles each read 0: Awaiting your approval, Flagged for review, and Due within 3 days. Nothing says the work is done." />
-              <span class="build-pair-label">Before</span>
+              <img src="../img/lab/design-workbench-note-full.webp" width="1620" height="1848" loading="lazy" decoding="async"
+                   alt="Design B with a full note. Five sentences describe a rattle in pump P-103, when it started, and what was checked, above the sign-off buttons." />
+              <span class="build-pair-label">A full note</span>
             </div>
-            <div class="build-pair-item is-after">
-              <img src="../img/lab/design-workbench-empty-after.webp" width="1620" height="1128" loading="lazy" decoding="async"
-                   alt="The same dashboard after the change. One panel replaces the tiles. It reads Nothing is waiting for you, explains that new payments show up as they are submitted, and offers a button to See what you decided." />
-              <span class="build-pair-label">After</span>
+            <div class="build-pair-item">
+              <img src="../img/lab/design-workbench-note-brief.webp" width="1620" height="1848" loading="lazy" decoding="async"
+                   alt="The same screen when the note reads only: Quiet night. P-103 sounds a bit rough. The sign-off buttons follow at once." />
+              <span class="build-pair-label">One line</span>
             </div>
           </div>
-          <figcaption>Design A with an empty queue, <span data-read-aloud="skip">before and </span>after the change</figcaption>
+          <figcaption>Design B on the same night, with two different notes</figcaption>
         </figure>
-        <p>A review of the first version found a second one. At 320 pixels wide with text at 200 percent, the navigation ran off the screen. The Workbench&rsquo;s own check flagged it. It missed the approval dialog, which still scrolled sideways inside its own box until an outside review caught it. Both are fixed, and the check now looks inside the page too.</p>
+        <p>At 320 pixels wide with text at 200 percent, the button that opens the handover ran past its card. The Workbench&rsquo;s own check missed it, because nothing scrolled sideways. A separate test caught it, and it&rsquo;s fixed.</p>
         <figure class="build-pair dw-pair">
           <div class="build-pair-row">
             <div class="build-pair-item">
-              <img src="../img/lab/design-workbench-reflow-before.webp?v=2" width="954" height="1698" loading="lazy" decoding="async"
-                   alt="The sample product on a 320-pixel screen with text at 200 percent. The second navigation link, Payments, is cut off at the right edge." />
+              <img src="../img/lab/design-workbench-reflow-before.webp?v=3" width="954" height="1698" loading="lazy" decoding="async"
+                   alt="The sample product on a 320-pixel screen with text at 200 percent. The Read the handover button sticks out past the right edge of its card." />
               <span class="build-pair-label">Before</span>
             </div>
             <div class="build-pair-item is-after">
-              <img src="../img/lab/design-workbench-reflow-after.webp?v=2" width="954" height="1698" loading="lazy" decoding="async"
-                   alt="The same screen after the fix. Dashboard and Payments sit on separate lines, and the Dashboard heading fits on one line." />
+              <img src="../img/lab/design-workbench-reflow-after.webp?v=3" width="954" height="1698" loading="lazy" decoding="async"
+                   alt="The same screen after the fix. The margins are narrower, and the button fits inside its card." />
               <span class="build-pair-label">After</span>
             </div>
           </div>
@@ -464,17 +462,17 @@
         <figure class="build-shot">
           <div class="build-laptop build-laptop--adapts"><div class="build-laptop-lid"><div class="dw-marked">
             <picture>
-              <source media="(max-width: 640px)" srcset="../img/lab/design-workbench-decision-phone.webp?v=7" width="1170" height="2040" />
-              <img src="../img/lab/design-workbench-decision.webp?v=7" width="2560" height="1600" loading="lazy" decoding="async"
-                   alt="A recorded design decision titled Example: lead with the exception. It names the two sets of conditions it was reviewed in, the problem, the two alternatives considered, and what was observed in each, with a link to open the review." />
+              <source media="(max-width: 640px)" srcset="../img/lab/design-workbench-decision-phone.webp?v=8" width="1170" height="2040" />
+              <img src="../img/lab/design-workbench-decision.webp?v=8" width="2560" height="1600" loading="lazy" decoding="async"
+                   alt="A recorded design decision titled Example: the note leads, and the sign-off comes last. It names the two sets of conditions it was reviewed in, the problem, the two alternatives considered, and what was observed in each, with a link to open the review." />
             </picture>
             <div class="dw-marks dw-marks--wide" aria-hidden="true">
               <span class="dw-mark" style="left: 39.69%; top: 11.45%; width: 46.88%; height: 11.62%"><span class="dw-mark-tag">Carried in from the review</span></span>
-              <span class="dw-mark" style="left: 39.69%; top: 58.07%; width: 46.88%; height: 17.63%"><span class="dw-mark-tag">What was seen, and where</span></span>
+              <span class="dw-mark" style="left: 39.69%; top: 58.32%; width: 46.88%; height: 23.63%"><span class="dw-mark-tag">What was seen, and where</span></span>
             </div>
             <div class="dw-marks dw-marks--phone" aria-hidden="true">
-              <span class="dw-mark" style="left: 2.56%; top: 14.35%; width: 94.87%; height: 15%"><span class="dw-mark-tag">Carried in from the review</span></span>
-              <span class="dw-mark" style="left: 2.56%; top: 72.29%; width: 94.87%; height: 27.71%"><span class="dw-mark-tag">What was seen, and where</span></span>
+              <span class="dw-mark" style="left: 2.56%; top: 13.76%; width: 94.87%; height: 16.18%"><span class="dw-mark-tag">Carried in from the review</span></span>
+              <span class="dw-mark" style="left: 2.56%; top: 71.7%; width: 94.87%; height: 28.3%"><span class="dw-mark-tag">What was seen, and where</span></span>
             </div>
           </div></div></div>
           <figcaption>A decision starts with what was seen and where, so nothing is written twice</figcaption>
@@ -488,14 +486,14 @@
       <div class="container case-narrow">
         <h2>What it&rsquo;s for, and what I test next</h2>
         <p>I&rsquo;m not building a product to sell. This is how I work out what a designer&rsquo;s job becomes when building is cheap: by making the place where that job happens.</p>
-        <p>A made-up payments app is the easy case. So next:</p>
+        <p>A made-up handover app is the easy case. So next:</p>
         <ul class="build-list">
           <li>Watch other designers use it, and see how much they have to write twice</li>
           <li>Connect a product I didn&rsquo;t build for it, and count the setup</li>
           <li>Link it to Agent Review, which picks up where this stops: judging the change an agent sends back</li>
         </ul>
         <p>I&rsquo;m less sure about the form. Maybe this belongs inside the code editor, or in a browser panel. I&rsquo;m surer about the need: <strong>when three versions cost the same as one, somebody still has to know which one to keep.</strong></p>
-        <p class="build-hero-act"><a class="btn btn-primary" href="../lab/design-workbench/index.html#view=compare&amp;vs=classic%2Cfocus%2Csignal&amp;route=%2Fpayments%2FPAY-2041">Open the comparison</a>
+        <p class="build-hero-act"><a class="btn btn-primary" href="../lab/design-workbench/index.html#view=compare&amp;vs=checklist%2Cnote%2Cchanges&amp;route=%2Fhandovers%2FH-1209-N">Open the comparison</a>
           <!-- THE FULL WALKTHROUGH, since 2026-12-15 (Adam): every part of the
                Workbench, 18:38, unlisted on YouTube. It sits here and not in
                the hero, which has the five-minute one. The narration skips it,

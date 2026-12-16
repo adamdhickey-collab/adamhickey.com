@@ -87,3 +87,7 @@ export function field(label, control, hint) {
 
 export const select = (options, value, onChange, attrs = {}) => h('select', { class: 'wb-select', ...attrs, onChange: (e) => onChange(e.target.value) },
   Object.entries(options).map(([v, label]) => h('option', { value: v, selected: v === value }, label)));
+
+/* A date as the person using it reads it. toISOString is UTC, which on the
+   evening of the 15th in the Americas says the 16th. */
+export const localDate = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');

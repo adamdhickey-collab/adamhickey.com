@@ -1,8 +1,8 @@
 /* main.js -- the Workbench shell: the top bar, the project navigation, the
    toolbar over the live experience, and the actions that tie the views
-   together. To show a different application, change the project import. */
+   together. Which application it shows is a line in projects/index.js. */
 
-import project from '../projects/alder.js';
+import { PROJECTS } from '../projects/index.js';
 import { h, clear, icon, iconButton, select, copy, announce } from './dom.js';
 import { createState } from './state.js';
 import { createStage, createBus, VIEWPORTS } from './stage.js';
@@ -12,6 +12,10 @@ import { createPages } from './pages.js';
 import { createTour } from './tour.js';
 import { evidence } from './exports.js';
 import { reviewed, conditionOf } from './conditions.js';
+
+/* WHICH PROJECT. The first one listed, unless the address asks for another
+   by name: ?project=alder. */
+const project = PROJECTS.find((p) => p.id === new URLSearchParams(location.search).get('project')) || PROJECTS[0];
 
 const root = document.getElementById('workbench');
 /* Links that belong to wherever the Workbench is hosted, not to it. */

@@ -1,3 +1,4 @@
+import { localDate } from './dom.js';
 /* exports.js -- everything the Workbench writes for someone else to read:
    the prompt for a coding agent, the comparison rationale, and the decision
    log. Pure functions of plain data, so each can be tested without a
@@ -139,7 +140,7 @@ export function decisionMarkdown(d) {
 
 export const decisionsMarkdown = (project, decisions) => `# Design decisions: ${project.name}\n\nRecorded in Design Workbench. Newest first.\n\n${decisions.map(decisionMarkdown).join('\n---\n\n')}`;
 
-export const decisionsJson = (project, decisions) => JSON.stringify({ project: project.id, exported: new Date().toISOString().slice(0, 10), decisions }, null, 2);
+export const decisionsJson = (project, decisions) => JSON.stringify({ project: project.id, exported: localDate(), decisions }, null, 2);
 
 /* The accepted decisions as standing rules, in the form an agent
    instruction file (CLAUDE.md, AGENTS.md) takes: an instruction, then the

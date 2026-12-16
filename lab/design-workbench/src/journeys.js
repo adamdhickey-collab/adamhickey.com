@@ -59,7 +59,9 @@ export function createJourneys(store, stage, bus, actions) {
   bus.on('event', ({ frame, name }) => {
     if (state.view !== 'journeys' || frame !== stage.primary) return;
     const j = journey(); const p = prog(j);
-    if (name === 'payment.undo' && p.branch) { p.done.delete(p.branch); const fork = j.steps.find((s) => s.branches); j.steps.filter((s) => s.after).forEach((s) => p.done.delete(s.id)); p.branch = null; reach(j, fork ? flat(j).find((e) => e.step === fork).key : flat(j)[0].key); return; }
+    /* An application says a decision was taken back with an event whose
+       name ends in .undo; the fork it closed opens again. */
+    if (name.endsWith('.undo') && p.branch) { p.done.delete(p.branch); const fork = j.steps.find((s) => s.branches); j.steps.filter((s) => s.after).forEach((s) => p.done.delete(s.id)); p.branch = null; reach(j, fork ? flat(j).find((e) => e.step === fork).key : flat(j)[0].key); return; }
     for (const s of j.steps) {
       const b = s.branches?.find((x) => x.done === name);
       if (b) {

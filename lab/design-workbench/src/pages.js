@@ -2,10 +2,10 @@
    project overview, the design tokens, the decision log, and the note on
    Agent Review. Each returns the nodes for the center panel. */
 
-import { h, clear, icon, field, select, copy, download, announce } from './dom.js';
+import { h, clear, icon, field, select, copy, download, announce, localDate } from './dom.js';
 import { decisionsMarkdown, decisionsJson, guidelines } from './exports.js';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDate();
 
 export function createPages(store, stage, bus, actions, host) {
   const { state, project } = store;

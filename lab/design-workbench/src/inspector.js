@@ -12,7 +12,7 @@
    A panel is drawn when its tab opens and edits its own fields in place
    after that, so typing in one never redraws it. */
 
-import { h, clear, icon, field, select, copy, download, announce } from './dom.js';
+import { h, clear, icon, field, select, copy, download, announce, localDate } from './dom.js';
 import { audit, mark, MANUAL, RULES } from './a11y.js';
 import { agentPrompt, rationale } from './exports.js';
 import { conditionOf, reviewed } from './conditions.js';
@@ -20,7 +20,7 @@ import { VIEWPORTS } from './stage.js';
 
 const TABS = { context: 'Scenario', a11y: 'Accessibility', notes: 'Notes', agent: 'Agent' };
 const CONTEXT_NAME = { components: 'Properties', compare: 'Evaluate' };
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDate();
 
 export function createInspector(store, stage, bus, actions) {
   const { state, project } = store;
@@ -161,11 +161,13 @@ export function createInspector(store, stage, bus, actions) {
 
   /* ---------- Accessibility ---------- */
   function a11yPanel() {
-    const frame = stage.primary;
-    const doc = frame?.doc;
     const list = h('div', { class: 'wb-findings' });
     const summary = h('p', { class: 'wb-summary', role: 'status' });
     const run = () => {
+      /* The document as it is when the check runs. A frame that has not
+         loaded yet still has the blank page it started with, and a check
+         of that finds a page with no heading, no main, and no language. */
+      const doc = stage.primary?.doc;
       mark(null);
       if (!doc || !doc.body) { summary.textContent = 'This application is served from another origin, so the Workbench cannot read its page.'; return; }
       findings = audit(doc);
@@ -332,7 +334,9 @@ export function createInspector(store, stage, bus, actions) {
 
   bus.on('event', ({ name, detail }) => { events.push(name + (detail.id ? ' ' + detail.id : '')); if (state.tab === 'context' && state.view !== 'components' && state.view !== 'compare') render(); });
   bus.on('route', ({ frame, route }) => { if (frame === stage.primary) { events.push('route ' + route); if (state.tab === 'a11y' || state.tab === 'agent' || (state.tab === 'context' && !CONTEXT_NAME[state.view])) setTimeout(render, 450); } });
-  bus.on('ready', () => { if (state.view === 'components') render(); });
+  /* A link straight to Accessibility draws this panel before the product
+     has drawn its first screen, so the check runs again once it has. */
+  bus.on('ready', (frame) => { if (state.view === 'components') render(); else if (state.tab === 'a11y' && frame === stage.primary) setTimeout(render, 450); });
   store.on(['tab', 'view', 'preset', 'params', 'component', 'vs', 'alt', 'theme', 'textScale', 'viewport'], (s, changed) => {
     /* A property edit redraws the frame, not the form being typed in. */
     if (changed.every((k) => ['theme', 'textScale', 'viewport'].includes(k)) && state.tab !== 'context' && state.tab !== 'a11y') return;
