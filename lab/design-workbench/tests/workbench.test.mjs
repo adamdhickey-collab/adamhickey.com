@@ -227,7 +227,7 @@ test('scenarios: a custom combination is named, linked, and restored from the li
 test('compare: synced frames follow each other, independent ones do not', async ({ page, app, nav, settle, appText }) => {
   await nav('Design alternatives'); await settle(900);
   eq(await page.locator('.wb-iframe').count(), 3, 'it opens on every design the project has, each a live frame');
-  eq(await page.getByRole('button', { name: 'Show all 3, side by side' }).getAttribute('aria-pressed'), 'true', 'and the toolbar says all of them are shown');
+  eq(await page.getByRole('group', { name: 'Designs shown', exact: true }).getByRole('button', { pressed: true }).allInnerTexts(), ['A', 'B', 'C'], 'and the toolbar has every letter pressed');
   await page.goto('about:blank'); await page.goto(`${ALDER}#view=compare&vs=classic,focus`); await settle(900);
   await page.getByLabel('Right alternative', { exact: true }).selectOption('signal'); await settle(900);
   await app(0).getByRole('link', { name: 'Payments', exact: true }).click(); await settle(200);
@@ -364,25 +364,31 @@ test('compare: one alternative at a time keeps both running, at the same viewpor
   const widths = async () => page.locator('.wb-frame-box').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
   const [side] = await widths();
   has(await page.locator('.wb-frame-size').first().innerText(), `Pane width, ${side - 2} px`, 'the caption says the product is laid out for the pane');
-  await page.getByRole('button', { name: 'Show only B, Review queue' }).click(); await settle(300);
+  const letter = (name) => page.getByRole('group', { name: 'Designs shown', exact: true }).getByRole('button', { name, exact: true });
+  const pressed = () => page.getByRole('group', { name: 'Designs shown', exact: true }).getByRole('button', { pressed: true }).allInnerTexts();
+  eq(await page.getByRole('group', { name: 'Designs shown', exact: true }).getByRole('button').allInnerTexts(), ['A', 'B', 'C'], 'a letter for every design, and nothing else');
+  eq(await pressed(), ['A', 'B'], 'the pressed letters are the pair on screen');
+  await letter('A, Payment details first').click(); await settle(300);
   eq(await page.locator('.wb-frame:visible').count(), 1, 'one frame shown');
+  eq(await pressed(), ['B'], 'and its letter is the one pressed');
   eq((await widths()).filter(Boolean)[0] > side * 1.8, true, 'and it has the whole width');
   await app(1).getByRole('link', { name: /Start reviewing/ }).click(); await settle(400);
-  await page.getByRole('button', { name: 'Show only A, Payment details first' }).click(); await settle(300);
-  not(await appText(0), 'Awaiting your approval', 'the hidden one followed, so the flip compares the same screen');
+  await letter('B, Review queue').click(); await settle(300);
+  eq(await pressed(), ['B'], 'the last design shown stays shown');
+  eq(await page.locator('.wb-frame:visible').count(), 1, 'and the stage did not empty');
+  await letter('A, Payment details first').click(); await settle(300);
+  eq(await page.locator('.wb-frame:visible').count(), 2, 'both again');
+  not(await appText(0), 'Awaiting your approval', 'the hidden one followed, so it comes back on the same screen');
+  await letter('B, Review queue').click(); await settle(300);
   await page.getByRole('button', { name: 'Desktop, 1280 by 800' }).click(); await settle(300);
   has(await page.locator('.wb-frame:visible .wb-frame-size').innerText(), 'Desktop, 1280 × 800, shown at', 'a fixed viewport says its size and its scale');
-  await page.getByRole('button', { name: 'Show both, side by side' }).click(); await settle(300);
-  eq(await page.locator('.wb-frame:visible').count(), 2, 'both again');
-  eq(await page.getByRole('group', { name: 'Show', exact: true }).getByRole('button').count(), 5, 'All, Both while a pair is shown, and a letter for every design');
-  await page.getByRole('button', { name: 'Show only C, Issues to review first' }).click(); await settle(900);
-  eq(await page.locator('.wb-frame:visible').count(), 1, 'a design outside the pair is shown on its own');
-  eq(await page.locator('.wb-frame:visible').getAttribute('data-alt'), 'signal', 'and it is the one pressed');
-  await page.getByRole('button', { name: 'Show both, side by side' }).click(); await settle(300);
-  eq(await page.locator('.wb-frame').evaluateAll((els) => els.map((e) => e.dataset.alt).join()), 'classic,signal', 'it took the right pane, and the left kept its design');
-  await page.getByRole('button', { name: 'Show all 3, side by side' }).click(); await settle(900);
-  eq(await page.locator('.wb-frame:visible').evaluateAll((els) => els.map((e) => e.dataset.alt).join()), 'classic,focus,signal', 'All puts every design side by side, in the project’s order');
-  eq(await page.getByRole('group', { name: 'Show', exact: true }).getByRole('button').allInnerTexts(), ['All', 'A', 'B', 'C'], 'and Both leaves with the pair');
+  await letter('C, Issues to review first').click(); await settle(900);
+  eq(await page.locator('.wb-frame:visible').evaluateAll((els) => els.map((e) => e.dataset.alt).join()), 'classic,signal', 'a design outside the pair joins the one shown, in the project’s order');
+  eq(await pressed(), ['A', 'C'], 'and the letters say which two');
+  await letter('B, Review queue').click(); await settle(900);
+  eq(await page.locator('.wb-frame:visible').evaluateAll((els) => els.map((e) => e.dataset.alt).join()), 'classic,focus,signal', 'every letter pressed puts every design side by side, in the project’s order');
+  await letter('A, Payment details first').click(); await settle(300);
+  eq(await page.locator('.wb-frame:visible').evaluateAll((els) => els.map((e) => e.dataset.alt).join()), 'focus,signal', 'and a letter released takes its design off');
 });
 
 /* ---------- Decisions and the agent ---------- */

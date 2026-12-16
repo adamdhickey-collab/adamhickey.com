@@ -242,23 +242,28 @@ function drawBar() {
   const focus = bar.contains(document.activeElement) ? document.activeElement.dataset.bar : null;
   const compare = state.view === 'compare';
   const current = project.alternatives.find((a) => a.id === state.alt);
-  const all = project.alternatives.length > 2 && state.vs.length === project.alternatives.length;
+  const shown = state.solo && state.vs.includes(state.solo) ? [state.solo] : state.vs;
   const which = compare
     ? [h('div', { class: 'wb-bar-group wb-bar-together', role: 'group', 'aria-label': 'How the designs behave together' },
         h('button', { type: 'button', class: 'wb-btn wb-toggle', 'aria-pressed': String(state.sync), 'aria-describedby': 'wb-sync-about', 'data-bar': 'sync', title: state.sync ? SYNC_ON : SYNC_OFF, onClick: () => { store.set({ sync: !state.sync }); announce(state.sync ? 'Navigation and decisions are synchronized.' : 'Each design moves on its own.'); } }, icon('sync'), h('span', {}, 'Sync'), h('span', { class: 'wb-sync-state' }, state.sync ? 'On' : 'Off')),
-        /* EVERY DESIGN HAS A LETTER HERE, since 2026-12-14 (Adam): with only
-           the pair's two letters, a project with three designs looked like
-           it had two. A letter outside the pair takes a pane to be shown:
-           the one on its own now, or else the right one. */
-        /* ALL OF THEM IS THE FIRST CHOICE, since 2026-12-14 (Adam): the
-           comparison opens on every design the project has, because the
-           welcome card over it says three. A pair, which the tour and a
-           saved review narrow to, adds Both for as long as it is shown. */
-        segmented('Show', [...(project.alternatives.length > 2 ? [['all', 'All', `Show all ${project.alternatives.length}, side by side`]] : []), ...(all ? [] : [['', 'Both', 'Show both, side by side']]), ...project.alternatives.map((a) => [a.id, a.letter, `Show only ${altName(a)}`])], state.solo && state.vs.includes(state.solo) ? state.solo : all ? 'all' : '', (id) => {
-          if (id === 'all') { store.set({ vs: project.alternatives.map((a) => a.id), solo: null }); return; }
-          if (!id || state.vs.includes(id)) { store.set({ solo: id || null }); return; }
-          const vs = [...state.vs]; vs[state.vs.includes(state.solo) ? vs.indexOf(state.solo) : vs.length - 1] = id; store.set({ vs, solo: id });
-        }),
+        /* ONE TOGGLE FOR EACH DESIGN, since 2026-12-16 (Adam). The control
+           was All, Both, A, B, C in one single choice: two counts beside
+           three designs, and "Both" never said which two, so it read as
+           both themes. Now a pressed letter is a design on screen, and the
+           letters say which. One design always stays pressed. A pair
+           narrowed to one keeps the other running, hidden (solo), so the
+           hidden one follows and comes back on the same screen. */
+        h('div', { class: 'wb-seg wb-seg-toggles', role: 'group', 'aria-label': 'Designs shown' }, project.alternatives.map((a) => {
+          const on = shown.includes(a.id);
+          const last = on && shown.length === 1;
+          return h('button', { type: 'button', 'aria-pressed': String(on), 'aria-label': altName(a), title: last ? `${altName(a)}. One design stays shown.` : `${on ? 'Hide' : 'Show'} ${altName(a)}`, dataset: { bar: 'Show' + a.id }, onClick: () => {
+            if (last) { announce('One design stays shown.'); return; }
+            const next = on ? shown.filter((id) => id !== a.id) : project.alternatives.map((x) => x.id).filter((id) => id === a.id || shown.includes(id));
+            if (next.length === 1) store.set({ solo: next[0] });
+            else store.set({ vs: next.every((id) => state.vs.includes(id)) ? state.vs.filter((id) => next.includes(id)) : next, solo: null });
+            announce(`${next.map((id) => project.alternatives.find((x) => x.id === id).letter).join(', ').replace(/, ([^,]*)$/, next.length > 2 ? ', and $1' : ' and $1')} shown.`);
+          } }, a.letter);
+        })),
         /* What Sync does is the button's tooltip and its description, not
            a line on the row: the row has no width to spare for it. */
         h('span', { class: 'wb-visually-hidden', id: 'wb-sync-about' }, state.sync ? SYNC_ON : SYNC_OFF))]
