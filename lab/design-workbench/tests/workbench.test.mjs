@@ -933,6 +933,34 @@ test('passdown: the tour changes what the last shift wrote, and cleans up after 
   has(await page.locator('.wb-page').innerText(), 'No decisions recorded yet.');
 }, { welcome: true });
 
+/* The card's own buttons do what opening the handover in the product does.
+   Until 2026-12-17 Next on the first step moved the card on and left the
+   product on the Shift log, because one design at one view heard nothing of
+   a route the Workbench set. */
+test('passdown: the task walks by its own Next and Back, and the product follows', async ({ page, appText, settle }) => {
+  await page.goto('about:blank'); await page.goto(`${ORIGIN}/index.html?embed=start#view=compare&vs=checklist%2Cnote&route=%2Fhandovers%2FH-1209-N`); await settle(800);
+  await page.getByRole('button', { name: 'Walk through it' }).click(); await settle(500);
+  eq(await page.locator('.wb-tour-title').innerText(), 'Open the handover');
+  has(await appText(), 'Shift log', 'the home screen');
+  const next = () => page.locator('.wb-tour').getByRole('button', { name: 'Next' }).click();
+  await next(); await settle(700);
+  eq(await page.locator('.wb-tour-title').innerText(), 'Read it before you sign off');
+  eq(await page.locator('.wb-frame').count(), 1, 'still one design');
+  has(await appText(), 'Night shift handover', 'Next opened the handover in the product');
+  not(await appText(), 'Earlier handovers', 'and left the Shift log');
+  eq(await page.evaluate(() => document.activeElement.className), 'wb-tour-title', 'focus stays on the card');
+  await page.locator('.wb-tour').getByRole('button', { name: 'Back' }).click(); await settle(700);
+  eq(await page.locator('.wb-tour-title').innerText(), 'Open the handover', 'Back is the first step');
+  has(await appText(), 'Earlier handovers', 'Back returned the product to the Shift log');
+  await next(); await settle(700); await next(); await settle(800);
+  eq(await page.locator('.wb-tour-title').innerText(), 'Now compare another design');
+  eq(await page.locator('.wb-frame').count(), 2, 'both designs');
+  has(await appText(0), 'H-1209-N', 'A is on the handover'); has(await appText(1), 'H-1209-N', 'B is on the handover');
+  await page.locator('.wb-tour').getByRole('button', { name: 'Back' }).click(); await settle(800);
+  eq(await page.locator('.wb-frame').count(), 1, 'Back from the comparison is one design');
+  has(await appText(), 'Night shift handover', 'on the handover');
+});
+
 /* ---------- Run ---------- */
 const only = process.argv[2];
 let failed = 0;
