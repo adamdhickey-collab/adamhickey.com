@@ -475,7 +475,7 @@ Two arrangements sit a mark beside a label and are correct as they are.
   `flex-direction: column`. The icon is above the label, not beside it, and
   there is no line to centre on.
 - **A single-line centred row.** `.ra-btn` in the read-aloud bar is
-  `align-items: center` with a label that does not wrap. Centre alignment
+  `align-items: center` around one glyph, or a speed that does not wrap. Centre alignment
   already is the answer, and asking for the first line is asking for the only
   line.
 Until 2026-09-27 there was a third: `.disclosure-row` in `style.css` — the
