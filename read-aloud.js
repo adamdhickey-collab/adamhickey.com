@@ -555,7 +555,13 @@
              ' stroke-linecap="round" stroke-linejoin="round">') + d + '</svg>';
   const PLAY = svg('<path d="M7 4.5v15a1 1 0 0 0 1.54.84l11.2-7.5a1 1 0 0 0 0-1.68L8.54 3.66A1 1 0 0 0 7 4.5z"/>', true);
   const PAUSE = svg('<rect x="6" y="4" width="4.5" height="16" rx="1"/><rect x="13.5" y="4" width="4.5" height="16" rx="1"/>', true);
-  const STOP = svg('<rect x="5" y="5" width="14" height="14" rx="2"/>', true);
+  /* Previous and next are a bar and a triangle, the mark every player uses
+     for "the one before" and "the one after". Stop is a cross, drawn as lines
+     like the speaker: it closes the bar as well as ending the reading, and a
+     solid square beside Pause read as a second transport button. */
+  const PREV = svg('<rect x="5" y="5" width="2.5" height="14" rx="1"/><path d="M19 5.6v12.8a1 1 0 0 1-1.55.83l-9.2-6.4a1 1 0 0 1 0-1.66l9.2-6.4A1 1 0 0 1 19 5.6z"/>', true);
+  const NEXT = svg('<rect x="16.5" y="5" width="2.5" height="14" rx="1"/><path d="M5 5.6v12.8a1 1 0 0 0 1.55.83l9.2-6.4a1 1 0 0 0 0-1.66l-9.2-6.4A1 1 0 0 0 5 5.6z"/>', true);
+  const CLOSE = svg('<path d="M6 6l12 12M18 6 6 18"/>', false);
   const SPEAKER = svg('<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/>', false);
 
   const bar = document.createElement('div');
@@ -619,18 +625,24 @@
   player.setAttribute('role', 'group');
   player.setAttribute('aria-label', 'Read aloud controls');
   player.innerHTML =
-    /* Transport first and together, then the speed, then whose voice it is
-       and where we are. */
-    '<button type="button" class="ra-btn ra-toggle">' + PAUSE + '<span class="ra-btn-label">Pause</span></button>' +
-    '<button type="button" class="ra-btn ra-stop">' + STOP + '<span class="ra-btn-label">Stop</span></button>' +
-    '<button type="button" class="ra-btn ra-rate" aria-label="Reading speed">1&times;</button>' +
-    '<span class="ra-voice"></span>' +
-    '<span class="ra-count"></span>';
+    /* Since 2026-12-17 (owner): the three transport buttons together, then
+       where we are, then the speed, then the cross that ends it. No button
+       carries a word at any width; each has its name in aria-label and in
+       title, and the two jumps name the section they go to. Whose voice it
+       is left the bar the same day and is said on the Listen pill instead,
+       once, before anything plays. */
+    '<button type="button" class="ra-btn ra-prev">' + PREV + '</button>' +
+    '<button type="button" class="ra-btn ra-toggle">' + PAUSE + '</button>' +
+    '<button type="button" class="ra-btn ra-next">' + NEXT + '</button>' +
+    '<span class="ra-count"></span>' +
+    '<button type="button" class="ra-btn ra-rate" aria-label="Reading speed" title="Reading speed">1&times;</button>' +
+    '<button type="button" class="ra-btn ra-stop" aria-label="Stop reading" title="Stop reading">' + CLOSE + '</button>';
   document.body.appendChild(player);
 
   const toggle = player.querySelector('.ra-toggle');
   const rateBtn = player.querySelector('.ra-rate');
-  const whose = player.querySelector('.ra-voice');
+  const prevBtn = player.querySelector('.ra-prev');
+  const nextBtn = player.querySelector('.ra-next');
   const stopBtn = player.querySelector('.ra-stop');
   const count = player.querySelector('.ra-count');
 
@@ -652,8 +664,58 @@
   };
   setIdle(true);
 
+  /* SECTIONS. A section starts at an h2, or at the label set over it, and
+     the page's opening is one too. `starts` holds the piece each begins on. */
+  let starts = [0];
+  const sections = () => {
+    const out = [0];
+    for (let i = 1; i < segs.length; i++) {
+      if (segs[i].el.tagName !== 'H2' || segs[i - 1].el === segs[i].el) continue;
+      let s = i;
+      while (s > 0 && isLabel(segs[s - 1].el)) s--;
+      if (s > out[out.length - 1]) out.push(s);
+    }
+    return out;
+  };
+  const sectionAt = (n) => {
+    let k = 0;
+    while (k + 1 < starts.length && starts[k + 1] <= n) k++;
+    return k;
+  };
+  /* The heading a section is known by: its h2, past any label over it. */
+  const nameOf = (k) => {
+    let i = starts[k];
+    while (i < segs.length && isLabel(segs[i].el)) i++;
+    const el = segs[i] && segs[i].el;
+    return el && isHead(el) ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+  };
+  /* Previous is a music player's: back to the top of this section, or, from
+     its first two pieces, to the section before. */
+  const NEAR = 2;
+  const prevTarget = () => {
+    const k = sectionAt(at);
+    return at - starts[k] < NEAR && k > 0 ? k - 1 : k;
+  };
+  const setJump = (btn, word, k) => {
+    const off = k < 0;
+    const name = off ? '' : nameOf(k);
+    const label = off ? 'No ' + word.toLowerCase() + ' section'
+                      : word + ' section' + (name ? ': ' + name : '');
+    if (btn.getAttribute('aria-label') === label) return;
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+    /* aria-disabled and not disabled: a disabled button drops the focus it
+       holds, and a reader who pressed Next into the last section would be
+       sent to the top of the document for it. */
+    btn.setAttribute('aria-disabled', String(off));
+  };
+
   const report = () => {
     count.textContent = segs.length ? (at + 1) + ' of ' + segs.length : '';
+    if (!segs.length) return;
+    const k = sectionAt(at);
+    setJump(prevBtn, 'Previous', prevTarget());
+    setJump(nextBtn, 'Next', k + 1 < starts.length ? k + 1 : -1);
   };
 
   /* The icon is replaced only when it changes: rewriting the whole button on
@@ -663,16 +725,16 @@
     const want = own ? ME : SPEAKER;
     if (icon !== want) { listen.innerHTML = want + '<span></span>'; icon = want; }
     listen.lastElementChild.textContent =
-      on ? 'Stop reading' : own ? 'Listen in my voice' : 'Listen to this page';
+      on ? 'Stop reading' : own ? 'Listen in my voice (AI)' : 'Listen to this page';
     listen.classList.toggle('ra-listen--own', own);
     listen.setAttribute('aria-pressed', String(on));
-    /* It is a clone, so it says so. The browser's voice is named too, or a
-       reader promised Adam would hear a machine and not be told why. */
-    whose.textContent = own ? 'My voice (AI)' : 'Browser voice';
+    /* It is a clone, so the pill says so, before the press. Until 2026-12-17
+       the bar said it instead, as "My voice (AI)" beside the count. */
   };
   const setPaused = (paused) => {
-    toggle.innerHTML = (paused ? PLAY : PAUSE) +
-      '<span class="ra-btn-label">' + (paused ? 'Resume' : 'Pause') + '</span>';
+    toggle.innerHTML = paused ? PLAY : PAUSE;
+    toggle.setAttribute('aria-label', paused ? 'Resume' : 'Pause');
+    toggle.title = paused ? 'Resume' : 'Pause';
   };
 
   /* The recording's clock drives the marks: the piece is the last one that
@@ -851,6 +913,9 @@
     segs = build();
     if (!segs.length) return;
     if (recording && !align(segs)) disown();
+    starts = sections();
+    /* A page with no h2 has nowhere to jump to, and its bar has no jumps. */
+    player.classList.toggle('ra-flat', starts.length < 2);
     /* Room for the widest the count will get, so the bar does not grow as it
        passes 9 and 99. */
     count.style.minWidth = '';
@@ -905,6 +970,40 @@
     start();
   });
   stopBtn.addEventListener('click', () => stop(true));
+
+  /* Go to piece `n` and carry on from it, or wait on it if the reading is
+     paused. A press is a reader asking to be taken there, so it overrules
+     the four seconds a hand on the scrollbar buys. */
+  const jump = (n) => {
+    if (!playing || n < 0 || n >= segs.length) return;
+    handScrolledAt = 0;
+    if (useRecording) {
+      at = n;
+      wordAt = -1;
+      report();
+      audio.currentTime = segs[n].rec.from;
+      markSegment(segs[n]);
+      follow(segs[n]);
+      return;
+    }
+    const token = ++run;
+    clearGap();
+    hush();
+    if (paused) {
+      at = n;
+      resumeAt = n;
+      report();
+      markSegment(segs[n]);
+      follow(segs[n]);
+      return;
+    }
+    again(n, 0, token);
+  };
+  prevBtn.addEventListener('click', () => jump(starts[prevTarget()]));
+  nextBtn.addEventListener('click', () => {
+    const k = sectionAt(at) + 1;
+    if (k < starts.length) jump(starts[k]);
+  });
 
   toggle.addEventListener('click', () => {
     if (useRecording) {

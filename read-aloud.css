@@ -175,15 +175,20 @@ dt.is-reading-block, dd.is-reading-block {
   justify-content: center;
   /* One row, always, since 2026-12-15 (owner). The bar wrapped, and its width
      was whatever its words came to: at 430px it fit at 1x and broke in two at
-     1.25x. Now nothing in it changes width while it is up -- the speed, Pause
-     and Resume, and the count each hold room for their longest -- and the
-     count, which the mark on the page already says, goes first where the row
-     is short of room. Whose voice it is stays: it is a clone, and a listener
-     is told so at every width. */
+     1.25x. Now nothing in it changes width while it is up -- the speed and the
+     count each hold room for their longest -- and the count, which the mark
+     on the page already says, goes first where the row is short of room.
+
+     SIX THINGS AND NO WORDS, since 2026-12-17 (owner): previous section,
+     pause, next section, the count, the speed, and a cross that stops. Every
+     button is its glyph, named in aria-label and title, so the bar is a
+     third narrower than the one that spelled out Pause and Stop. Whose voice
+     it is left the bar and is on the Listen pill, "Listen in my voice (AI)":
+     it is a clone, and a listener is told so before the press. */
   flex-wrap: nowrap;
   white-space: nowrap;
-  gap: var(--space-md);
-  padding: var(--space-xs) var(--space-lg);
+  gap: var(--space-xs);
+  padding: var(--space-xs);
   /* A fixed box with left: 50% and no width sizes into the space to the
      RIGHT of its left edge, which is half the viewport: on a 375px phone the
      bar was 188px wide and wrapped to three rows with most of the screen
@@ -225,14 +230,16 @@ dt.is-reading-block, dd.is-reading-block {
 .ra-count {
   color: var(--ink-on-dark-secondary);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: center;
+  padding-inline: var(--space-xs);
 }
 
 .ra-btn {
   display: inline-flex; align-items: center; justify-content: center;
   gap: var(--space-2xs);
+  min-width: 32px;
   min-height: 32px;
-  padding: var(--space-2xs) var(--space-md);
+  padding: var(--space-2xs);
   border: 1px solid var(--rule-on-dark-strong);
   border-radius: var(--radius-pill);
   background: var(--wash-on-dark);
@@ -246,26 +253,33 @@ dt.is-reading-block, dd.is-reading-block {
               border-color var(--motion-state) var(--ease);
 }
 @media (hover: hover) and (pointer: fine) {
-  .ra-btn:hover { background: var(--wash-on-dark-hover); border-color: var(--ink-on-dark-muted); }
+  .ra-btn:not([aria-disabled="true"]):hover { background: var(--wash-on-dark-hover); border-color: var(--ink-on-dark-muted); }
 }
+.ra-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+/* Wide enough for "1.25x", whatever it is showing.
+   Two classes, so the 44px floors further down do not undercut it: at 44 the
+   button grew when the speed went from 1x to 1.25x, and the bar with it. */
+.ra-btn.ra-rate { font-variant-numeric: tabular-nums; min-width: 4em; padding-inline: var(--space-xs); }
+/* The cross ends the reading and is not part of it: no ring and no fill at
+   rest, so the bar reads as three transport buttons and a speed. */
+.ra-stop { border-color: transparent; background: transparent; }
+/* Nowhere to go: Next in the last section. It stays in the row, at the
+   quietest ink allowed (5.26:1), so the bar holds its width and the button
+   holds its focus. */
+.ra-btn[aria-disabled="true"] {
+  color: var(--ink-on-dark-muted);
+  border-color: var(--rule-on-dark);
+  cursor: default;
+}
+/* A page with no h2 has no sections to jump between (read-aloud.js). */
+.ra-flat .ra-prev,
+.ra-flat .ra-next { display: none; }
 
-/* Whose voice it is. Words, not a control: there is one voice. */
-.ra-voice { color: var(--ink-on-dark); }
-.ra-btn svg { width: 15px; height: 15px; }
-/* Wide enough for "1.25x" and for "Resume", whatever they are showing. */
-.ra-rate { font-variant-numeric: tabular-nums; min-width: 5.5em; }
-.ra-toggle { min-width: 7em; }
-
-/* Under 480 the label words go and the icons carry the buttons, or the bar
-   is wider than the phone it is docked to. */
+/* The glyph is the whole target, so under 480 it is held at a width a thumb
+   can find. The height is the coarse-pointer rule below, which owns it at
+   every width. */
 @media (max-width: 480px) {
-  .ra-player { gap: var(--space-xs); padding-inline: var(--space-sm) var(--space-md); }
-  .ra-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  /* The label is gone, so the glyph is the whole target: hold it at a size
-     a thumb can find. The height is the coarse-pointer rule below, which
-     owns it at every width; this one held 36px until 2026-10-06. */
-  .ra-btn { padding: var(--space-2xs) var(--space-sm); min-width: 44px; }
-  .ra-rate { min-width: 5em; }
+  .ra-btn { min-width: 44px; }
 }
 @media (max-width: 420px) { .ra-count { display: none; } }
 @media (max-width: 340px) { .ra-player { gap: var(--space-2xs); } }
@@ -273,14 +287,15 @@ dt.is-reading-block, dd.is-reading-block {
 /* A thumb needs 44px of target and a pointer does not, and on a desktop the
    bar is a compact pill that 44px buttons would swell to half again its
    height. So the floor is for a coarse pointer, at every width -- a tablet is
-   not under 480 -- and it covers the Listen pill and the player's three
-   buttons (32px, and 36px under 480). The pills keep their border, so they
+   not under 480 -- and it covers the Listen pill and the player's five
+   buttons (32px otherwise). The pills keep their border, so they
    grow visibly rather than behind themselves the way .case-ask-link's hit
    zone does: the buttons sit one --space-xs apart, and a pseudo-element
    target would overlap its neighbour. */
 @media (pointer: coarse) {
   .ra-listen,
   .ra-btn { min-height: 44px; }
+  .ra-btn { min-width: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
