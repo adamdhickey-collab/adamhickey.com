@@ -201,7 +201,7 @@ export default {
     welcome: 'Behind this card is a working shift handover product, built three ways: A, B, and C. All three are open here. The tour follows one question through A and B: can an incoming operator connect a noise no instrument shows with a trip that is bypassed on the same pump?',
     steps: [
       'Pump P-103 has a noise no instrument shows, and its low-flow trip is bypassed. This is design A, The checklist. The bypass is in field 2. Scroll to find the noise.',
-      'The same handover, with the same entries and rules, in design B, The note. The noise now leads, and the bypass has moved below the sign-off. Neither design puts the two together. Press All in the toolbar for all three.',
+      'The same handover, with the same entries and rules, in design B, The note. The noise now leads, and the bypass has moved below the sign-off. Neither design puts the two together. Press C in the toolbar to add the third.',
       'Now the outgoing operator wrote one line. The scenario above the previews applies to both designs. B leads with seven words, and A reads as it did.',
       'What was seen and where, what was chosen, and why. This one is an example, and it goes away when the tour ends unless you edit it.',
       'The decision becomes a change request for Claude Code, aimed at the screen and conditions it was observed in. Copy it from here. Nothing is sent.',
@@ -212,7 +212,7 @@ export default {
       steps: [
         { title: 'Open the handover', text: 'This is design A, The checklist. Open the handover that is waiting for you.' },
         { title: 'Read it before you sign off', text: 'Fourteen fields, the same every shift. Find the noise, then find what else the form says about that pump. Would an operator with five minutes connect the two?' },
-        { title: 'Now compare another design', text: 'The same handover in design B, The note, beside design A. The noise now leads, and the bypass has moved below the sign-off. Use either one and the other follows. Press All in the toolbar for all three.' },
+        { title: 'Now compare another design', text: 'The same handover in design B, The note, beside design A. The noise now leads, and the bypass has moved below the sign-off. Use either one and the other follows. Press C in the toolbar to add the third.' },
       ],
     },
     decision: {

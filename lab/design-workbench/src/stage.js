@@ -233,11 +233,24 @@ export function createStage(store, bus) {
     size();
   }
 
+  const send = (route) => frames.forEach((f) => { if (f.route === route) return; f.route = route; f.config.route = route; f.post('navigate', { route }); });
+
   function go(route) {
     guardFocus();
+    send(route);
     store.set({ route });
-    frames.forEach((f) => { f.route = route; f.config.route = route; f.post('navigate', { route }); });
   }
+
+  /* A ROUTE THE WORKBENCH SETS REACHES THE PRODUCT. The tour, a note's
+     "back where it was written", and a decision's brief all change the
+     route in the state, and until 2026-12-17 the frames heard of it only
+     when the view, the design, or the scenario changed in the same breath
+     (configure). The task's Next, from the home screen to the handover in
+     one design, changed none of those, so the card moved on and the
+     product did not. A route a frame reported itself is not sent back:
+     in a comparison that is not synced, the other panes keep their place. */
+  let reported = false;
+  store.on(['route'], () => { if (!reported && state.view !== 'components') send(state.route); });
 
   function reset() {
     guardFocus();
@@ -259,7 +272,7 @@ export function createStage(store, bus) {
     }
     if (m.type === 'route') {
       f.route = m.route; f.config.route = m.route;
-      if (f === frames[0] && state.view !== 'components') store.set({ route: m.route });
+      if (f === frames[0] && state.view !== 'components') { reported = true; try { store.set({ route: m.route }); } finally { reported = false; } }
       if (peers.length) keepFocusIn(f);
       peers.forEach((p) => { p.route = m.route; p.config.route = m.route; p.post('navigate', { route: m.route }); });
       bus.emit('route', { frame: f, route: m.route });
