@@ -1279,6 +1279,27 @@ del.ars-fix-claim { color: var(--color-muted-gray); text-decoration-color: var(-
 .arc-conditions dt { font-weight: var(--weight-semibold); color: var(--color-charcoal); }
 .arc-conditions dd { margin: 0; color: var(--color-charcoal); line-height: var(--leading-body); }
 
+/* ---------- The change, sorted ----------
+   Since 2026-12-18. The agent's six changes as four hairline rows, the
+   conditions list's own rows, each led by how many changes it holds. The
+   row that is the designer's to decide takes the semibold accent ink on
+   its count; nothing else marks it, so the list still reads as a list. */
+.ar-sort dt { display: flex; align-items: baseline; gap: var(--space-xs); }
+.ar-sort-n { min-width: 1ch; font-variant-numeric: tabular-nums; color: var(--color-accent-text); }
+.ar-sort dd { max-width: var(--measure); }
+
+/* ---------- Where this led ----------
+   Since 2026-12-18. One related project under the testing chapter, set
+   off by a hairline like the saved rule above it. Its title is a link in
+   the heading's own ink, underlined so it reads as one. */
+.ar-led { margin-top: var(--space-block); padding-top: var(--space-xl); border-top: 1px solid var(--rule-card); }
+.ar-led p { max-width: var(--measure); }
+.ar-led .ars-title a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; transition: color var(--motion-state) var(--ease); }
+.ar-led .ars-title a:focus-visible { color: var(--color-accent-text); }
+@media (hover: hover) and (pointer: fine) {
+  .ar-led .ars-title a:hover { color: var(--color-accent-text); }
+}
+
 /* ---------- The progress line ----------
    Since 2026-11-22. The page's four questions under the site's nav, each a
    link over a 4px track that fills as the reader passes through its

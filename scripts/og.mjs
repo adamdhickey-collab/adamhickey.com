@@ -92,7 +92,7 @@ const CARDS = {
      chosen, under "Three working screens. One designer's call." The page
      stopped being about the quiet cancel alone, and the card now shows the
      work it is about. */
-  'agent-review':                      { kicker: 'Lab · case study',                         title: 'Agent Review: where design judgment goes when coding agents join the team', full: 'img/lab/agent-review-cycle-share.webp' },
+  'agent-review':                      { kicker: 'Lab · case study',                         title: 'Agent Review: when should a coding agent stop and ask a designer?', full: 'img/lab/agent-review-cycle-share.webp' },
   /* How I work, one page for four since 2026-10-29, on the first part's
      drawing; the four engagement cards went with their pages. */
   'how-i-work':                        { kicker: 'How I work', title: 'What I do inside a product organization', sub: 'Five parts of the job, and the proof', hero: 'img/engagement/clarity-hero.webp' },
