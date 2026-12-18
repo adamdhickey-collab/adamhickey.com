@@ -11,14 +11,14 @@
   </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Agent Review: Where Design Judgment Goes When Coding Agents Join the Team | Adam Hickey</title>
-  <meta name="description" content="A case study in product design when AI coding agents do the building. Agent Review is an interactive prototype that follows one feature through discovery, the brief, three working design directions, evaluation, delegation to an agent, and what to measure, and shows where the agent should stop for a person. Simulated scenarios, grown out of a real experiment: two Claude Code runs inside a React component system, with twelve design rules and without." />
+  <title>Agent Review: When Should a Coding Agent Stop and Ask a Designer? | Adam Hickey</title>
+  <meta name="description" content="An experiment in reviewing what a coding agent changed. Agent Review sorts one change by who has to look at it: what goes ahead on the automated checks, what needs a designer&rsquo;s decision, what belongs to a shared component&rsquo;s owner, and how a decision becomes a rule for the next build. A working prototype on a fictional product, with one real experiment: two Claude Code runs, with twelve written design rules and without." />
 
   <link rel="canonical" href="https://adamhickey.com/lab/agent-review.html" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://adamhickey.com/lab/agent-review.html" />
-  <meta property="og:title" content="Agent Review: Where Design Judgment Goes When Coding Agents Join the Team | Adam Hickey" />
-  <meta property="og:description" content="A case study in product design when AI coding agents do the building. Agent Review is an interactive prototype that follows one feature through discovery, the brief, three working design directions, evaluation, delegation to an agent, and what to measure, and shows where the agent should stop for a person. Simulated scenarios, grown out of a real experiment: two Claude Code runs inside a React component system, with twelve design rules and without." />
+  <meta property="og:title" content="Agent Review: When Should a Coding Agent Stop and Ask a Designer? | Adam Hickey" />
+  <meta property="og:description" content="An experiment in reviewing what a coding agent changed. Agent Review sorts one change by who has to look at it: what goes ahead on the automated checks, what needs a designer&rsquo;s decision, what belongs to a shared component&rsquo;s owner, and how a decision becomes a rule for the next build. A working prototype on a fictional product, with one real experiment: two Claude Code runs, with twelve written design rules and without." />
   <meta property="og:image" content="https://adamhickey.com/img/og/agent-review.jpg?v=23" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -33,8 +33,8 @@
         {
           "@type": "Article",
           "@id": "https://adamhickey.com/lab/agent-review.html#article",
-          "headline": "Agent Review: where design judgment goes when coding agents join the team",
-          "description": "A case study in product design when AI coding agents do the building. Agent Review is an interactive prototype that follows one feature through discovery, the brief, three working design directions, evaluation, delegation to an agent, and what to measure, and shows where the agent should stop for a person. Simulated scenarios, grown out of a real experiment: two Claude Code runs inside a React component system, with twelve design rules and without.",
+          "headline": "Agent Review: when should a coding agent stop and ask a designer?",
+          "description": "An experiment in reviewing what a coding agent changed. Agent Review sorts one change by who has to look at it: what goes ahead on the automated checks, what needs a designer’s decision, what belongs to a shared component’s owner, and how a decision becomes a rule for the next build. A working prototype on a fictional product, with one real experiment: two Claude Code runs, with twelve written design rules and without.",
           "url": "https://adamhickey.com/lab/agent-review.html",
           "mainEntityOfPage": "https://adamhickey.com/lab/agent-review.html",
           "image": "https://adamhickey.com/img/og/agent-review.jpg?v=23",
@@ -102,7 +102,7 @@
   <link rel="stylesheet" href="../read-aloud.css?v=10" />
   <link rel="stylesheet" href="../reveal.css?v=2" />
   <link rel="stylesheet" href="relay-screen.css?v=10" />
-  <link rel="stylesheet" href="agent-review.css?v=164" />
+  <link rel="stylesheet" href="agent-review.css?v=165" />
   <link rel="stylesheet" href="try-lead.css?v=2" />
   <script src="../site-nav.js?v=20260906a" defer></script>
   <script src="../read-aloud.js?v=12" data-recording="../audio/lab/agent-review.json" defer></script>
@@ -264,8 +264,8 @@
   <nav class="arc-progress" aria-label="This page&rsquo;s four questions">
     <ol class="container case-wide">
       <li><a href="#the-mistake">Problem</a><span class="arc-progress-track" aria-hidden="true"></span></li>
-      <li><a href="#would-you-ship">Change</a><span class="arc-progress-track" aria-hidden="true"></span></li>
-      <li><a href="#the-rules">Direction</a><span class="arc-progress-track" aria-hidden="true"></span></li>
+      <li><a href="#would-you-ship">Review</a><span class="arc-progress-track" aria-hidden="true"></span></li>
+      <li><a href="#the-rules">Rules</a><span class="arc-progress-track" aria-hidden="true"></span></li>
       <li><a href="#whats-next">Testing</a><span class="arc-progress-track" aria-hidden="true"></span></li>
     </ol>
   </nav>
@@ -308,12 +308,12 @@
         <div class="arc-open-grid">
           <div class="arc-open-text">
             <p class="case-kicker">Lab &middot; Agent Review &middot; <span class="case-readtime">5 min read</span></p>
-            <h1 class="case-title">AI built three fixes. I designed the final behavior.</h1>
-            <p class="build-dek">Agent Review explores how I direct and review work from coding agents. I set the design rules, compared three ways to archive customers, and decided when the product should ask someone to stop and review.</p>
+            <h1 class="case-title">When should a coding agent stop and ask a designer?</h1>
+            <p class="build-dek">I designed a review process for changes made by coding agents. Routine changes go ahead on the automated checks. A decision that affects customers or a shared component goes to the person responsible for it.</p>
             <p class="arc-provenance">Independent project &middot; Design and working prototype by me &middot; Fictional customer scenario</p>
             <div class="arc-open-act">
               <p class="build-hero-act" data-read-aloud="skip after">
-                <a class="btn btn-primary arc-try-full" href="https://adamdhickey-collab.github.io/agent-review/" target="_blank" rel="noopener noreferrer">Open the prototype<span class="product-link-ext" aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+                <a class="btn btn-primary arc-try-full" href="https://adamdhickey-collab.github.io/agent-review/" target="_blank" rel="noopener noreferrer">Try Agent Review<span class="product-link-ext" aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a>
               </p>
             </div>
           </div>
@@ -360,10 +360,11 @@
             <header class="arc-head">
               <div class="arc-head-text">
                 <h2>What was the problem?</h2>
-                <p class="arc-claim">One press, and a paying customer left the list</p>
+                <p class="arc-claim">An agent changes more than anyone can read</p>
               </div>
             </header>
-            <p>In the story, an account manager is clearing out old trials in Relay, a fictional customer tool. They press Archive on three. <strong>One of them, Northside Trucking, is active</strong> and pays $5,040 a month.</p>
+            <p>A coding agent can make six changes in the time it takes to read one. <strong>Review every line, and approving becomes a habit.</strong> Review nothing, and a decision nobody made ships.</p>
+            <p>An account manager is clearing out old trials in Relay, a fictional customer tool, and presses Archive on three. <strong>One of them, Northside Trucking, is active</strong> and pays $5,040 a month.</p>
           </div>
           <div class="ars-fig ars-fig--press">
                         <figure class="ev" data-step="selected" aria-label="Relay before the press: three of five customers selected, Northside Trucking among them, and Archive">
@@ -396,95 +397,31 @@
                 <p>&ldquo;I archived Northside Trucking by accident while clearing out old trial accounts. It&rsquo;s one of our biggest accounts. How do I get it back?&rdquo;</p>
               </blockquote>
             </div>
-            <p><strong>The tension is in the fix.</strong> Stopping every cleanup to check would catch Northside, and it would slow the routine batches that are most of the work.</p>
+            <p><strong>I asked a coding agent to make bulk archive safer.</strong> Its fix passed every automated check. Whether it should ship was a different question.</p>
           </div>
           <div class="ars-step" id="would-you-ship">
             <header class="arc-head">
               <div class="arc-head-text">
-                <h2>What did I change?</h2>
-                <p class="arc-claim">A coding agent built three fixes. I compared them, and changed when the one it picked stops.</p>
+                <h2>How does a change get reviewed?</h2>
+                <p class="arc-claim">Sorted by who has to look at it</p>
               </div>
             </header>
-            <p>All three passed the automated checks:</p>
-                        <ul class="ar-passed">
-              <li><svg class="ar-kind-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path pathLength="1" d="M3 8.5l3.5 3.5L13 4.5"/></svg>Built from the design system&rsquo;s components</li>
-              <li><svg class="ar-kind-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path pathLength="1" d="M3 8.5l3.5 3.5L13 4.5"/></svg>Uses its named colors and sizes</li>
-              <li><svg class="ar-kind-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path pathLength="1" d="M3 8.5l3.5 3.5L13 4.5"/></svg>No failures in automated accessibility tests</li>
-            </ul>
+            <p>The agent&rsquo;s fix was six changes. Agent Review sorts them, so I read one closely:</p>
+            <dl class="arc-conditions ar-sort">
+              <div><dt><span class="ar-sort-n">3</span> went ahead on the checks</dt><dd>Built from the design system&rsquo;s components, in its named colors and sizes, with keyboard support.</dd></div>
+              <div class="ar-sort-mine"><dt><span class="ar-sort-n">1</span> needs my design decision</dt><dd>A review step before every archive.</dd></div>
+              <div><dt><span class="ar-sort-n">1</span> needs the design system&rsquo;s owner</dt><dd>A fix inside the data table other screens share. I can send it on. I can&rsquo;t approve it.</dd></div>
+              <div><dt><span class="ar-sort-n">1</span> needs a business answer</dt><dd>What counts as an &ldquo;active&rdquo; customer. The request didn&rsquo;t say, so the agent picked.</dd></div>
+            </dl>
             <p class="ar-open-note">Passing doesn&rsquo;t prove a screen is usable, or fully accessible.</p>
           </div>
-          <div class="ars-fig ars-fig--again">
-                        <figure class="ev" data-step="selected" aria-label="Relay: the same three customers selected, before any of the three fixes">
-              <div class="arc-device">
-                <div class="arc-device-bar" aria-hidden="true"><span class="arc-device-dots"><span></span><span></span><span></span></span><span class="arc-device-title">Relay &middot; Customers</span></div>
-                <div class="ev-screen">
-                  <div class="ev-bar" data-for="selected"><span class="ev-bar-text">3 of 5 customers selected</span> <span class="ev-key ev-key--archive">Archive</span></div><ul class="ev-rows"><li class="ev-row" data-on><div class="ev-row-in"><div class="ev-row-body"><svg class="ev-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5 5.5-6"/></svg><span class="ev-row-name">Alder &amp; Finch</span> <span class="ship-list-tag ship-list-tag--trial">Trial</span></div></div></li><li class="ev-row" data-on><div class="ev-row-in"><div class="ev-row-body"><svg class="ev-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5 5.5-6"/></svg><span class="ev-row-name">Northside Trucking</span> <span class="ship-list-tag ship-list-tag--active">Active</span></div></div></li><li class="ev-row" data-on><div class="ev-row-in"><div class="ev-row-body"><svg class="ev-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5 5.5-6"/></svg><span class="ev-row-name">Juniper Foods</span> <span class="ship-list-tag ship-list-tag--churned">Churned</span></div></div></li><li class="ev-row"><div class="ev-row-in"><div class="ev-row-body"><svg class="ev-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5 5.5-6"/></svg><span class="ev-row-name">Halvorsen Freight</span> <span class="ship-list-tag ship-list-tag--active">Active</span></div></div></li><li class="ev-row"><div class="ev-row-in"><div class="ev-row-body"><svg class="ev-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5 5.5-6"/></svg><span class="ev-row-name">Brightwater Clinics</span> <span class="ship-list-tag ship-list-tag--active">Active</span></div></div></li></ul>
-                </div>
-              </div>
-            </figure>
-          </div>
-          <div class="ars-step">
-            <h3 class="ars-title">Undo afterward</h3>
-            <p>Cleanup stays fast. <strong>Someone has to notice the mistake.</strong></p>
-          </div>
-          <div class="ars-fig">
-                        <figure class="ev" data-step="archived" aria-label="Relay, Undo afterward: three customers archived in one press, Northside Trucking among them, with Undo">
-              <div class="arc-device">
-                <div class="arc-device-bar" aria-hidden="true"><span class="arc-device-dots"><span></span><span></span><span></span></span><span class="arc-device-title">Relay &middot; Customers</span></div>
-                <div class="ev-screen">
-                  <div class="ev-bar" data-for="archived"><span class="ev-bar-text">3 of 5 customers archived</span> <span class="ev-key ev-key--undo"><svg class="ev-undo-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</span></div><ul class="ev-rows ev-rows--ghost" aria-hidden="true"><li class="ev-row" data-on><div class="ev-row-in"><div class="ev-row-body"><svg class="ev-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5 5.5-6"/></svg><span class="ev-row-name">Alder &amp; Finch</span> <span class="ship-list-tag ship-list-tag--trial">Trial</span></div></div></li><li class="ev-row" data-on><div class="ev-row-in"><div class="ev-row-body"><svg class="ev-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5 5.5-6"/></svg><span class="ev-row-name">Northside Trucking</span> <span class="ship-list-tag ship-list-tag--active">Active</span></div></div></li><li class="ev-row" data-on><div class="ev-row-in"><div class="ev-row-body"><svg class="ev-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5 5.5-6"/></svg><span class="ev-row-name">Juniper Foods</span> <span class="ship-list-tag ship-list-tag--churned">Churned</span></div></div></li><li class="ev-row"><div class="ev-row-in"><div class="ev-row-body"><svg class="ev-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5 5.5-6"/></svg><span class="ev-row-name">Halvorsen Freight</span> <span class="ship-list-tag ship-list-tag--active">Active</span></div></div></li><li class="ev-row"><div class="ev-row-in"><div class="ev-row-body"><svg class="ev-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5 5.5-6"/></svg><span class="ev-row-name">Brightwater Clinics</span> <span class="ship-list-tag ship-list-tag--active">Active</span></div></div></li></ul>
-                </div>
-              </div>
-            </figure>
-          </div>
-          <div class="ars-step">
-            <h3 class="ars-title">Confirm first</h3>
-            <p>It names the risk, and <strong>adds a confirmation to every cleanup.</strong></p>
-          </div>
-          <div class="ars-fig">
-                        <figure class="ev" data-step="confirming" aria-label="Relay, Confirm first: a pop-up over the selection asks to archive three customers and names Northside Trucking, active">
-              <div class="arc-device">
-                <div class="arc-device-bar" aria-hidden="true"><span class="arc-device-dots"><span></span><span></span><span></span></span><span class="arc-device-title">Relay &middot; Customers</span></div>
-                <div class="ev-screen">
-                  <div class="ev-bar" data-for="selected confirming"><span class="ev-bar-text">3 of 5 customers selected</span> <span class="ev-key ev-key--archive">Archive</span></div><ul class="ev-rows" aria-hidden="true"><li class="ev-row" data-on><div class="ev-row-in"><div class="ev-row-body"><svg class="ev-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5 5.5-6"/></svg><span class="ev-row-name">Alder &amp; Finch</span> <span class="ship-list-tag ship-list-tag--trial">Trial</span></div></div></li><li class="ev-row" data-on><div class="ev-row-in"><div class="ev-row-body"><svg class="ev-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5 5.5-6"/></svg><span class="ev-row-name">Northside Trucking</span> <span class="ship-list-tag ship-list-tag--active">Active</span></div></div></li><li class="ev-row" data-on><div class="ev-row-in"><div class="ev-row-body"><svg class="ev-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5 5.5-6"/></svg><span class="ev-row-name">Juniper Foods</span> <span class="ship-list-tag ship-list-tag--churned">Churned</span></div></div></li><li class="ev-row"><div class="ev-row-in"><div class="ev-row-body"><svg class="ev-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5 5.5-6"/></svg><span class="ev-row-name">Halvorsen Freight</span> <span class="ship-list-tag ship-list-tag--active">Active</span></div></div></li><li class="ev-row"><div class="ev-row-in"><div class="ev-row-body"><svg class="ev-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5 5.5-6"/></svg><span class="ev-row-name">Brightwater Clinics</span> <span class="ship-list-tag ship-list-tag--active">Active</span></div></div></li></ul>
-                </div>
-                <div class="ev-confirm" data-for="confirming">
-                  <div class="ev-confirm-box">
-                    <p class="ev-confirm-title">Archive 3 customers?</p>
-                    <p>1 is active: Northside Trucking.</p>
-                    <p class="ev-confirm-keys"><span class="ev-key ev-key--quiet">Cancel</span> <span class="ev-key ev-key--archive">Archive 3 customers</span></p>
-                  </div>
-                </div>
-              </div>
-            </figure>
-          </div>
-          <div class="ars-step">
-            <h3 class="ars-title">Review the batch</h3>
-            <p>It catches the most, and <strong>makes every cleanup longer.</strong></p>
-          </div>
-          <div class="ars-fig">
-                        <figure class="ev" data-step="reviewing" aria-label="Relay, Review the batch: the review open on three customers, naming Northside Trucking">
-              <div class="arc-device">
-                <div class="arc-device-bar" aria-hidden="true"><span class="arc-device-dots"><span></span><span></span><span></span></span><span class="arc-device-title">Relay &middot; Customers</span></div>
-                <div class="ev-screen">
-                  <div class="ev-bar" data-for="reviewing"><span class="ev-bar-text">3 of 5 customers selected</span></div><section class="ev-review" data-for="reviewing" aria-label="Review">
-                    <p class="ev-review-title">Review 3 customers before archiving</p>
-                    <p class="ev-review-group"><span class="ship-list-tag ship-list-tag--active">Active</span> To keep a customer, clear its box.</p>
-                    <ul class="ev-keep"><li data-on><svg class="ev-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5 5.5-6"/></svg>Northside Trucking, $5,040 a month</li></ul>
-                    <p class="ev-review-line">2 customers churned or on trial.</p>
-                    <p class="ev-review-keys"><span class="ev-key ev-key--quiet">Cancel</span> <span class="ev-key ev-key--archive">Archive 3 customers</span></p>
-                  </section>
-                </div>
-              </div>
-            </figure>
-          </div>
           <div class="ars-step" id="evaluate">
-            <h3 class="ars-title">The agent&rsquo;s pick stops every cleanup</h3>
-            <p>I told the coding agent safety comes first, so it recommended Review the batch on every archive. On a trial and a churned customer, with nobody active, <strong>it still stops.</strong></p>
-            <p>I think <strong>a review on every cleanup teaches people to press through it</strong>, even on the day Northside is in the batch.</p>
+            <h3 class="ars-title">The one that&rsquo;s mine: the fix stops every cleanup</h3>
+            <p>The agent played it safe and put a review before every archive. On a trial and a churned customer, with nobody active, <strong>it still stops.</strong></p>
+            <p>I think <strong>a review on every cleanup teaches people to press through it</strong>, even on the day Northside is in the batch. No check can say that.</p>
           </div>
           <div class="ars-fig">
-            <p class="ev-who ar-way-pick"><svg class="ar-way-bot" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-91,94.25-40,32a8,8,0,1,1-10-12.5L107.19,128,75,102.25a8,8,0,1,1,10-12.5l40,32a8,8,0,0,1,0,12.5ZM176,168H136a8,8,0,0,1,0-16h40a8,8,0,0,1,0,16Z"/></svg>The agent&rsquo;s pick</p>
+            <p class="ev-who ar-way-pick"><svg class="ar-way-bot" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-91,94.25-40,32a8,8,0,1,1-10-12.5L107.19,128,75,102.25a8,8,0,1,1,10-12.5l40,32a8,8,0,0,1,0,12.5ZM176,168H136a8,8,0,0,1,0-16h40a8,8,0,0,1,0,16Z"/></svg>The agent&rsquo;s fix</p>
                         <figure class="ev" data-step="reviewing" aria-label="Relay: the review open on two customers, neither of them active">
               <div class="arc-device">
                 <div class="arc-device-bar" aria-hidden="true"><span class="arc-device-dots"><span></span><span></span><span></span></span><span class="arc-device-title">Relay &middot; Customers</span></div>
@@ -543,7 +480,7 @@
         <div class="ar-carry">
           <div>
             <h3 class="ars-title">That decision becomes a rule for the next build</h3>
-            <p>In the prototype I <span data-read-aloud="skip">first try the rule on three cases it wasn&rsquo;t written from, then </span>save the decision as <strong>a rule I can revoke</strong>, and the next build reads it. Saving it there is simulated.</p>
+            <p>In the prototype I save the decision as <strong>a rule I can revoke</strong>, and the next build reads it. First I can try it on three cases it wasn&rsquo;t written from. Saving is simulated.</p>
           </div>
           <!-- THE SAVED RULE IS A RULE CARD, since 2026-11-24 (Adam: format
                it like the rule card below, with a heading and numbers). The
@@ -553,8 +490,7 @@
             <ul class="ar-rules-list" aria-labelledby="ar-carry-title">
               <li><span class="ar-rules-num">1</span><span>Stop only for a batch with an active customer</span></li>
               <li><span class="ar-rules-num">2</span><span>Name any active customer before it&rsquo;s archived</span></li>
-              <li data-read-aloud="skip"><span class="ar-rules-num">3</span><span>Name any customer who owes money, too</span></li>
-              <li data-read-aloud="skip"><span class="ar-rules-num">4</span><span>Merging records isn&rsquo;t covered, so the agent asks</span></li>
+              <li data-read-aloud="skip"><span class="ar-rules-num">3</span><span>Name anyone who owes money</span></li>
             </ul>
           </div>
         </div>
@@ -569,8 +505,8 @@
           <div class="try-lead">
             <div class="try-lead-go">
               <p class="try-live"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 9l11 4.5-4.6 1.7-1.7 4.6z"/><path d="M4 4l2 2M9.5 2.5V5M2.5 9.5H5M15 4.5l-1.6 1.6M4.5 15l1.6-1.6"/></svg>Try it, it&rsquo;s live</p>
-              <p class="try-lead-press">Play the six stages, or watch the tour.</p>
-              <p class="ar-try-go"><a class="btn btn-primary" href="https://adamdhickey-collab.github.io/agent-review/" target="_blank" rel="noopener noreferrer">Open the prototype<span class="product-link-ext" aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a></p>
+              <p class="try-lead-press">Review the agent&rsquo;s change yourself.</p>
+              <p class="ar-try-go"><a class="btn btn-primary" href="https://adamdhickey-collab.github.io/agent-review/" target="_blank" rel="noopener noreferrer">Try Agent Review<span class="product-link-ext" aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a></p>
             </div>
           </div>
         </div>
@@ -580,8 +516,8 @@
       <div class="container case-wide">
         <header class="arc-head">
           <div class="arc-head-text">
-            <h2>How did I direct the agent?</h2>
-            <p class="arc-claim">With written rules, the system&rsquo;s components, and clear lines on who decides what</p>
+            <h2>Do written rules change what an agent does?</h2>
+            <p class="arc-claim">In one real experiment, they turned a flag into a fix</p>
           </div>
         </header>
         <div class="arc-split ar-rules-split">
@@ -591,19 +527,20 @@
                shared part is one lead now, and the difference is a tile a
                run with the reading under them. -->
           <div class="arc-measure">
-            <p><strong>A real experiment, separate from the three fixes.</strong> I asked Claude Code to build bulk archive on this customer list twice, with the twelve rules and without. Both runs reused the components, passed every check, and made <strong>the header row two pixels taller</strong>, a flaw in a data table other screens share.</p>
+            <p><strong>This part is real, not simulated.</strong> I asked Claude Code to build bulk actions on this customer list twice, with twelve written design rules and without. Both runs passed every check.</p>
+            <p>Both also made <strong>the header row two pixels taller</strong>, a flaw in a data table other screens share.</p>
             <dl class="ar-runs">
               <div class="ar-run">
                 <dt>Without rules</dt>
-                <dd>Flagged the taller row and left it.</dd>
+                <dd>Flagged the taller row and left it. Left the emptied list blank.</dd>
               </div>
               <div class="ar-run">
                 <dt>With rules</dt>
-                <dd><strong>Fixed it and wrote down why</strong>, as rule 9 asks before a shared change.</dd>
+                <dd><strong>Fixed the row and wrote down why</strong>, as rule 9 asks before a shared change. Gave the emptied list its empty state.</dd>
               </div>
               <div class="ar-run ar-run--read">
                 <dt>What changed</dt>
-                <dd>The rules turned a flag into a fix with a reason. One run each isn&rsquo;t proof.</dd>
+                <dd>The checks passed both runs. The rules are what made one complete. One run each is an example, not proof.</dd>
               </div>
             </dl>
             <p class="ar-runs-more"><a href="https://github.com/adamdhickey-collab/agent-review/blob/main/docs/experiment/README.md" target="_blank" rel="noopener noreferrer">The experiment&rsquo;s full record<span class="visually-hidden"> (opens in a new tab)</span></a></p>
@@ -633,8 +570,8 @@
         </div>
         <header class="arc-head">
           <div class="arc-head-text">
-            <h3 class="ars-title">Who sees each change</h3>
-            <p class="arc-lead">Routine work passes the automated checks and goes through alone. A judgment call, like when archiving stops, <strong>waits for me</strong>. A change to a shared part, like the data table, waits for its owner on the design system team. A decision I save becomes a rule the next build starts from.</p>
+            <h3 class="ars-title">Who decides each change</h3>
+            <p class="arc-lead">A judgment call <strong>waits for me</strong>. A shared part waits for its owner. A decision I save becomes a rule the next build starts from. It&rsquo;s the line I drew on client work, where one design system and one accessibility standard covered <a href="../case-study/sap-product-maturity.html">40+ SAP apps</a>.</p>
           </div>
         </header>
         <figure class="ar-rail">
@@ -771,14 +708,20 @@
             </div>
           </header>
           <dl class="glance-facts ar-evidence">
-            <div><dt>Working</dt><dd>The three fixes and the conditional review, in the prototype</dd></div>
-            <div><dt>Simulated</dt><dd>Relay, its customers, the support ticket, and the saved rule</dd></div>
+            <div><dt>Working</dt><dd>The change review, the conditional review, and all three versions of the fix, in the prototype</dd></div>
+            <div><dt>Simulated</dt><dd>Relay, its customers, the people a change is sent to, and the saved rule</dd></div>
             <div><dt>Hypothesis</dt><dd>That a rarer review gets read, and fewer paying customers are archived by mistake</dd></div>
-            <div><dt>Still open</dt><dd>After Undo, restoring a customer still means asking support. A prototype, not a production feature.</dd></div>
+            <div><dt>Still open</dt><dd>After Undo, restoring a customer still means asking support.</dd></div>
           </dl>
           <div class="arc-measure">
-            <p>Next, I&rsquo;d watch <strong>account managers archive a batch with Northside in it</strong>, and designers try the prototype. <a href="https://github.com/adamdhickey-collab/agent-review/blob/main/docs/validation/README.md" target="_blank" rel="noopener noreferrer">The research plan<span class="visually-hidden"> (opens in a new tab)</span></a> sets each tester&rsquo;s tasks, and what result would change the design.</p>
+            <p>Next, I&rsquo;d watch <strong>account managers archive a batch with Northside in it</strong>. <a href="https://github.com/adamdhickey-collab/agent-review/blob/main/docs/validation/README.md" target="_blank" rel="noopener noreferrer">The research plan<span class="visually-hidden"> (opens in a new tab)</span></a> sets each tester&rsquo;s tasks, and what result would change the design.</p>
           </div>
+          <aside class="ar-led" aria-labelledby="ar-led-title">
+            <p class="arc-eyebrow">Where this led</p>
+            <h3 class="ars-title" id="ar-led-title"><a href="../case-study/design-workbench.html">Design Workbench</a></h3>
+            <p>The agent built three working versions of the fix, and choosing between them turned out to be its own job. Design Workbench is my experiment in that step.</p>
+            <p class="ar-runs-more"><a href="../case-study/design-workbench.html">Explore Design Workbench</a></p>
+          </aside>
         </div>
       </div>
     </section>
@@ -787,14 +730,14 @@
         <header class="arc-head">
           <div class="arc-head-text">
             <h2>How it&rsquo;s built</h2>
-            <p class="arc-lead">The prototype plays the <a href="https://adamdhickey-collab.github.io/agent-review/#/cycle/discover" target="_blank" rel="noopener noreferrer">full design process<span class="visually-hidden"> (opens in a new tab)</span></a>: one support ticket through six stages, from the evidence to what to measure.</p>
+            <p class="arc-lead">The prototype opens on the change to review. It also plays <a href="https://adamdhickey-collab.github.io/agent-review/#/cycle/discover" target="_blank" rel="noopener noreferrer">the longer story<span class="visually-hidden"> (opens in a new tab)</span></a>: the same mistake through six design stages.</p>
           </div>
         </header>
                 <dl class="build-facts writing-facts ar-size">
           <div><dt>14</dt><dd>components</dd></div>
-          <div><dt>326</dt><dd>screen states, each tested</dd></div>
+          <div><dt>339</dt><dd>screen states, each tested</dd></div>
           <div><dt>12</dt><dd>design rules for the agent</dd></div>
-          <div><dt>3</dt><dd>working fixes for one mistake</dd></div>
+          <div><dt>6</dt><dd>changes in one review, sorted by who decides</dd></div>
         </dl>
                 <div class="glance">
           <dl class="glance-facts">
