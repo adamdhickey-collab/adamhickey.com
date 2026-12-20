@@ -373,14 +373,16 @@
   }
 }
 
-/* ---------- Who I worked with, and what on ----------
-   SAP's pair of warm cards under the Overview, as they were on Tailwind
-   until #786 cut them and the owner asked for them back: a title, a line
-   under it, and a white panel of six pieces, each a line icon in the sage
-   over its name. Two to a row from 768, beside each other at the page's
-   full width from 1024, as .cc-grid already does. The panel's 32px inset,
-   the pieces' 32px gap and the 48px between rows from 768 are the old
-   p-8, gap-8 and gap-y-12. */
+/* ---------- What I worked on ----------
+   SAP's warm card closing the Overview: a title, a line under it, and a
+   white panel of six pieces, each a line icon in the sage over its name.
+   Until 2026-12-20 it was one of a pair; "Who I worked with" repeated the
+   six roles the workflow figure above it already names, so it left and
+   this card took the page's full width, as a .cc-card under the narrow
+   container already does from 1024. The pieces sit two across on a phone,
+   three from 640, and all six in one row from 1024. The panel's 32px
+   inset and the pieces' 32px gap are the old p-8 and gap-8, and the 48px
+   between rows from 768 is the old gap-y-12. */
 .cc-card--roster { display: flex; flex-direction: column; }
 :is(.build-chapter, .ds-demo) .cc-roster-title { margin-bottom: var(--space-xs); font-size: var(--text-xl); }
 :is(.build-chapter, .ds-demo) .cc-card--roster .cc-label { margin-bottom: var(--space-xl); }
@@ -398,6 +400,7 @@
 }
 @media (min-width: 640px) { :is(.build-chapter, .ds-demo) .cc-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 768px) { :is(.build-chapter, .ds-demo) .cc-roster { row-gap: var(--space-4xl); } }
+@media (min-width: 1024px) { :is(.build-chapter, .ds-demo) .cc-roster { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 :is(.build-chapter, .ds-demo) .cc-roster li {
   display: flex;
   flex-direction: column;
