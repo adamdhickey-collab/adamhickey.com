@@ -257,7 +257,7 @@ const html = String.raw`<!doctype html>
   </ul>
   <div class="job"><span><b>RBA Inc</b> — Lead UX Product Designer</span><span class="dates">2013 – 2026</span></div>
   <ul>
-    <li><b><a href="https://adamhickey.com/case-study/sap-product-maturity.html">Led UX to make 40+ SAP apps feel like one product.</a></b> Ran the field research, wrote the shared standards for design and accessibility, and trained teams to check their own releases. Production UI defects fell by roughly half, the wait from design to development by about a third, and NPS rose about 20 points over several releases.</li>
+    <li><b><a href="https://adamhickey.com/case-study/sap-product-maturity.html">Led UX to make 40+ SAP apps feel like one product.</a></b> Ran the field research, wrote the shared standards for design and accessibility, and trained teams to check their own releases. Introduced in-app user feedback and a product-health scorecard each team ran; the satisfaction score (NPS) rose over several releases.</li>
     <li><b><a href="https://adamhickey.com/case-study/agentic-sto-approval.html">Designed human oversight for AI-generated SAP orders.</a></b> Designed the review step in Figma and worked with the product owner and developers to distinguish blocking errors from warnings an approver could resolve. Shipped.</li>
     <li>Led UX and visual design for complex B2B web applications and design systems for clients in logistics, manufacturing, healthcare, financial services, and the public sector, including compliance-sensitive work for a federal agency, a regional bank, and healthcare providers.</li>
     <li><b><a href="https://adamhickey.com/case-study/usda-operational-overhead.html">Cut grant analysis from 45–55 hours a request to just over 10.</a></b> Led the design of one USDA-backed platform in place of spreadsheets, with one record from application through analysis.</li>
@@ -458,7 +458,7 @@ const reading = String.raw`<!doctype html>
   <section class="work">
     <h2>Selected work</h2>
     <ul>
-      <li><b><a href="https://adamhickey.com/case-study/sap-product-maturity.html">Led UX to make 40+ SAP apps feel like one product.</a></b> Wrote the shared standards and trained teams to check their own releases. Production UI defects fell by roughly half.</li>
+      <li><b><a href="https://adamhickey.com/case-study/sap-product-maturity.html">Led UX to make 40+ SAP apps feel like one product.</a></b> Wrote the shared standards and trained teams to check their own releases. Teams began measuring user satisfaction.</li>
       <li><b><a href="https://adamhickey.com/case-study/agentic-sto-approval.html">Designed human oversight for AI-generated SAP orders.</a></b> Designed a review step that separates blocking errors from warnings an approver can resolve. Shipped.</li>
       <li><b><a href="https://adamhickey.com/case-study/usda-operational-overhead.html">Cut grant analysis from 45–55 hours a request to just over 10</a></b> with one USDA-backed platform in place of spreadsheets.</li>
       <li><b><a href="https://adamhickey.com/case-study/dispatch-complexity.html">Moved the map out of a fleet dispatch dashboard.</a></b> Sortable cards cut the time to assign every waiting order roughly 30%.</li>
