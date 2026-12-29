@@ -5,7 +5,8 @@
  *   node scripts/beginning-shots.mjs [passdown|workbench|agent-review|inks]
  *
  *   passdown-<a|b|c>   the sample handover product in its three designs, on
- *       one night: the first thing each shows under the header they share.
+ *       one night: the first thing each shows under the header they share,
+ *       with the words that matter left to read and the rest drawn as lines.
  *       At a phone's width, since the page sets the three side by side
  *   workbench-decision, workbench-brief  the Workbench's own two screens for
  *       recording a choice and handing it to a coding agent
@@ -42,15 +43,32 @@ async function open(page, hash) {
 }
 
 if (!only || only === 'passdown') {
-  /* From under the header to below B's Accept button. No one line falls
-   * between two pieces of text in all three, so the page fades the foot. */
+  /* From under the header to below B's Accept button; the page fades the
+   * foot. KEEP is what stays readable: everything else is the product's own
+   * text, in its own place, drawn as lines. */
   const FROM = 250, TO = 670;
+  const KEEP = ['Safety', 'Bypasses and inhibits', 'P-103 low-flow trip (FSL-103) is bypassed', 'From Owen Burke',
+    'P-103 has a noise I have not heard from it before', 'Accept the handover', 'Changed since your last shift'];
   await Promise.all([['a', 'checklist'], ['b', 'note'], ['c', 'changes']].map(async ([letter, alt]) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 3, reducedMotion: 'reduce' });
     const page = await context.newPage();
     await open(page, `view=scenarios&alt=${alt}&scenario=default&route=${HANDOVER}`);
     await page.addStyleTag({ content: '.wb-frame-box { width: 392px !important; height: 762px !important; }' });
     await page.waitForTimeout(500);
+    const app = page.frames().find((f) => f !== page.mainFrame());
+    await app.evaluate((keep) => {
+      const nodes = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) if (walk.currentNode.data.trim() && !walk.currentNode.parentElement.closest('script, style')) nodes.push(walk.currentNode);
+      const line = (text) => Object.assign(document.createElement('span'), { className: 'as-line', textContent: text });
+      for (const n of nodes) {
+        const t = n.data.trim(); if (/^\d+$/.test(t)) continue;
+        const k = keep.find((s) => t === s || (s.length > 24 && t.startsWith(s)));
+        if (k && t === k) continue;
+        n.replaceWith(...(k ? [k + ' ', line(t.slice(k.length).trim())] : [line(t)]));
+      }
+      for (const s of document.querySelectorAll('svg')) if (!keep.some((k) => s.parentElement.textContent.includes(k))) s.style.color = '#d0d0c8';
+      document.head.append(Object.assign(document.createElement('style'), { textContent: '.as-line { color: transparent !important; background: linear-gradient(transparent 34%, #d0d0c8 34% 66%, transparent 66%); }' }));
+    }, KEEP);
     const b = await page.locator('.wb-frame-box').first().boundingBox();
     await webp(await page.screenshot({ clip: { x: b.x + 1, y: b.y + 1 + FROM, width: 390, height: TO - FROM } }), `passdown-${letter}`);
     await context.close();
