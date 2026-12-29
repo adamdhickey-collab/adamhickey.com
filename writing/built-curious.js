@@ -152,11 +152,6 @@
     });
     /* every button found, even under another screen */
     places.forEach(function (q) { x.save(); x.setTransform(q[2]); x.globalAlpha = found; button(x, q[0], q[1], found, lay); x.restore(); });
-    /* a printer's marks, the ones the four inks meet on */
-    var m = settle(t, 0.84, 1), e = pad * 0.45;
-    if (m > 0) { x.globalAlpha = m; x.strokeStyle = C.ring; x.lineWidth = 1.25; [[e, e], [w - e, e], [e, h - e], [w - e, h - e]].forEach(function (c, k) {
-      var cx = c[0] + (k % 2 ? 1 : -1) * (1 - m) * 40, cy = c[1], a = Math.min(9, e * 0.7); x.beginPath(); x.moveTo(cx - a, cy); x.lineTo(cx + a, cy); x.moveTo(cx, cy - a); x.lineTo(cx, cy + a); x.moveTo(cx + a * 0.55, cy); x.arc(cx, cy, a * 0.55, 0, 7); x.stroke();
-    }); x.globalAlpha = 1; }
   }
   var type = 0;
   scenes.forEach(function (s) {
