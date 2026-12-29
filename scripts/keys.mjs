@@ -35,7 +35,9 @@
  * a card on its own series' landing, each series to its twelve, and the
  * hub to a door for each landing. The pages that are landings or guides
  * (the two indexes, the-shift.html, ux-training/sources.html) are not
- * articles.
+ * articles, and neither is the one feature, built-because-i-was-curious.html,
+ * since 2026-12-29: it belongs to no series, and its door on the hub is
+ * written by hand.
  */
 
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -60,7 +62,7 @@ const commit = () => {
 /* The series: where their lessons live, the landing that lists them, and
    the pages in that folder that are not lessons. */
 const SERIES = [
-  { name: 'The Shift', dir: DIR, rel: '', landing: 'the-shift.html', not: ['index.html', 'the-shift.html'], lessons: 12 },
+  { name: 'The Shift', dir: DIR, rel: '', landing: 'the-shift.html', not: ['index.html', 'the-shift.html', 'built-because-i-was-curious.html'], lessons: 12 },
   { name: 'UX Training', dir: resolve(DIR, 'ux-training'), rel: 'ux-training/', landing: 'index.html', not: ['index.html', 'sources.html'], lessons: 12 },
 ];
 const FORWARDS = (p) => /<meta http-equiv="refresh"/i.test(readFileSync(p, 'utf8'));
