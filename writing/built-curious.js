@@ -7,8 +7,8 @@
      swap, wipe  one picture a step, uncovered from below or from the left
      apps        one drawing of forty screens, redrawn at every point of the
                  scroll: one, then a crowd, then a grid
-   Lower down, a squeegee prints a hare in four passes, one ink each, left to
-   right and then right to left. On a phone nothing is held: each picture
+   Lower down, a squeegee prints a hare in four passes, one ink each, top to
+   bottom and then bottom to top. On a phone nothing is held: each picture
    moves as it passes through the window, and the hare prints itself once.
    The chapter bar's fill and its current link are position, not motion, so
    they run for everyone. */
@@ -171,8 +171,8 @@
   document.fonts.ready.then(function () { return document.fonts.load('600 14px Montserrat'); }).then(function () { type = 1; queue(); });
 
   /* ---- four inks ----
-     One pass an ink, out and back, as a printer pulls them: the first left to
-     right, the next right to left over it. The ink is there wherever the blade
+     One pass an ink, out and back, as a printer pulls them: the first top to
+     bottom, the next bottom to top over it. The ink is there wherever the blade
      has been. Between passes the blade rests in the margin while the next ink
      goes in front of it, and after the last it leaves the sheet. */
   var PASS = 0.19, TURN = 0.05, REST = 5, RUN = 4800; // a pass and a turn, as parts of the whole; the margin, in % of the sheet; ms on a phone
@@ -185,9 +185,9 @@
   function print(k, p) {
     var n = Math.min(3, Math.floor(p / (PASS + TURN))), t = clamp((p - n * (PASS + TURN)) / PASS);
     t = t * t * (3 - 2 * t);
-    var right = n % 2 === 0, turn = clamp((p - n * (PASS + TURN) - PASS) / TURN), at = mix(REST, 100 - REST, right ? t : 1 - t);
+    var down = n % 2 === 0, turn = clamp((p - n * (PASS + TURN) - PASS) / TURN), at = mix(REST, 100 - REST, down ? t : 1 - t);
     k.plates.forEach(function (pl, i) {
-      pl.style.clipPath = i < n || (i === n && t === 1) ? '' : i > n ? 'inset(0 100% 0 0)' : right ? 'inset(0 ' + (100 - at) + '% 0 0)' : 'inset(0 0 0 ' + at + '%)';
+      pl.style.clipPath = i < n || (i === n && t === 1) ? '' : i > n ? 'inset(0 0 100% 0)' : down ? 'inset(0 0 ' + (100 - at) + '% 0)' : 'inset(' + at + '% 0 0 0)';
     });
     /* The bead of ink in front of the blade is used up by the end of a pass. */
     var next = turn > 0.5 && n < 3 ? n + 1 : n;

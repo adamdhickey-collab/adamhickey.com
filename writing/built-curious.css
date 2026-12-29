@@ -59,7 +59,7 @@
   max-width: var(--col-wide);
 }
 .bc .bc-hero-more { margin-block: var(--space-lg); }
-.bc .bc-hero-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md) var(--space-xl); }
+.bc .bc-hero-act { display: flex; }
 /* The studio photograph is shown whole, always: no height, no object-fit. */
 .bc .bc-hero-photo { margin-top: var(--space-block); }
 /* 16 by 9, cropped from the left: the sign and the table are on the right. */
@@ -345,10 +345,10 @@
 .bc-plate.is-deep { color: #12172e; }
 /* Seen from above: the handle along the blade, and in front of the blade the
    ink it is pushing. */
-.bc-squeegee { position: absolute; top: 5.5%; bottom: 5.5%; left: calc(var(--at, 0) * 1%); width: 4.5%; margin-left: -2.25%; }
+.bc-squeegee { position: absolute; left: 5.5%; right: 5.5%; top: calc(var(--at, 0) * 1%); height: 4.5%; margin-top: -2.25%; }
 .bc-squeegee::before, .bc-squeegee::after { content: ''; position: absolute; inset: 0; border-radius: 6px; }
-.bc-squeegee::before { inset-block: 4%; border-radius: 999px; background: currentColor; translate: calc(var(--ahead, 1) * var(--bead, 1) * 60%) 0; }
-.bc-squeegee::after { background: linear-gradient(90deg, transparent 44%, var(--color-muted-gray) 44% 56%, transparent 56%), var(--color-charcoal); box-shadow: var(--shadow-card-raised); }
+.bc-squeegee::before { inset-inline: 4%; border-radius: 999px; background: currentColor; translate: 0 calc(var(--ahead, 1) * var(--bead, 1) * 60%); }
+.bc-squeegee::after { background: linear-gradient( transparent 44%, var(--color-muted-gray) 44% 56%, transparent 56%), var(--color-charcoal); box-shadow: var(--shadow-card-raised); }
 .bc-squeegee[hidden] { display: none; }
 .bc-prints { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
 @media (min-width: 64rem) {
