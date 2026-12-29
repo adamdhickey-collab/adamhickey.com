@@ -294,7 +294,7 @@
    on the frame that rounds it, so it runs around the corners too. */
 .bc-stage .bc-shot { box-shadow: none; }
 .bc-shot { position: relative; }
-:is(.bc-stage, .bc-scene--order) .bc-shot::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--edge, var(--rule-card)); border-radius: inherit; pointer-events: none; }
+:is(.bc-stage, .bc-scene--order, .bc-three) .bc-shot::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--edge, var(--rule-card)); border-radius: inherit; pointer-events: none; }
 .bc-shot :is(picture, img) { display: block; }
 
 /* ---------- which one would you keep ---------- */
@@ -368,6 +368,9 @@
 .bc-rule-split a:not(.bc-go) { color: var(--color-accent-text); font-weight: var(--weight-semibold); text-decoration: underline; text-underline-offset: 0.25em; }
 @media (hover: hover) and (pointer: fine) { .bc-rule-split a:hover { color: var(--color-accent-hover); } }
 .bc-answer p + p { margin-top: var(--space-md); }
+/* The chapter in one look: what fits goes in by itself, and what does not
+   is in a person's hand. It sits over the answer it draws. */
+.bc-rule-art { display: block; margin-bottom: var(--space-xl); }
 
 /* ---------- next ---------- */
 .bc .bc-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg) var(--space-2xl); margin-top: var(--space-3xl); }
