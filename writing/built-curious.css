@@ -23,16 +23,16 @@
    Eight roles, and nothing on the page is set outside them.
      Serif  --type-title       the page's name, once
             --type-section     a chapter's name
-            --type-subsection  a heading over a block inside a chapter
-            --type-lede        a dek, a lede, and the name of a step
+            --type-subsection  a step's name, and a heading over a block in a chapter
+            --type-lede        a dek, a lede, and a heading over a small list
      Sans   --text-lg          reading
             --text-base        links on their own line, labels, controls
             --text-sm          captions, tables, the chapter bar
             --text-xs          the kicker and tags
    Bold in a sentence is 600, as TYPOGRAPHY.md has it for every page. */
 .bc-head h2 { font-size: var(--type-section); line-height: var(--leading-heading); }
-.bc :is(.bc-demo, .bc-text, .bc-proj, .bc-inks) h3 { font-size: var(--type-subsection); line-height: var(--leading-heading); }
-.bc :is(.bc-step-text, .bc-model) h3,
+.bc :is(.bc-demo, .bc-text, .bc-proj, .bc-inks, .bc-step-text) h3 { font-size: var(--type-subsection); line-height: var(--leading-heading); }
+.bc .bc-model h3,
 .bc :is(.bc-dek, .bc-lede, .bc-answer-lead) { font-family: var(--font-serif); font-size: var(--type-lede); line-height: var(--leading-tight); }
 .bc :is(.bc-hero-more, .bc-text > p:not(.bc-cap), .bc-intro-words > p:not(.bc-lede), .bc-step-text p:not(.bc-years), .bc-demo > p, .bc-three p, .bc-answer-more) { font-size: var(--text-lg); line-height: var(--leading-reading); }
 .bc :is(.bc-years, .bc-proj-name, .bc-model b, .bc-model span) { font-size: var(--text-base); line-height: var(--leading-ui); }
@@ -152,7 +152,7 @@
 /* ---------- scenes: static first ---------- */
 .bc-steps { display: grid; gap: var(--space-block); }
 .bc-step { display: grid; gap: var(--space-xl); }
-.bc-step-text h3 + p { margin-top: var(--space-sm); }
+.bc-step-text h3 + p { margin-top: var(--space-md); }
 .bc-step-text .bc-years { margin-bottom: var(--space-xs); font-weight: var(--weight-semibold); color: var(--color-accent-text); }
 @media (min-width: 48rem) {
   .bc-scene:not(.is-pinned) .bc-step { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-4xl); align-items: center; }
