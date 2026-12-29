@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BLY8X4YCNK"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", "G-BLY8X4YCNK");
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Beginning Again: A Designer Who Builds What He Designs | Adam Hickey</title>
+  <meta name="description" content="A designer who used to code his own websites comes back to building with AI agents, and brings the questions thirteen years of enterprise software taught him: who is this for, what happens when it fails, and who decides." />
+
+  <link rel="canonical" href="https://adamhickey.com/writing/beginning-again.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://adamhickey.com/writing/beginning-again.html" />
+  <meta property="og:title" content="Beginning Again: A Designer Who Builds What He Designs | Adam Hickey" />
+  <meta property="og:description" content="A designer who used to code his own websites comes back to building with AI agents, and brings the questions thirteen years of enterprise software taught him: who is this for, what happens when it fails, and who decides." />
+  <meta property="og:image" content="https://adamhickey.com/img/og/beginning-again.jpg?v=2" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "@id": "https://adamhickey.com/writing/beginning-again.html#article",
+          "headline": "Beginning again",
+          "description": "A designer who used to code his own websites comes back to building with AI agents, and brings the questions thirteen years of enterprise software taught him: who is this for, what happens when it fails, and who decides.",
+          "url": "https://adamhickey.com/writing/beginning-again.html",
+          "mainEntityOfPage": "https://adamhickey.com/writing/beginning-again.html",
+          "image": "https://adamhickey.com/img/og/beginning-again.jpg?v=2",
+          "datePublished": "2026-12-29",
+          "dateModified": "2026-12-29",
+          "author": {
+            "@id": "https://adamhickey.com/#adam"
+          },
+          "publisher": {
+            "@id": "https://adamhickey.com/#adam"
+          },
+          "isPartOf": {
+            "@id": "https://adamhickey.com/#website"
+          },
+          "about": [
+            {
+              "@type": "Thing",
+              "name": "Product design"
+            },
+            {
+              "@type": "Thing",
+              "name": "AI coding agents"
+            },
+            {
+              "@type": "Thing",
+              "name": "Creative technology"
+            },
+            {
+              "@type": "Thing",
+              "name": "Design judgment"
+            }
+          ],
+          "inLanguage": "en"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "https://adamhickey.com/writing/beginning-again.html#breadcrumb",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://adamhickey.com/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Writing",
+              "item": "https://adamhickey.com/writing/index.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Beginning again",
+              "item": "https://adamhickey.com/writing/beginning-again.html"
+            }
+          ]
+        }
+      ]
+    }
+  </script>
+  <link rel="icon" href="../img/favicon-32.png?v=5" sizes="32x32" type="image/png" />
+  <link rel="icon" href="../img/icon-192.png?v=5" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=5" />
+  <meta name="color-scheme" content="light" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;1,400&family=Montserrat:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="../color.css?v=17" />
+  <link rel="stylesheet" href="../shell.css?v=7" />
+  <link rel="stylesheet" href="../type.css?v=9" />
+  <link rel="stylesheet" href="../style.css?v=20261214a" />
+  <link rel="stylesheet" href="../site-nav.css?v=20261030b" />
+  <link rel="stylesheet" href="built-curious.css?v=7" />
+  <script src="built-curious.js?v=5" defer></script>
+  <script src="../site-nav.js?v=20260906a" defer></script>
+  <!-- The header logo plays a one-shot reveal clip on load and fades out
+       over the static mark as it finishes. The class is set here, before
+       first paint, so the static mark never flashes ahead of the animation;
+       anything that stops the clip from running puts the static mark
+       straight back. The 1.2s deadline is the slow-fetch case: rather than
+       leave the header empty while the clip arrives, or pop it in half a
+       second late, this load simply keeps the static mark and skips the
+       animation. -->
+  <script>
+    (function () {
+      var el = document.documentElement;
+      try {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var probe = document.createElement('video');
+        if (!probe.canPlayType || !probe.canPlayType('video/mp4')) return;
+      } catch (e) { return; }
+      el.classList.add('logo-reveal');
+      document.addEventListener('DOMContentLoaded', function () {
+        var v = document.querySelector('.logo-video');
+        if (!v) { el.classList.remove('logo-reveal'); return; }
+        /* Hand the header back to the static mark, hard: the clip goes and
+           the mark is standing. This is the whole story for a clip that
+           never ran, and the last step of one that did. Removing the clip
+           rather than leaving it paused is what keeps the logo on screen: a
+           backgrounded page can have its paused video's decoded frame
+           dropped, and the element would come back empty. */
+        var done = false;
+        var finish = function () {
+          done = true;
+          el.classList.remove('logo-reveal', 'logo-playing', 'logo-settled');
+          try { v.pause(); } catch (e) {}
+        };
+        /* The soft landing. The mark has been painted under the clip since
+           its first frame, so this fades the clip out over it, then removes
+           it. It begins a tenth of a second before the clip ends, on the
+           last frames, which is where the clip has finished moving: the
+           letters are still sliding into place at 1.6s, and a fade that
+           started there would ghost two positions. Beginning just ahead of
+           the end also gets in front of the blank some browsers paint at
+           end of stream; ended is the fallback trigger. */
+        var LEAD = 0.1;
+        var settle = function () {
+          if (done || el.classList.contains('logo-settled')) return;
+          el.classList.add('logo-settled');
+          v.addEventListener('transitionend', finish);
+          setTimeout(finish, 400);
+        };
+        var armed = true;
+        var giveUp = function () { if (armed) { armed = false; finish(); } };
+        /* Once a frame is actually on screen the animation is committed and
+           the start deadline stops applying. The mark goes on under the clip
+           at the same moment; the clip is opaque and fills the same box, so
+           nothing visible changes, and a dropped frame from here on shows
+           the mark rather than a hole. requestVideoFrameCallback fires when
+           a frame has been presented, which is the guarantee that matters;
+           without it, playing plus a paint is the closest approximation. */
+        var onFrame = function (now, meta) {
+          if (done) return;
+          armed = false;
+          el.classList.add('logo-playing');
+          if (meta && v.duration && meta.mediaTime >= v.duration - LEAD) { settle(); return; }
+          if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(onFrame);
+        };
+        if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(onFrame);
+        else v.addEventListener('playing', function () { requestAnimationFrame(onFrame); });
+        v.addEventListener('error', giveUp);
+        v.addEventListener('ended', settle);
+        /* Backgrounded mid-clip the animation is already missed, so finish
+           rather than leave a half-played video holding the header. */
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) finish();
+        });
+        var p = v.play();
+        if (p && p.catch) p.catch(giveUp);
+        setTimeout(giveUp, 1200);
+        /* Backstop for a clip that starts and then stalls without ever
+           firing ended: the clip runs two seconds, so by three it is over
+           one way or another. */
+        setTimeout(finish, 3000);
+      });
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <nav class="site-nav" aria-label="Site">
+    <div class="nav-inner">
+      <a href="../index.html" class="logo-btn" aria-label="Adam Hickey, back to the homepage">
+        <span class="logo-mark">
+          <img src="../img/site/adam-logo.svg" alt="Adam Hickey" class="logo-img" width="408" height="131" />
+          <video class="logo-video" tabindex="-1" src="../img/site/logo-reveal.mp4?v=3"
+                 width="896" height="288" autoplay muted playsinline
+                 preload="auto" aria-hidden="true"></video>
+        </span>
+      </a>
+      <ul class="nav-links" id="nav-links" aria-label="Site sections">
+        <li><a href="../index.html#case-studies">Work</a></li>
+        <li><a href="../how-i-work.html">How I Work</a></li>
+        <li><a href="index.html" aria-current="true">Writing</a></li>
+        <li><a href="../lab/index.html">Lab</a></li>
+        <li><a href="../index.html#about">About</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+        <li class="nav-links-social"><a href="https://www.linkedin.com/in/adamdhickey/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="mailto:adam@adamhickey.com" class="icon-link" aria-label="Email Adam Hickey">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span class="icon-link-label">Email</span>
+        </a>
+        <a href="https://www.linkedin.com/in/adamdhickey/" target="_blank" rel="noopener noreferrer" class="icon-link nav-social" aria-label="Visit Adam Hickey's LinkedIn profile">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+          <span class="icon-link-label">LinkedIn</span>
+        </a>
+        <button type="button" class="icon-link nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open the site sections menu">
+          <svg class="nav-toggle-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          <svg class="nav-toggle-close" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <span class="icon-link-label">Menu</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main" class="bc">
+    <!-- BEGINNING AGAIN, since 2026-12-29, first called "Built because I was
+         curious", whose address forwards here: a feature, not a
+         lesson. It belongs to neither course, so keys.mjs lists it by name
+         and the hub opens it above them. Every claim about Adam's work comes
+         from the page it links to. built-curious.js pins the scenes from
+         64rem; without it, on a phone, or under reduced motion each step
+         carries its own picture and nothing is hidden. -->
+    <header class="bc-hero">
+      <div class="container">
+        <div>
+        <p class="case-kicker">Writing &middot; 8 min read</p>
+        <h1 class="case-title">Beginning again</h1>
+        <p class="bc-dek">I spent eight years building the websites I designed. Then I spent thirteen years learning how big teams make software. Now I&rsquo;m building again, and I ask different questions.</p>
+        <p class="bc-hero-more">I led UX across 40+ SAP apps. On another project, an AI agent drafted orders from email, and I designed the review screen. The first thing I asked the developers was what would happen if SAP refused an order.</p>
+        <p><a class="bc-go" href="#stopping">See what we shipped <span aria-hidden="true">&darr;</span></a></p>
+        </div>
+        <figure class="bc-hero-photo"><img src="../img/site/pixel-farm-building.webp?updatedAt=1769539306496" width="1800" height="851" alt="The Pixel Farm studio: a pool table under brass lamps, plants along a brick wall, and the studio&rsquo;s name painted on the brick." fetchpriority="high" decoding="async" /><figcaption>Pixel Farm, Minneapolis. Five of my eight studio years.</figcaption></figure>
+      </div>
+    </header>
+    <div class="bc-body">
+    <nav class="bc-toc" aria-label="Chapters">
+      <ol class="container"><li><a href="#making"><span class="bc-toc-n" aria-hidden="true">1</span><span class="bc-toc-t">Making</span></a></li><li><a href="#scale"><span class="bc-toc-n" aria-hidden="true">2</span><span class="bc-toc-t">Scale</span></a></li><li><a href="#again"><span class="bc-toc-n" aria-hidden="true">3</span><span class="bc-toc-t">Beginning again</span></a></li><li><a href="#stopping"><span class="bc-toc-n" aria-hidden="true">4</span><span class="bc-toc-t">AI approvals</span></a></li><li><a href="#choosing"><span class="bc-toc-n" aria-hidden="true">5</span><span class="bc-toc-t">Choosing</span></a></li><li><a href="#curiosity"><span class="bc-toc-n" aria-hidden="true">6</span><span class="bc-toc-t">Outside work</span></a></li><li><a href="#industry"><span class="bc-toc-n" aria-hidden="true">7</span><span class="bc-toc-t">Standards</span></a></li><li><a href="#next"><span class="bc-toc-n" aria-hidden="true">8</span><span class="bc-toc-t">Next</span></a></li></ol>
+    </nav>
+    <section class="bc-ch bc-white bc-intro" aria-label="Three periods of one career">
+      <div class="container">
+        <div class="bc-scene bc-scene--photo" data-scene="swap">
+          <ol class="bc-steps">
+          <li class="bc-step">
+            <div class="bc-step-text"><p class="bc-years">2005&ndash;2013</p><h3>Making things directly</h3><p>Eight years across three Minneapolis studios. <strong>Designing and building weren&rsquo;t separate jobs</strong>, so I did both.</p></div>
+            <div class="bc-frame"><figure class="bc-photo"><img src="../img/about/craft-team.webp?v=6" width="1800" height="1200" alt="A studio party: dozens of colleagues packed around a plant-filled courtyard, looking up at the camera." loading="lazy" decoding="async" /></figure></div>
+          </li>
+          <li class="bc-step">
+            <div class="bc-step-text"><p class="bc-years">2013&ndash;2026</p><h3>Learning how big software gets made</h3><p>Thirteen years at RBA, a consulting firm. I led design, and developers built from it. <strong>Most design problems turned out to be communication problems.</strong></p></div>
+            <div class="bc-frame"><figure class="bc-photo"><img src="../img/about/systems-talk.webp?v=6" width="1649" height="954" alt="A poster for a talk RBA sponsored in April 2025, with Adam Hickey listed as one of two speakers." loading="lazy" decoding="async" /></figure></div>
+          </li>
+          <li class="bc-step">
+            <div class="bc-step-text"><p class="bc-years">2026&ndash;now</p><h3>Beginning again</h3><p>AI coding tools write the code, and I make the decisions. I&rsquo;m not starting over. <strong>The thirteen years came with me.</strong></p></div>
+            <div class="bc-frame"><figure class="bc-photo"><img src="../img/about/independent.webp?v=6" width="1535" height="1025" alt="Adam and his partner lying in the grass in front of a flower bed, with Lucy, their black dog, between them." loading="lazy" decoding="async" /></figure></div>
+          </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="bc-ch bc-tea" id="making" aria-labelledby="making-title">
+      <div class="container">
+      <header class="bc-head">
+        <p class="bc-num" aria-hidden="true">1</p>
+        <h2 id="making-title">I used to build what I designed</h2>
+        <div class="bc-intro-words">
+          <p class="bc-lede">At three Minneapolis studios, the way to find out whether an idea worked was to make it.</p>
+          <p>A showroom for a boat maker, a beer finder for a brewery, an app for an all-night arts festival. Sometimes we just made really nice-looking buttons.</p>
+        </div>
+      </header>
+        <div class="bc-scene " data-scene="wipe">
+          <ol class="bc-steps">
+          <li class="bc-step">
+            <div class="bc-step-text"><h3>Draw it</h3><p>A boat buyer wants to see the boat. So one large photograph leads.</p></div>
+            <div class="bc-frame"><img class="bc-sketch" src="../img/site/lund-boats-sketch.webp" width="1672" height="941" alt="A pen sketch of the same website: a man fishing from a boat fills the page, with three boxes under it and two tablets beside it." loading="lazy" decoding="async" /></div>
+          </li>
+          <li class="bc-step">
+            <div class="bc-step-text"><h3>Write it</h3><p>Code asks what a drawing can skip. How long can a headline run? What happens on a smaller screen? What if somebody wants red?</p></div>
+            <div class="bc-frame"><div class="bc-code" aria-hidden="true"><pre>&lt;section class="hero"&gt;
+  &lt;img src="fury-xl.jpg" alt="The 1625 Fury XL"&gt;
+  &lt;h1&gt;The New 1625 Fury XL&lt;/h1&gt;
+  &lt;a href="/boats/fury-xl"&gt;Learn more&lt;/a&gt;
+&lt;/section&gt;
+
+&lt;ul class="hull-colors"&gt;
+  &lt;li&gt;Arctic White&lt;/li&gt;
+  &lt;li&gt;Black&lt;/li&gt;
+  &lt;li class="is-on"&gt;Cobalt Blue&lt;/li&gt;
+  &lt;li&gt;Majestic Red&lt;/li&gt;
+&lt;/ul&gt;</pre></div></div>
+          </li>
+          <li class="bc-step">
+            <div class="bc-step-text"><h3>Use it</h3><p>Then it&rsquo;s a website, and <strong>a stranger can build their own boat on it</strong>. That&rsquo;s the part I missed later.</p></div>
+            <div class="bc-frame"><figure class="bc-site"><img src="../img/site/lund-boats-website.webp" width="1802" height="1012" alt="The Lund Boats website: a wide photograph of a man standing in a fishing boat on a calm lake, and two tablets, one showing the boat builder with a row of hull colors." loading="lazy" decoding="async" /></figure></div>
+          </li>
+          </ol>
+        </div>
+        <p class="bc-cap bc-cap--held">Lund Boats, made at Pixel Farm. The website is real. The sketch and code are redrawn. <a class="bc-go" href="../case-study/hybrid-designer.html">See the studio years <span aria-hidden="true">&rarr;</span></a></p>
+      </div>
+    </section>
+
+    <section class="bc-ch bc-white" id="scale" aria-labelledby="scale-title">
+      <div class="container">
+      <header class="bc-head">
+        <p class="bc-num" aria-hidden="true">2</p>
+        <h2 id="scale-title">Then the problems got bigger</h2>
+        <div class="bc-intro-words">
+          <p class="bc-lede">Making one screen look good is hard. Making 40 apps agree is harder.</p>
+        </div>
+      </header>
+        <div class="bc-scene bc-scene--apps" data-scene="apps">
+          <ol class="bc-steps">
+          <li class="bc-step">
+            <div class="bc-step-text"><h3>Forty apps, forty habits</h3><p>Each app had its own team, its own layout, and its own idea of a button. Someone in the field might open four before lunch.</p></div>
+            <div class="bc-frame"><div class="bc-apps" aria-hidden="true" data-step="0"><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i></div></div>
+          </li>
+          <li class="bc-step">
+            <div class="bc-step-text"><h3>Look before drawing</h3><p>I sat with people through their workday, then audited the apps. Forms kept asking for what the system already knew.</p></div>
+            <div class="bc-frame"><div class="bc-apps" aria-hidden="true" data-step="1"><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i></div></div>
+          </li>
+          <li class="bc-step">
+            <div class="bc-step-text"><h3>Agree on the parts</h3><p>One design system, one accessibility standard, and a check in every release. The apps stopped feeling like strangers.</p></div>
+            <div class="bc-frame"><div class="bc-apps" aria-hidden="true" data-step="2"><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i><i><b></b><s></s><u></u></i></div></div>
+          </li>
+          </ol>
+        </div>
+        <p class="bc-cap bc-cap--held">A drawing, not the real screens. The company had more than 40.</p>
+        <div class="bc-text">
+          <p>One product owner had run his app for ten years. His first question to me was fair: &ldquo;Who are you, and what is this based on?&rdquo;</p>
+          <p>So we went through his app&rsquo;s audit, screen by screen. I did the same with the other owners. After most of those meetings, <strong>the next call didn&rsquo;t need me</strong>.</p>
+          <p>Teams scored their own releases. A failed check could hold one up, so they pushed back. They could skip one, but they had to ask. A skipped check became somebody&rsquo;s decision.</p>
+          <p>Developers built the components, and product owners decided what shipped. My job was a standard they could use without me.</p>
+        </div>
+        <p class="bc-cap"><a class="bc-go" href="../case-study/sap-product-maturity.html">Read the SAP case study <span aria-hidden="true">&rarr;</span></a></p>
+      </div>
+    </section>
+
+    <section class="bc-ch bc-warm" id="again" aria-labelledby="again-title">
+      <div class="container">
+      <header class="bc-head">
+        <p class="bc-num" aria-hidden="true">3</p>
+        <h2 id="again-title">Beginning again, in a hallway</h2>
+        <div class="bc-intro-words">
+          <p class="bc-lede">I can build an idea while it&rsquo;s still a question. The questions are what&rsquo;s different this time.</p>
+        </div>
+      </header>
+        <div class="bc-split">
+          <div class="bc-text">
+            <p>Lucy Learns is a dog-training app for my household. I built voice commands into it, because practice leaves you with a leash in one hand. I said &ldquo;next step&rdquo; in the hallway, and <strong>Lucy heard a command meant for her</strong>.</p>
+            <p>No sketch would have told me that. The voice commands came out.</p>
+            <p>Claude Code and Cursor write the code. I decide what stays. A prototype still needs engineers before it&rsquo;s a product, for real data, permissions, and security.</p>
+            <p><a class="bc-go" href="../case-study/lucy-learns.html">How I built Lucy Learns <span aria-hidden="true">&rarr;</span></a></p>
+          </div>
+          <figure class="bc-side"><img src="../img/lucy/try-01-voice.webp?v=4" width="720" height="480" alt="Drawing: a woman in a green jacket talks to her phone in a hallway, and a black dog on a leash looks up at her." loading="lazy" decoding="async" /><figcaption>Lucy heard every command as hers.</figcaption></figure>
+        </div>
+        <figure class="bc-models" data-build>
+          <div class="bc-model "><h3>The way I used to work</h3><p>Real use comes last.</p><ol><li>Sketch</li><li>Figma prototype</li><li>Handoff</li><li>Build</li><li class="is-learn">Real use</li></ol></div>
+          <div class="bc-model is-loop"><h3>The way I can work now</h3><p>Real use comes early.</p><ol><li>Sketch</li><li>Working version</li><li class="is-learn">Real use</li><li>Change it</li><li>Build</li></ol></div>
+          <figcaption>Sketches and Figma prototypes get early feedback too. They just can&rsquo;t go to the hallway.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="bc-ch bc-charcoal" id="stopping" aria-labelledby="stopping-title">
+      <div class="container">
+      <header class="bc-head">
+        <p class="bc-num" aria-hidden="true">4</p>
+        <h2 id="stopping-title">What happens when it&rsquo;s wrong?</h2>
+        <div class="bc-intro-words">
+          <p class="bc-lede">At home, I could take the voice commands out. On a supply chain team, the harder question was what the software should let someone do.</p>
+          <p>This is that review screen, for a global food and agriculture company. Nothing the agent drafts is created in SAP until a person approves it.</p>
+        </div>
+      </header>
+        <div class="bc-text">
+          <p>So what happens when SAP says no? The agent signs in with one shared account. A few failed attempts lock it, and every sender&rsquo;s orders stop until IT unlocks it. It had happened before.</p>
+          <p>So <strong>a person has to see trouble before SAP does</strong>. But not every warning should stop an order.</p>
+        </div>
+        <ol class="bc-rules">
+          <li><h3>Stop</h3><div><p>This plant doesn&rsquo;t exist in SAP, so the order would fail there. Approve is off.</p></div><img src="../img/sto/blocked.webp" width="1120" height="569" alt="An order line flagged Validation failed, with the Approve button turned off." loading="lazy" decoding="async" /></li>
+          <li><h3>Ask</h3><div><p>The agent wasn&rsquo;t sure of a quantity, so the approver checks the original email. Blocking it sounds safer, but with no line editing, a correct order could only be rejected and sent again.</p><p>I questioned leaving Approve on. The product owner decided it should stay, and I designed the confirm step to count the lines still flagged.</p></div><img src="../img/sto/allowed.webp" width="1120" height="569" alt="An order line flagged Low confidence, with the Approve button still available." loading="lazy" decoding="async" /></li>
+          <li><h3>Show the math</h3><div><p>Two lines ordered the same product. The system adds them up, marks the total Merged, and keeps both underneath.</p></div><table class="bc-merged"><caption>Rows redrawn from the review screen</caption><thead><tr><th scope="col">Product code</th><th scope="col">Qty</th><th scope="col">Flag</th></tr></thead><tbody><tr><td>1000482</td><td>3,200</td><td>Merged</td></tr><tr class="is-part"><td>1000482</td><td>1,200</td><td>High confidence</td></tr><tr class="is-part"><td>1000482</td><td>2,000</td><td>Low confidence</td></tr></tbody></table></li>
+        </ol>
+        <div class="bc-text">
+          <p>The client&rsquo;s developers built the app, and it has shipped. Its effect hasn&rsquo;t been measured yet.</p>
+          <p><a class="bc-go" href="../case-study/agentic-sto-approval.html">Read the order approval case study <span aria-hidden="true">&rarr;</span></a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bc-ch bc-white" id="choosing" aria-labelledby="choosing-title">
+      <div class="container">
+      <header class="bc-head">
+        <p class="bc-num" aria-hidden="true">5</p>
+        <h2 id="choosing-title">Building got easier. Choosing got harder.</h2>
+        <div class="bc-intro-words">
+          <p class="bc-lede">When three versions cost the same as one, somebody has to know which one to keep.</p>
+          <p>Design Workbench, my experiment in that step, runs working versions side by side. The sample is a made-up handover between shifts in a plant control room.</p>
+        </div>
+      </header>
+        <section class="bc-demo" aria-labelledby="demo-title">
+          <h3 id="demo-title">Which one would you keep?</h3>
+          <p>A pump is making a noise no instrument shows, and its safety trip is bypassed. The next person has to <strong>connect those two facts before signing off</strong>. Pick a design, then change the night.</p>
+          <div class="bc-try">
+            <div class="bc-try-set">
+              <fieldset class="bc-opts"><legend>The design, and what you meet in order</legend>
+                <label class="bc-opt bc-pick"><input type="radio" name="design" id="design-a" value="a" /><span><strong>A, The checklist</strong><span class="bc-order"><span class="o-bypass">Bypass</span><span class="o-noise">Noise</span><span class="o-sign">Sign-off</span></span></span></label>
+                <label class="bc-opt bc-pick"><input type="radio" name="design" id="design-b" value="b" checked /><span><strong>B, The note</strong><span class="bc-order"><span class="o-noise">Noise</span><span class="o-sign">Sign-off</span><span class="o-bypass o-late">Bypass</span></span></span></label>
+                <label class="bc-opt bc-pick"><input type="radio" name="design" id="design-c" value="c" /><span><strong>C, What changed</strong><span class="bc-order"><span class="o-bypass">Bypass</span><span class="o-more when-inline when-away">19 more</span><span class="o-noise">Noise</span><span class="o-sign">Sign-off</span></span></span></label>
+              </fieldset>
+              <fieldset class="bc-opts bc-nights"><legend>The night</legend>
+                <label class="bc-opt"><input type="radio" name="night" id="night-full" value="full" checked /><span><strong>A full note</strong><span>The last operator wrote it all down</span></span></label>
+                <label class="bc-opt"><input type="radio" name="night" id="night-brief" value="brief" /><span><strong>Seven words</strong><span>The last operator was in a hurry</span></span></label>
+                <label class="bc-opt"><input type="radio" name="night" id="night-away" value="away" /><span><strong>Eleven days away</strong><span>The reader is back from time off</span></span></label>
+              </fieldset>
+            </div>
+            <div class="bc-try-see">
+              <div class="bc-shot"><picture data-s="a-full"><source media="(max-width: 47.98rem)" srcset="../img/writing/beginning/passdown-a-full-phone.webp?v=1" width="1170" height="1644" /><img src="../img/writing/beginning/passdown-a-full.webp?v=1" width="1600" height="1220" alt="Design A, the checklist: numbered fields in a fixed order. The bypass is in field 2. The noise is further down, out of sight." loading="lazy" decoding="async" /></picture><picture data-s="a-brief"><source media="(max-width: 47.98rem)" srcset="../img/writing/beginning/passdown-a-brief-phone.webp?v=1" width="1170" height="1644" /><img src="../img/writing/beginning/passdown-a-brief.webp?v=1" width="1600" height="1220" alt="Design A, the checklist: numbered fields in a fixed order. The bypass is in field 2. The noise is further down, out of sight." loading="lazy" decoding="async" /></picture><picture data-s="a-away"><source media="(max-width: 47.98rem)" srcset="../img/writing/beginning/passdown-a-away-phone.webp?v=1" width="1170" height="1644" /><img src="../img/writing/beginning/passdown-a-away.webp?v=1" width="1600" height="1220" alt="Design A, the checklist: numbered fields in a fixed order. The bypass is in field 2. The noise is further down, out of sight." loading="lazy" decoding="async" /></picture><picture data-s="b-full"><source media="(max-width: 47.98rem)" srcset="../img/writing/beginning/passdown-b-full-phone.webp?v=1" width="1170" height="1644" /><img src="../img/writing/beginning/passdown-b-full.webp?v=1" width="1600" height="1220" alt="Design B, the note: the operator&rsquo;s paragraph about the noise in P-103 leads, with Accept the handover right under it." loading="lazy" decoding="async" /></picture><picture data-s="b-brief"><source media="(max-width: 47.98rem)" srcset="../img/writing/beginning/passdown-b-brief-phone.webp?v=1" width="1170" height="1644" /><img src="../img/writing/beginning/passdown-b-brief.webp?v=1" width="1600" height="1220" alt="Design B, the note: the operator wrote only &ldquo;Quiet night. P-103 sounds a bit rough.&rdquo; Accept the handover is right under it." loading="lazy" decoding="async" /></picture><picture data-s="b-away"><source media="(max-width: 47.98rem)" srcset="../img/writing/beginning/passdown-b-away-phone.webp?v=1" width="1170" height="1644" /><img src="../img/writing/beginning/passdown-b-away.webp?v=1" width="1600" height="1220" alt="Design B, the note: the operator&rsquo;s paragraph about the noise in P-103 leads, with Accept the handover right under it." loading="lazy" decoding="async" /></picture><picture data-s="c-full"><source media="(max-width: 47.98rem)" srcset="../img/writing/beginning/passdown-c-full-phone.webp?v=1" width="1170" height="1644" /><img src="../img/writing/beginning/passdown-c-full.webp?v=1" width="1600" height="1220" alt="Design C, what changed: a list of 6 changes, starting with the bypass." loading="lazy" decoding="async" /></picture><picture data-s="c-brief"><source media="(max-width: 47.98rem)" srcset="../img/writing/beginning/passdown-c-brief-phone.webp?v=1" width="1170" height="1644" /><img src="../img/writing/beginning/passdown-c-brief.webp?v=1" width="1600" height="1220" alt="Design C, what changed: a list of 6 changes, starting with the bypass." loading="lazy" decoding="async" /></picture><picture data-s="c-away"><source media="(max-width: 47.98rem)" srcset="../img/writing/beginning/passdown-c-away-phone.webp?v=1" width="1170" height="1644" /><img src="../img/writing/beginning/passdown-c-away.webp?v=1" width="1600" height="1220" alt="Design C, what changed: a list of 20 changes, starting with the bypass." loading="lazy" decoding="async" /></picture></div>
+              <div class="bc-read" aria-live="polite">
+                <p class="when when-full"><strong>All three show both facts.</strong> B lets you sign before you&rsquo;ve seen both.</p>
+                <p class="when when-brief"><strong>The note shrank to seven words.</strong> B leans on whoever wrote it. A&rsquo;s fourteen fields don&rsquo;t.</p>
+                <p class="when when-away"><strong>Six changes became twenty.</strong> C is only short for someone who was here yesterday.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div class="bc-scene bc-scene--shot" data-scene="swap">
+          <ol class="bc-steps">
+          <li class="bc-step">
+            <div class="bc-step-text"><h3>What I&rsquo;d keep</h3><p>B&rsquo;s note, because a noise nobody measured has no field. A&rsquo;s fourteen fields under it, because some nights the note is seven words. The sign-off goes last.</p></div>
+            <div class="bc-frame"><div class="bc-shot"><picture><source media="(max-width: 47.98rem)" srcset="../img/writing/beginning/workbench-decision-phone.webp?v=1" width="1170" height="1644" /><img src="../img/writing/beginning/workbench-decision.webp?v=1" width="1920" height="1280" alt="Design Workbench with a decision written down: lead with the note, keep all fourteen fields, and keep the sign-off at the end, followed by why." loading="lazy" decoding="async" /></picture></div></div>
+          </li>
+          <li class="bc-step">
+            <div class="bc-step-text"><h3>What I&rsquo;d tell the agent</h3><p>What I chose and why, what I saw, and <strong>what must not change</strong>. I paste the brief into Claude Code myself.</p></div>
+            <div class="bc-frame"><div class="bc-shot"><picture><source media="(max-width: 47.98rem)" srcset="../img/writing/beginning/workbench-brief-phone.webp?v=1" width="1170" height="1644" /><img src="../img/writing/beginning/workbench-brief.webp?v=1" width="1920" height="1280" alt="Design Workbench&rsquo;s Agent panel, with the problem, the outcome, and the acceptance criteria filled in beside the design they describe." loading="lazy" decoding="async" /></picture></div></div>
+          </li>
+          </ol>
+        </div>
+        <div class="bc-text">
+          <p>Next, I&rsquo;d watch operators at a real shift change, and see whether they connect the two facts before signing.</p>
+          <p class="bc-cap">That hasn&rsquo;t happened. The data is made up, the judgment is mine, and no operator or other designer has tried the Workbench.</p>
+          <p class="bc-links"><a class="bc-go" href="../case-study/design-workbench.html">Read the case study <span aria-hidden="true">&rarr;</span></a><a class="bc-go" href="../lab/design-workbench/index.html" target="_blank" rel="noopener noreferrer">Open the Workbench <span aria-hidden="true">&rarr;</span><span class="visually-hidden"> (opens in a new tab)</span></a></p>
+        </div>
+        <div class="bc-after">
+          <div class="bc-text">
+            <h3>And when the agent comes back?</h3>
+            <p>The Workbench helps me choose before the build. Agent Review, a separate experiment, asks which changes need a person afterward.</p>
+            <p>In its made-up example, all six changes pass the automated checks. <strong>Three still wait</strong>, because each is somebody&rsquo;s decision.</p>
+            <p><a class="bc-go" href="../lab/agent-review.html">Read about Agent Review <span aria-hidden="true">&rarr;</span></a></p>
+          </div>
+          <div class="bc-shot"><picture><source media="(max-width: 47.98rem)" srcset="../img/writing/beginning/agent-review-phone.webp?v=1" width="1170" height="1644" /><img src="../img/writing/beginning/agent-review.webp?v=1" width="1800" height="1176" alt="Agent Review: the agent changed bulk archive, every check passed, and 0 of 3 decisions are dealt with." loading="lazy" decoding="async" /></picture></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bc-ch bc-warm" id="curiosity" aria-labelledby="curiosity-title">
+      <div class="container">
+      <header class="bc-head">
+        <p class="bc-num" aria-hidden="true">6</p>
+        <h2 id="curiosity-title">Things I make outside of work</h2>
+        <div class="bc-intro-words">
+          <p class="bc-lede">No client and no deadline. They still find ways to prove me wrong.</p>
+        </div>
+      </header>
+        <article class="bc-proj is-dcf">
+          <div class="bc-proj-media"><img src="../img/dcf/campaign.webp?v=5" width="2172" height="724" alt="Door County Found open on a laptop beside a vintage key tag, color swatches, and the line Found slowly, shared honestly." loading="lazy" decoding="async" /></div>
+          <div class="bc-proj-body"><div><p class="bc-proj-name">Door County Found</p><h3>Which places are worth the drive in February?</h3></div>
+          <div class="bc-text"><p>My sister Elizabeth had the idea for this guide, and she keeps it current.</p><p>Her phone photos were too big to upload. I sent instructions. They didn&rsquo;t help, so <strong>now the form shrinks the photos itself</strong>.</p><p><a class="bc-go" href="../case-study/door-county-found.html">How I built Door County Found <span aria-hidden="true">&rarr;</span></a></p></div></div>
+        </article>
+        <article class="bc-proj is-fauna">
+          <div class="bc-inks" data-inks>
+            <div class="bc-inks-hold">
+              <div class="bc-inks-words"><p class="bc-proj-name">Faunaform Studio</p><h3>An image model drew a bear. Is it a bear?</h3>
+              <div class="bc-text"><p>I approved one with five legs. The model drew it in about a minute, and <strong>it took me a day to notice</strong>.</p><p>These are Minnesota animals, to be printed by hand in four flat inks. I finish each drawing myself, and I count legs now. Nothing is printed yet.</p><p><a class="bc-go" href="../case-study/faunaform.html">How I&rsquo;m building Faunaform <span aria-hidden="true">&rarr;</span></a></p></div></div>
+              <div class="bc-sheet"><div class="bc-plate is-light"><img src="../img/faunaform/bear-ink-light.webp" width="1320" height="1320" alt="" loading="lazy" decoding="async" /><svg class="bc-marks" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M2 4h4M4 2v4M2.9 4a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0M2 96h4M4 94v4M2.9 96a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0M94 4h4M96 2v4M94.9 4a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0M94 96h4M96 94v4M94.9 96a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0" /></svg></div><div class="bc-plate is-sky"><img src="../img/faunaform/bear-ink-sky.webp" width="1320" height="1320" alt="" loading="lazy" decoding="async" /><svg class="bc-marks" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M2 4h4M4 2v4M2.9 4a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0M2 96h4M4 94v4M2.9 96a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0M94 4h4M96 2v4M94.9 4a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0M94 96h4M96 94v4M94.9 96a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0" /></svg></div><div class="bc-plate is-sun"><img src="../img/faunaform/bear-ink-sun.webp" width="1320" height="1320" alt="" loading="lazy" decoding="async" /><svg class="bc-marks" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M2 4h4M4 2v4M2.9 4a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0M2 96h4M4 94v4M2.9 96a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0M94 4h4M96 2v4M94.9 4a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0M94 96h4M96 94v4M94.9 96a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0" /></svg></div><div class="bc-plate is-deep"><img src="../img/faunaform/bear-ink-deep.webp" width="1320" height="1320" alt="The black bear print, made of four inks: light, sky, sun, and deep." loading="lazy" decoding="async" /><svg class="bc-marks" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M2 4h4M4 2v4M2.9 4a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0M2 96h4M4 94v4M2.9 96a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0M94 4h4M96 2v4M94.9 4a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0M94 96h4M96 94v4M94.9 96a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0" /></svg></div></div>
+            </div>
+          </div>
+          <div class="bc-prints"><img src="../img/faunaform/print-owl.webp?v=1" width="800" height="800" alt="Owl print, in four flat inks." loading="lazy" decoding="async" /><img src="../img/faunaform/print-loon.webp?v=1" width="800" height="800" alt="Loon print, in four flat inks." loading="lazy" decoding="async" /><img src="../img/faunaform/print-fox.webp?v=1" width="800" height="800" alt="Fox print, in four flat inks." loading="lazy" decoding="async" /></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="bc-ch bc-white" id="industry" aria-labelledby="industry-title">
+      <div class="container">
+      <header class="bc-head">
+        <p class="bc-num" aria-hidden="true">7</p>
+        <h2 id="industry-title">Who gets to break the rule?</h2>
+        <div class="bc-intro-words">
+          <p class="bc-lede">Those 40+ apps got checked at every release, and a team could still ask to skip one. How much of that could a tool do?</p>
+        </div>
+      </header>
+        <div class="bc-split bc-rule-split">
+          <div class="bc-text">
+            <p>Agencies are building tools like that. I didn&rsquo;t work on these two.</p>
+            <p>Doner&rsquo;s system for <a href="https://www.stagwellglobal.com/2025-doner-x-rush-street-gaming/" target="_blank" rel="noopener noreferrer">Rush Street Gaming<span class="visually-hidden"> (opens in a new tab)</span></a> checks each marketing request against brand standards and local rules, then routes it. Instrument&rsquo;s tools for <a href="https://www.instrument.com/work/electronic-arts" target="_blank" rel="noopener noreferrer">Electronic Arts<span class="visually-hidden"> (opens in a new tab)</span></a> include one that crops game art into the brand&rsquo;s shapes.</p>
+          </div>
+          <div class="bc-answer">
+            <p>I&rsquo;d let a tool apply anything with a right answer: contrast, sizes, the crop of a shape.</p>
+            <p class="bc-answer-more">I&rsquo;d never let it grant an exception. <strong>That goes to a person, with a reason.</strong> If the same reason keeps coming back, the rule is probably wrong.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bc-ch bc-tea" id="next" aria-labelledby="next-title">
+      <div class="container">
+      <header class="bc-head">
+        <p class="bc-num" aria-hidden="true">8</p>
+        <h2 id="next-title">What I&rsquo;d like to begin next</h2>
+        <div class="bc-intro-words">
+          <p class="bc-lede">Give me a team with a complicated workflow and two good ideas about how it should work.</p>
+          <p>I want to sit with the people doing the job, <strong>build both versions, and find out what we missed</strong>. Then I want to stay with the team long enough to get one of them out the door.</p>
+          <p class="bc-cta"><a class="btn btn-primary" href="../index.html#case-studies">See my work</a><a class="bc-go" href="mailto:adam@adamhickey.com">Email me <span aria-hidden="true">&rarr;</span></a></p>
+        </div>
+      </header>
+
+      </div>
+    </section>
+    </div>
+  </main>
+  <footer class="case-footer">
+    <div class="container case-narrow">
+      <a class="btn-back" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        Back to Writing
+      </a>
+    </div>
+  </footer>
+</body>
+</html>

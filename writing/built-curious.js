@@ -5,7 +5,11 @@
    the steps, and each picture arrives at the pace of the reader's own scroll,
    forward or back. Scrolling itself is never touched.
      swap, wipe  one picture a step, uncovered from below or from the left
-     morph       one drawing whose data-step the stylesheet redraws
+     apps        one drawing of forty screens, redrawn at every point of the
+                 scroll: one, then a crowd, then a grid
+   Lower down, the four inks of a print slide into register by the same
+   motion, settle(). On a phone nothing is held, and each picture moves as it
+   passes through the window.
    The chapter bar's fill and its current link are position, not motion, so
    they run for everyone. */
 (function () {
@@ -15,6 +19,7 @@
   var links = [].slice.call(document.querySelectorAll('.bc-toc a'));
   var chapters = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
   var queued = false;
+  var BARS = 140; // the site's nav and the chapter bar, which cover the top of the window
   function clamp(n) { return Math.max(0, Math.min(1, n)); }
   function read() {
     queued = false;
@@ -25,9 +30,11 @@
       links[i].style.setProperty('--read', clamp((line - r.top) / r.height).toFixed(3));
     });
     links.forEach(function (a, i) {
+      if (i <= now) a.dataset.read = ''; else delete a.dataset.read;
       if (i === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
     scenes.forEach(play);
+    loose();
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(read); } }
   window.addEventListener('scroll', queue, { passive: true });
@@ -38,31 +45,171 @@
   var scenes = [].slice.call(document.querySelectorAll('.bc-scene')).map(function (el) {
     var steps = [].slice.call(el.querySelectorAll('.bc-step'));
     return {
-      marks: steps.map(function (s) { return s.querySelector('.bc-frame').firstElementChild.dataset.step; }),
-      el: el, steps: steps, morph: el.dataset.scene === 'morph',
+      el: el, steps: steps, apps: el.dataset.scene === 'apps',
       words: steps.map(function (s) { return s.querySelector('.bc-step-text'); }),
       frames: steps.map(function (s) { return s.querySelector('.bc-frame'); })
     };
   });
 
+  /* ---- things that line up ----
+     Forty screens and four inks: each piece waits its turn, leaves slowly and
+     lands softly. One motion for both, because it is one idea. */
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function settle(t, from, to) {
+    var p = clamp((t - from) / (to - from));
+    return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  }
+  function mix(a, b, p) { return a + (b - a) * p; }
+  /* How far a picture that isn't held has come up the window: 0 as it enters,
+     1 when it is centered under the bars. */
+  function passed(el) {
+    var r = el.getBoundingClientRect(), h = window.innerHeight;
+    return clamp((h - r.top) / (h - Math.max(BARS, (h + BARS - r.height) / 2)));
+  }
+
+  /* ---- forty screens ---- */
+  var css = getComputedStyle(document.documentElement);
+  function ink(name) { return css.getPropertyValue(name).trim(); }
+  var C = { white: ink('--color-white'), warm: ink('--color-warm'), line: ink('--color-muted-light'), text: ink('--color-charcoal'), gray: ink('--color-muted-gray'), ring: ink('--color-accent-on-dark'), green: ink('--color-accent-text') };
+  var HEADS = [ink('--color-slate'), C.gray, ink('--color-caution'), C.green, ink('--color-caution-text')];
+  var TITLES = ['Request', 'Work order', 'Inventory', 'Site visit', 'Delivery', 'Approval', 'Inspection', 'Timesheet'];
+  var SAVES = ['Save', 'Submit', 'OK', 'Done', 'Update'];
+  /* Where a screen keeps its header, its contents, and its button, on a sheet
+     200 wide and tall high, the shape of a cell in the grid. The first is
+     where they all end up. */
+  function layouts(tall) { return [
+    { head: [0, 0, 200, 24], body: [14, 38, 172], act: [130, tall - 34, 56, 22] },
+    { head: [0, 0, 44, tall], body: [58, 16, 128], act: [58, tall - 34, 64, 22] },
+    { head: [0, tall - 24, 200, 24], body: [14, 14, 172], act: [14, tall - 56, 56, 22] },
+    { head: [0, 0, 200, 40], body: [14, 54, 172], act: [138, 9, 52, 22] },
+    { head: [156, 0, 44, tall], body: [14, 16, 128], act: [46, tall - 40, 64, 22] }
+  ]; }
+  var HERO = 19;
+  function odd(i, k) { var v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }
+  var tiles = [];
+  for (var n = 0; n < 40; n++) tiles.push({
+    i: n, lay: n === HERO ? 0 : 1 + Math.floor(odd(n, 1) * 4), head: HEADS[n === HERO ? 0 : Math.floor(odd(n, 2) * 5)], act: HEADS[n === HERO ? 4 : Math.floor(odd(n, 3) * 5)],
+    title: TITLES[n === HERO ? 0 : n % 8], save: SAVES[n === HERO ? 0 : Math.floor(odd(n, 4) * 5)], kind: n === HERO ? 0 : n % 3,
+    dx: odd(n, 5) - 0.5, dy: odd(n, 6) - 0.5, turn: (odd(n, 7) - 0.5) * 0.5, big: 0.8 + odd(n, 8) * 0.75, wait: odd(n, 9)
+  });
+  function box(x, a, b, p) { x.fillRect(mix(a[0], b[0], p), mix(a[1], b[1], p), mix(a[2], b[2], p), mix(a[3], b[3], p)); }
+  function twoInks(x, a, b, p, draw) { x.fillStyle = a; draw(); if (p > 0) { var g = x.globalAlpha; x.globalAlpha = g * p; x.fillStyle = b; draw(); x.globalAlpha = g; } }
+  function screen(x, t, one, found, tall, lay) {
+    var to = lay[0], from = lay[t.lay], full = x.globalAlpha;
+    x.globalAlpha = full * (1 - 0.72 * found);
+    x.fillStyle = C.white; x.fillRect(0, 0, 200, tall);
+    twoInks(x, t.head, C.green, one, function () { box(x, from.head, to.head, one); });
+    var bx = mix(from.body[0], to.body[0], one), by = mix(from.body[1], to.body[1], one), bw = mix(from.body[2], to.body[2], one);
+    x.fillStyle = C.text; x.font = '600 14px Montserrat, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'top'; x.fillText(t.title, bx, by);
+    for (var k = 0, rows = Math.floor((tall - 98) / 16); k < rows; k++) {
+      var y = by + 25 + k * 16;
+      if (t.kind === 1) { x.fillStyle = C.line; for (var q = 0; q < 3; q++) x.fillRect(bx + q * bw / 3, y, bw / 3 - 6, 11); }
+      else if (t.kind === 2) { x.fillStyle = C.line; x.fillRect(bx, y, bw * [0.9, 0.62, 0.76][k % 3], 11); }
+      else { x.fillStyle = C.gray; x.fillRect(bx, y + 3, bw * 0.28, 4); x.fillStyle = C.line; x.fillRect(bx + bw * 0.42, y, bw * 0.58, 10); }
+    }
+    x.globalAlpha = full;
+    button(x, t, one, 0, lay);
+  }
+  function button(x, t, one, found, lay) {
+    var full = x.globalAlpha, a = lay[t.lay].act, b = lay[0].act, r = [mix(a[0], b[0], one), mix(a[1], b[1], one), mix(a[2], b[2], one), mix(a[3], b[3], one)];
+    twoInks(x, t.act, C.text, one, function () { x.fillRect(r[0], r[1], r[2], r[3]); });
+    x.fillStyle = C.white; x.font = '600 11px Montserrat, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(one > 0.5 ? 'Save' : t.save, r[0] + r[2] / 2, r[1] + r[3] / 2 + 0.5);
+    if (found > 0) { x.strokeStyle = C.ring; x.lineWidth = 4; x.strokeRect(r[0] - 7, r[1] - 7, r[2] + 14, r[3] + 14); }
+  }
+  /* t is the reader's place: 0 at the first step, a half at the second, 1 at
+     the last. One screen, the crowd, every button found, then the grid. */
+  function drawApps(cv, t) {
+    var w = cv.clientWidth, h = cv.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
+    if (!w || !h) return;
+    t = Math.max(-0.2, Math.min(1, t));
+    var key = [w, h, d, t.toFixed(4), type].join();
+    if (cv.dataset.key === key) return;
+    cv.dataset.key = key;
+    if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    var x = cv.getContext('2d'), cols = w > h ? 8 : 5, rows = 40 / cols, pad = Math.min(w, h) * 0.07;
+    var cw = (w - 2 * pad) / cols, ch = (h - 2 * pad) / rows, gap = Math.min(cw, ch) * 0.1, unit = (cw - gap) / 200, tall = Math.max(120, Math.min(260, (ch - gap) / unit)), lay = layouts(tall);
+    x.setTransform(d, 0, 0, d, 0, 0);
+    x.fillStyle = C.text; x.fillRect(0, 0, w, h);
+    var places = [], found = settle(t, 0.4, 0.5) * (1 - settle(t, 0.58, 0.68));
+    tiles.slice().sort(function (a, b) { return (a.i === HERO) - (b.i === HERO); }).forEach(function (o) {
+      var hero = o.i === HERO, hx = pad + cw * (o.i % cols + 0.5), hy = pad + ch * (Math.floor(o.i / cols) + 0.5);
+      var one = settle(t, 0.56 + o.wait * 0.16, 0.8 + o.wait * 0.16);
+      /* loose in the crowd */
+      var lx = hx + o.dx * cw * 1.5, ly = hy + o.dy * ch * 1.5 + (0.3 - t) * (o.big - 1) * ch, ls = unit * 1.12 * o.big, lr = o.turn, px, py, ps, pr;
+      if (hero) {
+        var back = settle(t, 0.02, 0.32);
+        px = mix(w / 2, lx, back); py = mix(h / 2, ly, back); ps = mix(Math.min(w * 0.66 / 200, h * 0.72 / tall), unit * 1.5, back); pr = lr * back;
+      } else {
+        var come = settle(t, -0.04 + o.wait * 0.14, 0.2 + o.wait * 0.14), ax = hx - w / 2, ay = hy - h / 2, l = Math.hypot(ax, ay) || 1, far = Math.hypot(w, h) * 0.62;
+        px = mix(w / 2 + ax / l * far, lx, come); py = mix(h / 2 + ay / l * far, ly, come); ps = ls; pr = lr * (2 - come);
+      }
+      px = mix(px, hx, one); py = mix(py, hy, one); ps = mix(ps, unit, one); pr *= 1 - one;
+      x.save(); x.translate(px, py); x.rotate(pr); x.scale(ps, ps); x.translate(-100, -tall / 2);
+      if (one < 1) { x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 14 * d * (1 - one); x.shadowOffsetY = 4 * d * (1 - one); x.fillStyle = C.text; x.fillRect(0, 0, 200, tall); x.shadowColor = 'transparent'; }
+      if (found > 0) places.push([o, one, x.getTransform()]);
+      screen(x, o, one, found, tall, lay); x.restore();
+    });
+    /* every button found, even under another screen */
+    places.forEach(function (q) { x.save(); x.setTransform(q[2]); x.globalAlpha = found; button(x, q[0], q[1], found, lay); x.restore(); });
+    /* a printer's marks, the ones the four inks meet on */
+    var m = settle(t, 0.84, 1), e = pad * 0.45;
+    if (m > 0) { x.globalAlpha = m; x.strokeStyle = C.ring; x.lineWidth = 1.25; [[e, e], [w - e, e], [e, h - e], [w - e, h - e]].forEach(function (c, k) {
+      var cx = c[0] + (k % 2 ? 1 : -1) * (1 - m) * 40, cy = c[1], a = Math.min(9, e * 0.7); x.beginPath(); x.moveTo(cx - a, cy); x.lineTo(cx + a, cy); x.moveTo(cx, cy - a); x.lineTo(cx, cy + a); x.moveTo(cx + a * 0.55, cy); x.arc(cx, cy, a * 0.55, 0, 7); x.stroke();
+    }); x.globalAlpha = 1; }
+  }
+  var type = 0;
+  scenes.forEach(function (s) {
+    if (!s.apps) return;
+    s.draws = s.frames.map(function (f) {
+      var cv = document.createElement('canvas');
+      cv.className = 'bc-apps-draw'; cv.setAttribute('aria-hidden', 'true');
+      f.insertBefore(cv, f.firstChild);
+      return cv;
+    });
+  });
+  document.fonts.ready.then(function () { return document.fonts.load('600 14px Montserrat'); }).then(function () { type = 1; queue(); });
+
+  /* ---- four inks ---- */
+  var inks = [].slice.call(document.querySelectorAll('[data-inks]')).map(function (el) { return { el: el, sheet: el.querySelector('.bc-sheet'), plates: [].slice.call(el.querySelectorAll('.bc-plate')) }; });
+  function loose() {
+    var still = calm.matches;
+    scenes.forEach(function (s) {
+      if (!s.apps || s.stage) return;
+      s.draws.forEach(function (cv, i) { drawApps(cv, still ? [0.36, 0.52, 1][i] : mix([0, 0.36, 0.52][i], [0.36, 0.52, 1][i], passed(cv))); });
+    });
+    inks.forEach(function (k) {
+      var held = k.el.classList.contains('is-held'), r = k.el.getBoundingClientRect(), hold = k.sheet.getBoundingClientRect(), p;
+      if (still) p = 1;
+      else if (held) { var top = parseFloat(getComputedStyle(k.sheet.parentNode).top); p = clamp((top - r.top) / ((r.height - hold.height) * 0.82)); }
+      else p = passed(k.sheet);
+      k.plates.forEach(function (pl, i) { pl.style.setProperty('--off', (1 - settle(p, i * 0.15, 0.5 + i * 0.16)).toFixed(4)); });
+    });
+  }
+
   /* A step's picture starts to arrive as its words come in at the foot of the
      window and is whole a little before they reach the middle. */
   function play(s) {
     if (!s.stage) return;
-    var h = window.innerHeight, now = 0;
+    var h = window.innerHeight;
     s.words.forEach(function (w, i) {
       var r = w.getBoundingClientRect();
       var p = i === 0 ? 1 : clamp((h * 0.98 - (r.top + r.height / 2)) / (h * 0.36));
-      if (p > 0.5) now = i;
-      if (!s.morph) s.frames[i].style.setProperty('--in', p.toFixed(3));
+      if (!s.apps) s.frames[i].style.setProperty('--in', p.toFixed(3));
     });
-    if (s.morph) s.frames[0].firstElementChild.setAttribute('data-step', s.marks[now]);
+    /* The line beside the words runs from the first step's middle to the
+       last's, and the reader is where the middle of the window is. */
+    var mid = s.steps.map(function (li) { var r = li.getBoundingClientRect(); return r.top + r.height / 2; });
+    var at = (h + BARS) / 2;
+    s.el.style.setProperty('--seen', clamp((at - mid[0]) / (mid[mid.length - 1] - mid[0])).toFixed(3));
+    if (s.apps) drawApps(s.draws[0], (at - mid[0]) / (mid[mid.length - 1] - mid[0]));
+    s.steps.forEach(function (li, i) { if (i === 0 || mid[i] <= at + 1) li.dataset.seen = ''; else delete li.dataset.seen; });
   }
   function pin(s) {
     if (s.stage) return;
     s.stage = document.createElement('div');
     s.stage.className = 'bc-stage';
-    s.frames.forEach(function (f, i) { if (!s.morph || i === 0) s.stage.appendChild(f); });
+    s.frames.forEach(function (f, i) { if (!s.apps || i === 0) s.stage.appendChild(f); });
     s.el.appendChild(s.stage);
     s.el.classList.add('is-pinned');
     play(s);
@@ -74,13 +221,17 @@
       f.style.removeProperty('--in');
       s.steps[i].appendChild(f);
     });
-    if (s.morph) s.frames[0].firstElementChild.setAttribute('data-step', s.marks[0]);
     s.stage.remove();
     s.stage = null;
   }
-  function set() { scenes.forEach(fits.matches ? pin : unpin); read(); }
+  function set() {
+    scenes.forEach(fits.matches ? pin : unpin);
+    inks.forEach(function (k) { k.el.classList.toggle('is-held', fits.matches); });
+    read();
+  }
   set();
   fits.addEventListener('change', set);
+  calm.addEventListener('change', queue);
 
   /* Holding a scene makes the page taller, so an address with a chapter in it
      is found again once the page has its height. A reader who has already
