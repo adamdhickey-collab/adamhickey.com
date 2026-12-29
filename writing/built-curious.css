@@ -9,15 +9,34 @@
    ========================================================================== */
 .bc {
   --bc-bar: 3rem;
-  /* Words on the logo's edge, and a picture that ends on the page column's
-     right edge, never past it. --bc-room is what is left for the picture. */
+  /* Two edges for the whole page. Words start on the logo's line, in a column
+     --bc-words wide. A picture beside them starts one --bc-gap later and ends
+     on the page column's right edge, never past it: --bc-room is that width.
+     Every block with two columns uses these two, so nothing else lines up. */
   --bc-words: 22rem;
   --bc-gap: var(--space-4xl);
-}
-.bc-hero > .container, .bc-scene, .bc-cap--held, .bc-try, .bc-after {
   --bc-room: calc(var(--col-full) - var(--bc-words) - var(--bc-gap));
 }
-.bc strong { font-weight: var(--weight-bold); }
+@media (max-width: 79.98rem) { .bc { --bc-words: 18rem; --bc-gap: var(--space-3xl); } }
+
+/* ---------- type ----------
+   Eight roles, and nothing on the page is set outside them.
+     Serif  --type-title       the page's name, once
+            --type-section     a chapter's name
+            --type-subsection  a heading over a block inside a chapter
+            --type-lede        a dek, a lede, and the name of a step
+     Sans   --text-lg          reading
+            --text-base        links on their own line, labels, controls
+            --text-sm          captions, tables, the chapter bar
+            --text-xs          the kicker and tags
+   Bold in a sentence is 600, as TYPOGRAPHY.md has it for every page. */
+.bc-head h2 { font-size: var(--type-section); line-height: var(--leading-heading); }
+.bc :is(.bc-demo, .bc-text, .bc-proj, .bc-inks) h3 { font-size: var(--type-subsection); line-height: var(--leading-heading); }
+.bc :is(.bc-step-text, .bc-model) h3,
+.bc :is(.bc-dek, .bc-lede, .bc-answer-lead) { font-family: var(--font-serif); font-size: var(--type-lede); line-height: var(--leading-tight); }
+.bc :is(.bc-hero-more, .bc-text > p:not(.bc-cap), .bc-intro-words > p:not(.bc-lede), .bc-step-text p:not(.bc-years), .bc-demo > p, .bc-three p, .bc-answer-more) { font-size: var(--text-lg); line-height: var(--leading-reading); }
+.bc :is(.bc-years, .bc-proj-name, .bc-model b, .bc-model span) { font-size: var(--text-base); line-height: var(--leading-ui); }
+.bc :is(.bc-hero, .bc-text, .bc-links, .bc-cap:not(.bc-cap--held), .bc-cta) .bc-go { font-size: var(--text-base); line-height: var(--leading-ui); }
 .bc .container > * { max-width: none; }
 .bc p { max-width: var(--measure); }
 .bc h2, .bc h3 { margin: 0; }
@@ -34,17 +53,16 @@
 
 /* ---------- hero ---------- */
 .bc-hero { background: var(--color-warm); padding-block: calc(var(--nav-height) + var(--space-section)) var(--space-section); }
-.bc-hero .case-title { max-width: 12ch; }
 .bc .bc-dek {
-  max-width: max(var(--measure), calc(var(--col-full) * 2 / 3));
-  font-family: var(--font-serif); font-size: var(--type-lede); line-height: var(--leading-tight);
+  max-width: var(--col-wide);
 }
-.bc .bc-hero-more { margin-block: var(--space-lg); font-size: var(--text-lg); line-height: var(--leading-reading); }
+.bc .bc-hero-more { margin-block: var(--space-lg); }
 /* The studio photograph is shown whole, always: no height, no object-fit. */
 .bc .bc-hero-photo { margin-top: var(--space-block); }
 .bc-hero-photo img { display: block; }
-@media (min-width: 80rem) {
-  .bc-hero > .container { display: grid; grid-template-columns: var(--bc-words) var(--bc-room); column-gap: var(--bc-gap); align-items: center; --bc-words: 26rem; }
+@media (min-width: 64rem) {
+  /* Two equal halves, words and picture. */
+  .bc-hero > .container { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4xl); align-items: center; }
   .bc .bc-hero-photo { margin-top: 0; }
 }
 
@@ -77,7 +95,7 @@
 }
 .bc-toc a[data-read] .bc-toc-n { background: var(--color-accent-text); box-shadow: none; color: var(--color-white); }
 .bc-toc a[data-read] { color: var(--color-charcoal); }
-.bc-toc a[aria-current] { font-weight: var(--weight-bold); }
+.bc-toc a[aria-current] { font-weight: var(--weight-semibold); }
 .bc-toc a::before, .bc-toc a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--color-rule); }
 .bc-toc a::after { background: var(--color-accent-text); transform: scaleX(var(--read, 0)); transform-origin: left; }
 .bc-toc a:focus-visible { outline-offset: -4px; }
@@ -90,6 +108,10 @@
   .bc-toc a:not([aria-current]) .bc-toc-n { background: none; box-shadow: none; color: inherit; }
 }
 
+/* On a phone held sideways two bars are a third of the window, so this one
+   scrolls away. */
+@media (max-height: 30rem) { .bc-toc { position: relative; top: auto; } .bc .bc-ch { scroll-margin-top: 0; } }
+
 /* ---------- chapters ---------- */
 .bc-ch { padding-block: var(--space-section-lg); scroll-margin-top: var(--bc-bar); }
 .bc-white { background: var(--color-white); }
@@ -100,53 +122,46 @@
   --color-focus-ring: var(--color-accent-on-dark);
 }
 .bc-charcoal :is(h2, h3, h4, p, li) { color: var(--ink-on-dark); }
-.bc .bc-charcoal figcaption { color: var(--ink-on-dark-secondary); }
+.bc .bc-charcoal :is(figcaption, .bc-cap) { color: var(--ink-on-dark-secondary); }
 .bc-head { margin-bottom: var(--space-block); }
 /* The SAP case study's number: white on a solid sage circle. */
 .bc .bc-num {
   display: flex; align-items: center; justify-content: center;
   width: 2.5rem; height: 2.5rem; border-radius: 50%; margin-bottom: var(--space-lg);
   background: var(--color-accent-text); color: var(--color-white);
-  font-family: var(--font-sans); font-size: var(--text-xl); font-weight: var(--weight-medium); line-height: 1;
+  font-family: var(--font-sans); font-size: var(--text-lg); font-weight: var(--weight-semibold); line-height: 1;
 }
 .bc .bc-charcoal .bc-num { background: var(--color-accent-on-dark); color: var(--color-charcoal); }
-.bc-head h2 { font-size: var(--type-title); line-height: var(--leading-display); letter-spacing: var(--tracking-display); max-width: 18ch; }
-.bc p.bc-lede {
-  margin-top: var(--space-xl); max-width: max(var(--measure), calc(var(--col-full) * 2 / 3));
-  font-family: var(--font-serif); font-size: var(--type-subsection); line-height: var(--leading-tight);
-}
-.bc-text > p, .bc-intro-words > p:not(.bc-lede) { font-size: var(--text-lg); line-height: var(--leading-reading); }
-.bc-lede + p { margin-top: var(--space-xl); }
-/* A chapter opens across the page: its name on the logo's edge, what it says
-   beside it, on the same halves as .bc-split. */
-@media (min-width: 64rem) {
-  .bc-head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4xl); align-items: start; }
-  .bc-num { grid-column: 1 / -1; }
-  .bc .bc-head .bc-lede { margin-top: var(--space-xs); }
-}
-.bc-text > p + p { margin-top: var(--space-lg); }
-.bc-text > h3 { margin-bottom: var(--space-lg); font-size: var(--type-section); line-height: var(--leading-heading); }
-.bc-ch > .container > * + :is(.bc-text, .bc-scene, .bc-rules, .bc-models):not(.bc-head + *) { margin-top: var(--space-block); }
+.bc p.bc-lede { margin-top: var(--space-md); }
+.bc-lede + p { margin-top: var(--space-lg); }
+:is(.bc-text, .bc-intro-words) > p:not(.bc-lede) + p { margin-top: var(--space-lg); }
+.bc-text > h3 { margin-bottom: var(--space-lg); }
+.bc-ch > .container > * + :is(.bc-text, .bc-scene, .bc-models):not(.bc-head + *) { margin-top: var(--space-block); }
 .bc-go {
+  /* 44px to press, with the line left where it is. */
+  display: inline-block; padding-block: calc((2.75rem - 1lh) / 2); margin-block: calc((1lh - 2.75rem) / 2);
   font-weight: var(--weight-semibold); color: var(--color-accent-text);
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em;
 }
 @media (hover: hover) and (pointer: fine) { .bc-go:hover { color: var(--color-accent-hover); text-decoration-thickness: 2px; } }
+@media (min-width: 30rem) { .bc-go { white-space: nowrap; } }
 .bc-charcoal .bc-go { color: var(--color-accent-on-dark); }
 @media (hover: hover) and (pointer: fine) { .bc-charcoal .bc-go:hover { color: var(--ink-on-dark); } }
-.bc-links { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-2xl); }
+.bc-links { display: flex; flex-wrap: wrap; gap: var(--space-lg) var(--space-2xl); }
 
 /* ---------- scenes: static first ---------- */
 .bc-steps { display: grid; gap: var(--space-block); }
 .bc-step { display: grid; gap: var(--space-xl); }
-.bc-step-text h3 { font-size: var(--type-subsection); line-height: var(--leading-tight); }
-.bc-step-text h3 + p { margin-top: var(--space-md); }
-.bc-step-text p { font-size: var(--text-lg); line-height: var(--leading-reading); }
-.bc-step-text .bc-years { margin-bottom: var(--space-xs); font-size: var(--text-base); font-weight: var(--weight-semibold); line-height: var(--leading-ui); color: var(--color-accent-text); }
+.bc-step-text h3 + p { margin-top: var(--space-sm); }
+.bc-step-text .bc-years { margin-bottom: var(--space-xs); font-weight: var(--weight-semibold); color: var(--color-accent-text); }
 @media (min-width: 48rem) {
   .bc-scene:not(.is-pinned) .bc-step { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-4xl); align-items: center; }
   /* A held picture's caption starts on the picture's edge, not the words'. */
   .bc-scene:not(.is-pinned) + .bc-cap--held { margin-left: calc((100% - var(--space-4xl)) * 5 / 12 + var(--space-4xl)); }
+}
+@media (min-width: 64rem) {
+  .bc-scene:not(.is-pinned) .bc-step { grid-template-columns: var(--bc-words) minmax(0, 1fr); gap: var(--bc-gap); }
+  .bc-scene:not(.is-pinned) + .bc-cap--held { margin-left: calc(var(--bc-words) + var(--bc-gap)); }
 }
 /* Held. The picture is as wide as the room beside the words or as tall as
    the window under the bars, whichever comes first, and the stage is exactly
@@ -161,10 +176,9 @@
   display: grid; grid-template-columns: var(--bc-words) calc(var(--bc-h) * var(--bc-ratio)); gap: var(--bc-gap);
 }
 .bc-scene--apps.is-pinned { --bc-ratio: 1.3; }
+/* The boat pictures are wide, and none of the three is cropped. */
+.bc-scene--boat.is-pinned { --bc-ratio: 1.78; }
 .is-pinned + .bc-cap--held { margin-left: calc(var(--bc-words) + var(--bc-gap)); }
-@media (max-width: 79.98rem) {
-  .bc-scene.is-pinned, .bc-cap--held { --bc-words: 18rem; --bc-gap: var(--space-3xl); }
-}
 .is-pinned .bc-steps { position: relative; gap: 0; }
 /* The chapter bar's line, stood up: it runs between the words and the
    picture and fills from the first step to the last. --seen is the reader's
@@ -195,14 +209,20 @@
 .bc-stage .bc-photo { background: var(--color-slate); }
 [data-scene="swap"] .bc-stage .bc-frame { clip-path: inset(calc((1 - var(--in, 0)) * 100%) 0 0 0); }
 [data-scene="swap"] .bc-stage .bc-frame > * { translate: 0 calc((1 - var(--in, 0)) * 12%); }
+/* A real screen fades over the last one, in the frame they share. Cut across
+   the middle, two screens read as one broken one, so the fade is timed: it
+   always finishes, wherever the reader stops. */
+.is-pinned:is(.bc-scene--order, .bc-scene--shot) .bc-stage .bc-frame { clip-path: none; opacity: 0; transition: opacity var(--motion-enter) var(--ease); }
+.is-pinned:is(.bc-scene--order, .bc-scene--shot) .bc-stage .bc-frame[data-on] { opacity: 1; }
+.is-pinned:is(.bc-scene--order, .bc-scene--shot) .bc-stage .bc-frame > * { translate: none; }
 [data-scene="wipe"] .bc-stage .bc-frame { clip-path: inset(0 calc((1 - var(--in, 0)) * 100%) 0 0); }
 .bc-stage .bc-shot img { height: 100%; }
 
-/* sketch, code, site: one box, so the wipe lines up */
-.bc-sketch, .bc-code, .bc-site { width: 100%; aspect-ratio: 1802 / 1012; background: var(--color-white); box-shadow: var(--shadow-media); }
-.bc-sketch { object-fit: contain; }
+/* mood board, code, site: one box, so the wipe lines up */
+.bc-board, .bc-code, .bc-site { width: 100%; aspect-ratio: 1802 / 1012; background: var(--color-white); box-shadow: var(--shadow-media); }
+.bc-board { object-fit: cover; }
 .bc-code { background: var(--color-charcoal); overflow: hidden; display: grid; align-items: center; padding: var(--space-xl) clamp(var(--space-md), 5%, var(--space-4xl)); }
-.bc-code pre { margin: 0; font-family: var(--font-mono); font-size: var(--text-2xs); line-height: var(--leading-body); color: var(--ink-on-dark); }
+.bc-code pre { margin: 0; font-family: var(--font-mono); font-size: var(--text-xs); line-height: var(--leading-body); color: var(--ink-on-dark); }
 @media (max-width: 47.98rem) { .bc-code { aspect-ratio: auto; } .bc-code pre { white-space: pre-wrap; } }
 @media (min-width: 64rem) { .bc-code pre { font-size: var(--text-base); } }
 
@@ -243,145 +263,100 @@
 .bc-apps[data-step="2"] i:nth-child(n) { transition-delay: 0s; }
 
 /* ---------- two models ---------- */
-.bc-models { display: grid; gap: var(--space-3xl); }
-.bc-model h3 + p { margin-top: var(--space-2xs); }
-.bc-model ol { display: grid; margin-top: var(--space-xl); }
-.bc-model li { position: relative; padding: var(--space-sm) 0 var(--space-sm) var(--space-3xl); font-size: var(--text-base); line-height: var(--leading-ui); }
-.bc-model li::before { content: ""; position: absolute; left: 0; top: 1rem; width: 0.875rem; height: 0.875rem; border: 2px solid var(--color-accent-text); border-radius: 50%; background: var(--color-warm); }
-.bc-model li:not(:last-child)::after { content: ""; position: absolute; left: 0.375rem; top: 1.875rem; bottom: -1rem; width: 2px; background: var(--color-accent-text); }
-.bc-model li.is-learn { font-weight: var(--weight-semibold); }
-.bc-model li.is-learn::before { background: var(--color-accent-text); }
+/* Same five places in both rows, so the one solid block can be compared by
+   position. In the second row it starts where the first row leaves it, last,
+   and slides forward as the reader scrolls. --late is how far it still has to
+   go, 0 once it is there and 0 without the script. */
+.bc-models { --gap: var(--space-xs); display: grid; gap: var(--space-3xl); }
+.bc-model ol { display: grid; grid-auto-rows: 1fr; gap: var(--gap); margin-top: var(--space-lg); }
+.bc-model li { display: flex; flex-direction: column; justify-content: center; gap: var(--space-2xs); padding: var(--space-md) var(--space-lg); background: var(--color-white); box-shadow: 0 0 0 1px var(--rule-hairline); --step: calc(var(--late, 0) * (100% + var(--gap))); }
+.bc-model li.is-real { position: relative; z-index: 1; background: var(--color-accent-text); color: var(--color-white); }
+.is-now li.is-real { translate: 0 calc(2 * var(--step)); }
+.is-now li.is-real ~ li { translate: 0 calc(-1 * var(--step)); }
 @media (min-width: 64rem) {
   .bc-model ol { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .bc-model li { padding: var(--space-3xl) var(--space-sm) 0 0; font-family: var(--font-serif); font-size: var(--text-2xl); line-height: var(--leading-tight); }
-  .bc-model li.is-learn { font-weight: var(--weight-regular); }
-  .bc-model li::before { top: 0; }
-  .bc-model li:not(:last-child)::after { left: 0.875rem; right: 0; top: 0.375rem; bottom: auto; width: auto; height: 2px; }
+  .bc-model li { justify-content: flex-start; min-height: 7rem; }
+  .is-now li.is-real { translate: calc(2 * var(--step)) 0; }
+  .is-now li.is-real ~ li { translate: calc(-1 * var(--step)) 0; }
 }
 .bc-split { display: grid; gap: var(--space-3xl); margin-top: var(--space-block); }
-@media (min-width: 64rem) { .bc-split { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--space-4xl); align-items: center; } }
+@media (min-width: 64rem) { .bc-split { grid-template-columns: var(--bc-words) minmax(0, 1fr); gap: var(--bc-gap); align-items: center; } }
 
 /* ---------- a real screen ---------- */
 .bc-shot { overflow: hidden; border-radius: var(--radius-xl); background: var(--color-white); box-shadow: 0 0 0 1px var(--rule-card), var(--shadow-device); }
-.bc-stage .bc-shot { box-shadow: inset 0 0 0 1px var(--rule-card); }
+/* Held in a stage, or on the dark chapter, the edge is drawn over the picture,
+   on the frame that rounds it, so it runs around the corners too. */
+.bc-stage .bc-shot { box-shadow: none; }
+.bc-shot { position: relative; }
+:is(.bc-stage, .bc-scene--order) .bc-shot::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--edge, var(--rule-card)); border-radius: inherit; pointer-events: none; }
 .bc-shot :is(picture, img) { display: block; }
 
 /* ---------- which one would you keep ---------- */
 .bc-demo { margin-bottom: var(--space-section); }
-.bc-demo > h3 { font-size: var(--type-section); line-height: var(--leading-heading); }
-.bc-demo > h3 + p { margin-top: var(--space-md); font-size: var(--text-lg); line-height: var(--leading-reading); }
-.bc-try { display: grid; gap: var(--space-2xl); margin-top: var(--space-3xl); }
-.bc-try-set { display: grid; gap: var(--space-2xl); align-content: start; }
-.bc-opts { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: var(--space-xs); }
-.bc-opts legend { padding: 0; margin-bottom: var(--space-sm); font-size: var(--text-sm); font-weight: var(--weight-semibold); line-height: var(--leading-ui); }
-.bc-opt { display: flex; gap: var(--space-sm); align-items: flex-start; padding: var(--space-md); border: 1px solid var(--color-muted-gray); border-radius: 12px; cursor: pointer; transition: background-color var(--motion-state) var(--ease); }
-.bc-opt input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0.125rem 0 0; accent-color: var(--color-accent-text); }
-.bc-opt strong { font-weight: var(--weight-semibold); }
-.bc-nights .bc-opt { padding-block: var(--space-sm); }
-.bc-nights span span { display: block; font-size: var(--text-sm); line-height: var(--leading-ui); color: var(--color-muted-gray); }
-.bc-opt:has(input:checked) { background: var(--color-tea-light); border-color: var(--color-accent-text); box-shadow: inset 0 0 0 1px var(--color-accent-text); }
-.bc-opt:has(input:focus-visible) { outline: 2px solid var(--color-focus-ring); outline-offset: 3px; }
-.bc-opt input:focus-visible { outline: none; }
-@media (hover: hover) and (pointer: fine) { .bc-opt:hover { background: var(--color-tea-light); } }
-/* What a reader meets, first to last. A bypass after the sign-off is the one
-   a person could miss. */
-.bc-order { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin-top: var(--space-xs); }
-.bc-order > span { padding: var(--space-2xs) var(--space-xs); border-radius: 6px; font-size: var(--text-xs); font-weight: var(--weight-semibold); line-height: var(--leading-ui); }
-.bc-order .o-noise { background: var(--color-slate); color: var(--color-white); }
-.bc-order .o-bypass { background: var(--color-caution-light); color: var(--color-charcoal); }
-.bc-order .o-late { background: var(--color-white); box-shadow: inset 0 0 0 2px var(--color-caution); }
-.bc-order .o-sign { background: var(--color-charcoal); color: var(--ink-on-dark); }
-.bc-order .o-more { background: var(--color-white); box-shadow: inset 0 0 0 1px var(--color-muted-gray); color: var(--color-charcoal); }
-.bc-try .bc-shot picture { display: none; }
-.bc-demo:has(#design-a:checked):has(#night-full:checked) [data-s="a-full"],
-.bc-demo:has(#design-a:checked):has(#night-brief:checked) [data-s="a-brief"],
-.bc-demo:has(#design-a:checked):has(#night-away:checked) [data-s="a-away"],
-.bc-demo:has(#design-b:checked):has(#night-full:checked) [data-s="b-full"],
-.bc-demo:has(#design-b:checked):has(#night-brief:checked) [data-s="b-brief"],
-.bc-demo:has(#design-b:checked):has(#night-away:checked) [data-s="b-away"],
-.bc-demo:has(#design-c:checked):has(#night-full:checked) [data-s="c-full"],
-.bc-demo:has(#design-c:checked):has(#night-brief:checked) [data-s="c-brief"],
-.bc-demo:has(#design-c:checked):has(#night-away:checked) [data-s="c-away"] { display: block; }
-.bc-read { margin-top: var(--space-xl); }
-.bc-read p { font-size: var(--text-lg); line-height: var(--leading-reading); }
-.bc-demo :is(.when, .when-inline) { display: none; }
-.bc-demo:has(#night-full:checked) .when-full,
-.bc-demo:has(#night-brief:checked) .when-brief,
-.bc-demo:has(#night-away:checked) .when-away { display: block; }
+.bc-demo > h3 + p { margin-top: var(--space-md); }
+.bc .bc-three { display: grid; gap: var(--space-3xl); margin-top: var(--space-3xl); }
+.bc-three h4 { font-family: var(--font-serif); font-weight: var(--weight-regular); font-size: var(--type-lede); line-height: var(--leading-tight); }
+.bc-three .bc-shot { margin-block: var(--space-md); }
+/* The screen goes on; its foot fades instead of cutting a line in half. */
+.bc-three img { width: 100%; -webkit-mask-image: linear-gradient(#000 84%, transparent 99%); mask-image: linear-gradient(#000 84%, transparent 99%); }
+@media (min-width: 48rem) { .bc-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xl); } }
+@media (min-width: 64rem) { .bc-three { gap: var(--space-3xl); } }
 .bc-after { display: grid; gap: var(--space-3xl); padding-top: var(--space-section); }
-.bc-after .bc-text > h3 { font-size: var(--type-subsection); }
 @media (min-width: 64rem) {
-  .bc-try, .bc-after { grid-template-columns: var(--bc-words) minmax(0, 1fr); gap: var(--bc-gap); }
+  .bc-after { grid-template-columns: var(--bc-words) minmax(0, 1fr); gap: var(--bc-gap); }
   .bc-after { align-items: center; }
 }
-@media (min-width: 64rem) and (max-width: 79.98rem) { .bc-try, .bc-after { --bc-words: 20rem; --bc-gap: var(--space-2xl); } }
 
 /* ---------- where an agent stops ---------- */
-.bc-rules { display: grid; gap: var(--space-block); margin-bottom: var(--space-block); }
-.bc-rules h3 { margin: 0; font-family: var(--font-serif); font-weight: var(--weight-regular); font-size: var(--type-title); line-height: var(--leading-display); letter-spacing: var(--tracking-display); }
-.bc-rules li { display: grid; gap: var(--space-md); align-items: center; }
-.bc-rules p { font-size: var(--text-lg); line-height: var(--leading-reading); }
-.bc-rules p + p { margin-top: var(--space-md); }
-.bc-rules img { box-shadow: 0 0 0 1px var(--rule-on-dark-strong); }
-.bc-merged { width: 100%; border-collapse: collapse; color: var(--ink-on-dark); box-shadow: 0 0 0 1px var(--rule-on-dark-strong); }
-.bc-merged caption { caption-side: bottom; padding-top: var(--space-md); text-align: left; font-size: var(--text-sm); color: var(--ink-on-dark-secondary); }
-.bc-merged :is(th, td) { padding: var(--space-md) clamp(var(--space-xs), 2vw, var(--space-lg)); text-align: left; font-size: var(--text-sm); line-height: var(--leading-ui); }
-.bc-merged th { font-weight: var(--weight-regular); color: var(--ink-on-dark-secondary); }
-.bc-merged tbody tr:first-child td { font-weight: var(--weight-semibold); }
-.bc-merged tbody td { border-top: 1px solid var(--rule-on-dark-strong); }
-.bc-merged .is-part td { color: var(--ink-on-dark-secondary); }
-.bc-merged .is-part td:first-child { padding-left: var(--space-2xl); }
-@media (min-width: 64rem) {
-  .bc-rules li { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 1fr auto auto 1fr; column-gap: var(--space-4xl); }
-  .bc-rules h3 { grid-area: 2 / 1; }
-  .bc-rules div { grid-area: 3 / 1; }
-  .bc-rules li > :last-child { grid-area: 1 / 2 / -1 / 3; }
-}
+.bc-scene--order .bc-shot { --edge: var(--rule-on-dark-strong); background: var(--color-charcoal); box-shadow: none; }
 
 /* ---------- outside work: a picture across, a question, a story ---------- */
 .bc-proj { display: grid; gap: var(--space-2xl); }
-.bc-proj + .bc-proj { margin-top: calc(var(--space-section-lg) + var(--space-3xl)); }
+.bc-proj + .bc-proj { margin-top: var(--space-section-lg); }
 .bc-proj-name { font-weight: var(--weight-semibold); color: var(--color-accent-text); margin-bottom: var(--space-sm); }
 .bc-proj-body { row-gap: var(--space-xl); }
 @media (max-width: 63.98rem) { .bc-proj-body { display: grid; } }
-.bc-proj h3 { font-size: var(--type-title); line-height: var(--leading-display); letter-spacing: var(--tracking-display); max-width: 20ch; }
 /* Four inks, one sheet. Each plate is one ink of the real print and carries
-   its own marks at the corners. --off is how far it still has to slide, 0 when
-   it has landed, and 0 is also what a page without the script shows. The four colors
-   are the print's own inks, sampled from it, not the site's palette. */
+   its own marks at the corners; the script uncovers it behind the squeegee,
+   and without the script the print is finished. The inks are solid, so each
+   covers the one under it. The four colors are the print's own, from its
+   screen files, not the site's palette. */
 .is-fauna { row-gap: var(--space-4xl); }
 .bc-inks-hold { display: grid; gap: var(--space-2xl); }
-.bc .bc-inks h3 { font-size: var(--type-section); line-height: var(--leading-heading); }
-.bc-inks .bc-text { margin-top: var(--space-xl); }
+.bc-inks .bc-text { margin-top: var(--space-md); }
 .bc-sheet { position: relative; aspect-ratio: 1; overflow: clip; background: var(--color-white); box-shadow: 0 0 0 1px var(--rule-hairline), var(--shadow-device); }
-.bc-plate { position: absolute; inset: 0; mix-blend-mode: multiply; translate: calc(var(--off, 0) * var(--x)) calc(var(--off, 0) * var(--y)); rotate: calc(var(--off, 0) * var(--turn)); }
+.bc-plate { position: absolute; inset: 0; }
 .bc-plate img { position: absolute; inset: 9%; width: 82%; height: 82%; }
-.bc-marks { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 0.25; }
-.bc-plate.is-light { --x: -26%; --y: 9%; --turn: -7deg; color: #f1bb75; }
-.bc-plate.is-sky { --x: -9%; --y: -15%; --turn: 4deg; color: #7082b7; }
-.bc-plate.is-sun { --x: 17%; --y: -22%; --turn: 11deg; color: #e38135; }
-.bc-plate.is-deep { --x: 27%; --y: 13%; --turn: 6deg; color: #392837; }
+.bc-marks { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 0.15; opacity: 0.5; }
+.bc-plate.is-light { color: #b98aad; }
+.bc-plate.is-sky { color: #455284; }
+.bc-plate.is-sun { color: #f2c27a; }
+.bc-plate.is-deep { color: #12172e; }
+/* Seen from above: the handle along the blade, and in front of the blade the
+   ink it is pushing. */
+.bc-squeegee { position: absolute; top: 5.5%; bottom: 5.5%; left: calc(var(--at, 0) * 1%); width: 4.5%; margin-left: -2.25%; }
+.bc-squeegee::before, .bc-squeegee::after { content: ''; position: absolute; inset: 0; border-radius: 6px; }
+.bc-squeegee::before { inset-block: 4%; border-radius: 999px; background: currentColor; translate: calc(var(--ahead, 1) * var(--bead, 1) * 60%) 0; }
+.bc-squeegee::after { background: linear-gradient(90deg, transparent 44%, var(--color-muted-gray) 44% 56%, transparent 56%), var(--color-charcoal); box-shadow: var(--shadow-card-raised); }
+.bc-squeegee[hidden] { display: none; }
 .bc-prints { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
 @media (min-width: 64rem) {
-  .bc-inks { --bc-top: calc(var(--nav-height) + var(--bc-bar)); --bc-room: calc(var(--col-full) - var(--bc-words) - var(--space-3xl)); --bc-h: min(var(--bc-room), 100vh - var(--bc-top) - 2 * var(--space-xl)); }
-  .bc-inks-hold { grid-template-columns: minmax(0, 1fr) var(--bc-h); gap: var(--space-3xl); align-items: center; }
-  .bc-inks-words { max-width: 30rem; }
+  .bc-inks { --bc-top: calc(var(--nav-height) + var(--bc-bar)); --bc-h: min(var(--bc-room), 100vh - var(--bc-top) - 2 * var(--space-xl)); }
+  .bc-inks-hold { grid-template-columns: var(--bc-words) var(--bc-h); gap: var(--bc-gap); justify-content: space-between; align-items: center; }
   .bc-prints { gap: var(--space-2xl); }
-  /* Held for a window and a half, while the plates land. */
-  .bc-inks.is-held { height: calc(var(--bc-h) + 130vh); }
+  /* Held for two windows, half a window a pass. */
+  .bc-inks.is-held { height: calc(var(--bc-h) + 200vh); }
   .is-held .bc-inks-hold { position: sticky; top: calc(var(--bc-top) + (100vh - var(--bc-top) - var(--bc-h)) / 2); }
 }
 @media (min-width: 64rem) {
-  .bc-proj-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4xl); }
+  .bc-proj-body { display: grid; grid-template-columns: var(--bc-words) minmax(0, 1fr); column-gap: var(--bc-gap); }
 }
 
 /* ---------- the rule ---------- */
+.bc-split.bc-rule-split { align-items: start; }
 .bc-rule-split a:not(.bc-go) { color: var(--color-accent-text); font-weight: var(--weight-semibold); text-decoration: underline; text-underline-offset: 0.25em; }
 @media (hover: hover) and (pointer: fine) { .bc-rule-split a:hover { color: var(--color-accent-hover); } }
-.bc-answer { padding-top: var(--space-xl); border-top: 2px solid var(--color-accent-text); }
-.bc .bc-answer p:first-child { font-family: var(--font-serif); font-size: var(--type-subsection); line-height: var(--leading-tight); }
-.bc .bc-answer .bc-answer-more { font-family: var(--font-sans); font-size: var(--text-lg); line-height: var(--leading-reading); }
-.bc-answer p + p { margin-top: var(--space-lg); }
+.bc-answer p + p { margin-top: var(--space-md); }
 
 /* ---------- next ---------- */
 .bc .bc-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg) var(--space-2xl); margin-top: var(--space-3xl); }

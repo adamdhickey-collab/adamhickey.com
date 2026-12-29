@@ -93,13 +93,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 
 export const REACHABLE = {
-  /* The handover question on the feature (2026-12-29): two nights beside the
-     one the page opens on. The words that answer each are display: none
-     until their radio is checked. */
-  'writing/beginning-again.html': [
-    { name: 'the short note', press: ['#night-brief'] },
-    { name: 'eleven days away', press: ['#night-away'] },
-  ],
   /* The Agent Review write-up opens on a question since 2026-10-26: "Would
      you ship this?", three answers, and what each leads to. At rest the
      consequences and what happened are hidden until a press, so a check

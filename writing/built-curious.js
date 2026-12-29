@@ -7,9 +7,9 @@
      swap, wipe  one picture a step, uncovered from below or from the left
      apps        one drawing of forty screens, redrawn at every point of the
                  scroll: one, then a crowd, then a grid
-   Lower down, the four inks of a print slide into register by the same
-   motion, settle(). On a phone nothing is held, and each picture moves as it
-   passes through the window.
+   Lower down, a squeegee prints a hare in four passes, one ink each, left to
+   right and then right to left. On a phone nothing is held: each picture
+   moves as it passes through the window, and the hare prints itself once.
    The chapter bar's fill and its current link are position, not motion, so
    they run for everyone. */
 (function () {
@@ -52,8 +52,8 @@
   });
 
   /* ---- things that line up ----
-     Forty screens and four inks: each piece waits its turn, leaves slowly and
-     lands softly. One motion for both, because it is one idea. */
+     Forty screens, and real use in the then-and-now rows: each piece waits
+     its turn, leaves slowly and lands softly. */
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   function settle(t, from, to) {
     var p = clamp((t - from) / (to - from));
@@ -170,20 +170,59 @@
   });
   document.fonts.ready.then(function () { return document.fonts.load('600 14px Montserrat'); }).then(function () { type = 1; queue(); });
 
-  /* ---- four inks ---- */
-  var inks = [].slice.call(document.querySelectorAll('[data-inks]')).map(function (el) { return { el: el, sheet: el.querySelector('.bc-sheet'), plates: [].slice.call(el.querySelectorAll('.bc-plate')) }; });
+  /* ---- four inks ----
+     One pass an ink, out and back, as a printer pulls them: the first left to
+     right, the next right to left over it. The ink is there wherever the blade
+     has been. Between passes the blade rests in the margin while the next ink
+     goes in front of it, and after the last it leaves the sheet. */
+  var PASS = 0.19, TURN = 0.05, REST = 5, RUN = 4800; // a pass and a turn, as parts of the whole; the margin, in % of the sheet; ms on a phone
+  var inks = [].slice.call(document.querySelectorAll('[data-inks]')).map(function (el) {
+    var sheet = el.querySelector('.bc-sheet'), tool = document.createElement('div');
+    tool.className = 'bc-squeegee'; tool.setAttribute('aria-hidden', 'true');
+    sheet.appendChild(tool);
+    return { el: el, sheet: sheet, tool: tool, plates: [].slice.call(el.querySelectorAll('.bc-plate')) };
+  });
+  function print(k, p) {
+    var n = Math.min(3, Math.floor(p / (PASS + TURN))), t = clamp((p - n * (PASS + TURN)) / PASS);
+    t = t * t * (3 - 2 * t);
+    var right = n % 2 === 0, turn = clamp((p - n * (PASS + TURN) - PASS) / TURN), at = mix(REST, 100 - REST, right ? t : 1 - t);
+    k.plates.forEach(function (pl, i) {
+      pl.style.clipPath = i < n || (i === n && t === 1) ? '' : i > n ? 'inset(0 100% 0 0)' : right ? 'inset(0 ' + (100 - at) + '% 0 0)' : 'inset(0 0 0 ' + at + '%)';
+    });
+    /* The bead of ink in front of the blade is used up by the end of a pass. */
+    var next = turn > 0.5 && n < 3 ? n + 1 : n;
+    k.tool.style.setProperty('--at', at - (n === 3 ? turn * REST * 2.4 : 0));
+    k.tool.style.setProperty('--ahead', next % 2 === 0 ? 1 : -1);
+    k.tool.style.setProperty('--bead', next > n ? (turn - 0.5) * 2 : n === 0 && p < 0.02 ? 1 : 1 - 0.9 * t - 0.1 * clamp(turn * 2));
+    k.tool.style.color = getComputedStyle(k.plates[next]).color;
+    k.tool.hidden = p >= 1;
+  }
+  function run(k) {
+    if (k.began) return;
+    k.began = true;
+    requestAnimationFrame(function first(from) {
+      requestAnimationFrame(function step(now) {
+        if (k.el.classList.contains('is-held') || calm.matches) { k.began = false; queue(); return; }
+        k.done = clamp((now - from) / RUN);
+        print(k, k.done);
+        if (k.done < 1) requestAnimationFrame(step);
+      });
+    });
+  }
+  /* The then-and-now rows: real use moves up from last to third. */
+  var now = document.querySelector('.bc-model.is-now');
   function loose() {
     var still = calm.matches;
+    if (now) now.style.setProperty('--late', still ? 0 : (1 - settle(passed(now), 0.2, 0.75)).toFixed(4));
     scenes.forEach(function (s) {
       if (!s.apps || s.stage) return;
       s.draws.forEach(function (cv, i) { drawApps(cv, still ? [0.36, 0.52, 1][i] : mix([0, 0.36, 0.52][i], [0.36, 0.52, 1][i], passed(cv))); });
     });
     inks.forEach(function (k) {
-      var held = k.el.classList.contains('is-held'), r = k.el.getBoundingClientRect(), hold = k.sheet.getBoundingClientRect(), p;
-      if (still) p = 1;
-      else if (held) { var top = parseFloat(getComputedStyle(k.sheet.parentNode).top); p = clamp((top - r.top) / ((r.height - hold.height) * 0.82)); }
-      else p = passed(k.sheet);
-      k.plates.forEach(function (pl, i) { pl.style.setProperty('--off', (1 - settle(p, i * 0.15, 0.5 + i * 0.16)).toFixed(4)); });
+      var r = k.el.getBoundingClientRect(), hold = k.sheet.getBoundingClientRect();
+      if (still) print(k, 1);
+      else if (k.el.classList.contains('is-held')) print(k, clamp((parseFloat(getComputedStyle(k.sheet.parentNode).top) - r.top) / ((r.height - hold.height) * 0.88)));
+      else if (!k.began) { print(k, 0); if (hold.top + hold.height * 0.6 < window.innerHeight) run(k); }
     });
   }
 
@@ -196,6 +235,7 @@
       var r = w.getBoundingClientRect();
       var p = i === 0 ? 1 : clamp((h * 0.98 - (r.top + r.height / 2)) / (h * 0.36));
       if (!s.apps) s.frames[i].style.setProperty('--in', p.toFixed(3));
+      s.frames[i].toggleAttribute('data-on', p >= 0.5);
     });
     /* The line beside the words runs from the first step's middle to the
        last's, and the reader is where the middle of the window is. */

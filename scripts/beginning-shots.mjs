@@ -2,17 +2,17 @@
 /* The product screens on writing/beginning-again.html. They are the real
  * applications, so a restyle in either is one run here.
  *
- *   node scripts/beginning-shots.mjs [passdown|workbench|agent-review]
+ *   node scripts/beginning-shots.mjs [passdown|workbench|agent-review|inks]
  *
- *   passdown-<a|b|c>-<full|brief|away>   the sample handover product in its
- *       three designs on three nights: what the next operator sees before
- *       scrolling. All nine are one size, at a window's width and a phone's
+ *   passdown-<a|b|c>   the sample handover product in its three designs, on
+ *       one night: the first thing each shows under the header they share.
+ *       At a phone's width, since the page sets the three side by side
  *   workbench-decision, workbench-brief  the Workbench's own two screens for
  *       recording a choice and handing it to a coding agent
  *   agent-review                         Agent Review's front door, from the
  *       deployed application
- *
- * The heights are where the fewest screens lose half a line of text.
+ *   inks                                 the hare's four ink layers, only
+ *       when asked for by name
  *
  * Bump ?v= on the pictures' addresses in the page after a retake. */
 import fs from 'node:fs';
@@ -42,50 +42,88 @@ async function open(page, hash) {
 }
 
 if (!only || only === 'passdown') {
-  const nights = [['full', 'default'], ['brief', 'brief'], ['away', 'away']];
-  for (const [suffix, width, height, scale] of [['', 800, 610, 2], ['-phone', 390, 548, 3]]) {
-    await Promise.all([['a', 'checklist'], ['b', 'note'], ['c', 'changes']].map(async ([letter, alt]) => {
-      const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: scale, reducedMotion: 'reduce' });
-      const page = await context.newPage();
-      for (const [night, scenario] of nights) {
-        await open(page, `view=scenarios&alt=${alt}&scenario=${scenario}&route=${HANDOVER}`);
-        await page.addStyleTag({ content: `.wb-frame-box { width: ${width + 2}px !important; height: ${height + 2}px !important; }` });
-        await page.waitForTimeout(500);
-        const b = await page.locator('.wb-frame-box').first().boundingBox();
-        await webp(await page.screenshot({ clip: { x: b.x + 1, y: b.y + 1, width, height } }), `passdown-${letter}-${night}${suffix}`);
-      }
-      await context.close();
-    }));
-  }
+  /* From under the header to below B's Accept button. No one line falls
+   * between two pieces of text in all three, so the page fades the foot. */
+  const FROM = 250, TO = 670;
+  await Promise.all([['a', 'checklist'], ['b', 'note'], ['c', 'changes']].map(async ([letter, alt]) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 3, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await open(page, `view=scenarios&alt=${alt}&scenario=default&route=${HANDOVER}`);
+    await page.addStyleTag({ content: '.wb-frame-box { width: 392px !important; height: 762px !important; }' });
+    await page.waitForTimeout(500);
+    const b = await page.locator('.wb-frame-box').first().boundingBox();
+    await webp(await page.screenshot({ clip: { x: b.x + 1, y: b.y + 1 + FROM, width: 390, height: TO - FROM } }), `passdown-${letter}`);
+    await context.close();
+  }));
 }
 
 if (!only || only === 'workbench') {
-  for (const [suffix, width, height, scale] of [['', 960, 640, 2], ['-phone', 390, 548, 3]]) {
-    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, reducedMotion: 'reduce' });
+  /* Whole fields and nothing cut: the decision and the brief, each opened to
+   * all it holds, in one size of frame. */
+  for (const [suffix, width, wide, height, scale, first, then] of [
+    ['', 960, 640, 440, 3, ['The decision', 'Why', 'Constraints'], ['The problem', 'The outcome you want', 'Acceptance criteria']],
+    ['-phone', 390, 390, 372, 3, ['The decision', 'Why'], ['The outcome you want', 'Acceptance criteria']]]) {
+    const context = await browser.newContext({ viewport: { width, height: 1200 }, deviceScaleFactor: scale, reducedMotion: 'reduce' });
     const page = await context.newPage();
     await open(page, 'view=journeys&alt=checklist');
+    await page.addStyleTag({ content: `.wb-inspector { width: ${wide}px !important; max-width: none !important; border: 0 !important; } .wb-inspector .wb-field { margin-inline: ${wide === 640 ? 16 : 0}px; }` });
     await page.locator('#wb-tour-btn').click();
     const next = async () => { await page.waitForTimeout(600); await page.locator('.wb-tour').getByRole('button', { name: 'Next' }).click(); await page.waitForTimeout(700); };
-    const bare = () => page.evaluate(() => { document.querySelector('.wb-tour').style.visibility = 'hidden'; document.querySelectorAll('[data-lit]').forEach((e) => e.removeAttribute('data-lit')); });
-    const back = () => page.evaluate(() => { document.querySelector('.wb-tour').style.visibility = ''; });
-    await next(); await next(); await next(); await bare();
-    /* A box opens on two lines; each is dragged open to all it holds. Then
-     * down to the decision and its reason, clear of the bar above them. */
-    const tall = () => page.locator('textarea').evaluateAll((els) => els.forEach((el) => { el.style.height = el.scrollHeight + 2 + 'px'; }));
-    await tall();
-    await page.locator('.wb-page .wb-field', { hasText: 'The decision' }).first().evaluate((el) => {
-      const box = el.closest('.wb-page'); box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - 20;
-    });
-    await page.waitForTimeout(300);
-    await webp(await page.screenshot(), `workbench-decision${suffix}`);
-    await back(); await next(); await bare(); await tall();
-    await page.locator('.wb-inspector .wb-field', { hasText: 'Short title' }).first().evaluate((el) => {
-      let box = el.parentElement; while (box.scrollHeight <= box.clientHeight + 4 || !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
-      box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - 20;
-    });
-    await page.waitForTimeout(300);
-    await webp(await page.screenshot(), `workbench-brief${suffix}`);
+    const seen = (how) => page.evaluate((v) => { document.querySelector('.wb-tour').style.visibility = v; document.querySelectorAll('[data-lit]').forEach((e) => e.removeAttribute('data-lit')); }, how);
+    async function fields(where, names, name) {
+      await seen('hidden');
+      const clip = await page.evaluate(([where, names, wide, height]) => {
+        const all = [...document.querySelectorAll(`${where} .wb-field`)];
+        const mine = names.map((n) => all.find((f) => f.textContent.trim().startsWith(n)));
+        all.forEach((f) => { if (!mine.includes(f)) f.style.visibility = 'hidden'; });
+        mine.forEach((f) => { const t = f.querySelector('textarea'); t.style.minHeight = 0; t.style.height = 0; t.style.height = t.scrollHeight + 2 + 'px'; });
+        mine[0].scrollIntoView({ block: 'center' });
+        const a = mine[0].getBoundingClientRect(), z = mine[mine.length - 1].getBoundingClientRect(), tall = z.bottom - a.top;
+        return { tall, x: a.left + a.width / 2 - wide / 2, y: a.top - (height - tall) / 2, width: wide, height };
+      }, [where, names, wide, height]);
+      console.log(`  fields ${Math.round(clip.tall)} tall in ${height}`);
+      await page.waitForTimeout(300);
+      await webp(await page.screenshot({ clip }), `${name}${suffix}`);
+      await seen('');
+    }
+    await next(); await next(); await next();
+    await fields('.wb-page', first, 'workbench-decision');
+    await next();
+    await fields('.wb-inspector', then, 'workbench-brief');
     await context.close();
+  }
+}
+
+if (only === 'inks') {
+  /* The hare's four ink layers, from the vector screen files in the sibling
+   * faunaform checkout (or the path given): the six-inch picture out of its
+   * eight-inch page, black turned into that ink, and the rest left clear. */
+  const FROM = `${process.argv[3] || '../faunaform'}/output/six/separations`, SIZE = 1760;
+  const INKS = { light: '#b98aad', sun: '#f2c27a', sky: '#455284', deep: '#12172e' }; // in print order
+  for (const [i, [ink, color]] of Object.entries(INKS).entries()) {
+    const svg = fs.readFileSync(`${FROM}/rabbit-${i + 1}-${ink}.svg`).toString('base64');
+    const url = await encoder.evaluate(async ([svg, color, S]) => {
+      const im = new Image(); im.src = 'data:image/svg+xml;base64,' + svg; await im.decode();
+      const c = Object.assign(document.createElement('canvas'), { width: S, height: S }), x = c.getContext('2d');
+      x.drawImage(im, -S / 6, -S / 6, S * 8 / 6, S * 8 / 6);
+      const d = x.getImageData(0, 0, S, S), rgb = [1, 3, 5].map((k) => parseInt(color.slice(k, k + 2), 16));
+      for (let p = 0; p < d.data.length; p += 4) { const a = 255 - d.data[p]; d.data[p] = rgb[0]; d.data[p + 1] = rgb[1]; d.data[p + 2] = rgb[2]; d.data[p + 3] = a; }
+      /* The tracing left a speck or two: any island under 80 pixels goes. */
+      const seen = new Uint8Array(S * S);
+      for (let q = 0; q < S * S; q++) {
+        if (seen[q] || !d.data[q * 4 + 3]) continue;
+        const isle = [q]; seen[q] = 1;
+        for (let k = 0; k < isle.length; k++) {
+          const m = isle[k], c = m % S;
+          for (const o of [c && m - 1, c < S - 1 && m + 1, m - S, m + S]) if (o && o > 0 && o < S * S && !seen[o] && d.data[o * 4 + 3]) { seen[o] = 1; isle.push(o); }
+        }
+        if (isle.length < 80) isle.forEach((m) => { d.data[m * 4 + 3] = 0; });
+      }
+      x.putImageData(d, 0, 0);
+      return c.toDataURL('image/webp', 1);
+    }, [svg, color, SIZE]);
+    fs.writeFileSync(`img/faunaform/hare-ink-${ink}.webp`, Buffer.from(url.split(',')[1], 'base64'));
+    console.log(ink, Math.round(fs.statSync(`img/faunaform/hare-ink-${ink}.webp`).size / 1024) + ' KB');
   }
 }
 
