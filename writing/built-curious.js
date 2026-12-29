@@ -34,7 +34,7 @@
       if (i === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
     scenes.forEach(play);
-    loose(); flow();
+    loose();
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(read); } }
   window.addEventListener('scroll', queue, { passive: true });
@@ -272,43 +272,6 @@
     });
   }
 
-  /* The app in the hallway: one step to the next as the drawing comes up the
-     window. A screen holds, Next is pressed, and the following one slides in. */
-  var flows = [].slice.call(document.querySelectorAll('[data-flow]')).map(function (el) { return { el: el, hold: el.closest('[data-hold]'), n: el.querySelectorAll('img').length - 1 }; });
-  function hold() {
-    flows.forEach(function (f) {
-      var tall = f.hold.firstElementChild.offsetHeight, room = window.innerHeight - BARS;
-      f.held = fits.matches && tall <= room;
-      f.hold.classList.toggle('is-held', f.held);
-      f.hold.style.setProperty('--tall', tall + 'px');
-      f.top = Math.round(BARS + (room - tall) / 2); f.over = window.innerHeight * 1.1;
-      f.hold.style.setProperty('--at', f.top + 'px');
-    });
-  }
-  window.addEventListener('resize', hold);
-  function step(f) {
-    var part = Math.min(f.n - 1, Math.floor(f.at)), into = f.at - part;
-    f.el.style.setProperty('--go', (part + (calm.matches ? Math.round(into) : settle(into, 0.45, 0.9))).toFixed(4));
-    f.el.style.setProperty('--press', calm.matches ? 0 : Math.min(settle(into, 0.2, 0.38), 1 - settle(into, 0.42, 0.6)).toFixed(3));
-  }
-  function flow() {
-    flows.forEach(function (f) {
-      var r = f.el.getBoundingClientRect(), mid = r.top + r.height / 2, from = window.innerHeight - r.height * 0.42;
-      f.goal = f.n * clamp(f.held ? (f.top - f.hold.getBoundingClientRect().top) / f.over * 1.08 : (from - mid) / (from - BARS - r.height * 0.38));
-      if (f.at === undefined || calm.matches) { f.at = f.goal; step(f); }
-      if (f.going || f.at === f.goal) return;
-      f.going = true;
-      requestAnimationFrame(function first(from) {
-        requestAnimationFrame(function next(now) {
-          f.at += (f.goal - f.at) * (1 - Math.exp((from - now) / 110)); from = now;
-          if (Math.abs(f.goal - f.at) < 0.002) f.at = f.goal;
-          step(f);
-          if (f.at === f.goal) f.going = false; else requestAnimationFrame(next);
-        });
-      });
-    });
-  }
-
   /* A step's picture starts to arrive as its words come in at the foot of the
      window and is whole a little before they reach the middle. */
   function play(s) {
@@ -350,7 +313,6 @@
   function set() {
     scenes.forEach(fits.matches ? pin : unpin);
     inks.forEach(function (k) { k.el.classList.toggle('is-held', fits.matches); });
-    hold();
     read();
   }
   set();
