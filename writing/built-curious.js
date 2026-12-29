@@ -187,7 +187,7 @@
     open.innerHTML = '<img src="../img/faunaform/faunaform-wordmark.svg" width="1049" height="114" alt=""><canvas></canvas>';
     sheet.appendChild(tool); sheet.appendChild(open);
     var plates = [].slice.call(el.querySelectorAll('.bc-plate'));
-    /* A browser that can't draw the scenes well prints the inks without them. */
+    /* Without the scenes' own script, the inks print by themselves. */
     var stir = window.bcCups && window.bcCups(open.children[1]), press = stir && window.bcSqueegee(tool);
     if (!press) PARTS = PARTS.filter(function (q) { return q.is === 'print'; });
     el.style.setProperty('--bc-run', all('vh') + 'vh');
@@ -195,9 +195,10 @@
       colors: plates.map(function (pl) { return getComputedStyle(pl).color.match(/\d+/g).slice(0, 3).map(Number); }),
       mix: stir, pull: press };
   });
-  function pull(k, n, at, left, ahead, tilt) {
+  /* side is 1 with the blade facing down the sheet, -1 facing up, and between as it turns over */
+  function pull(k, n, at, left, side) {
     k.tool.hidden = !k.pull;
-    if (k.pull) k.pull({ at: at, n: n, color: k.colors[n], left: left, ahead: ahead, tilt: tilt });
+    if (k.pull) k.pull({ at: at, n: n, color: k.colors[n], left: left, side: side });
   }
   function print(k, p) {
     var n = Math.min(3, Math.floor(p / (PASS + TURN))), t = clamp((p - n * (PASS + TURN)) / PASS);
@@ -209,8 +210,8 @@
     /* The ink in front of the blade is used up by the end of a pass. */
     var next = turn > 0.5 && n < 3 ? n + 1 : n;
     if (p >= 1) k.tool.hidden = true;
-    else pull(k, next, at - (n === 3 ? turn * REST * 3 : 0), next > n ? (turn - 0.5) * 2 : 1 - 0.9 * t - 0.1 * clamp(turn * 2), next % 2 === 0 ? 1 : -1,
-      0.62 * (down ? (n < 3 ? turn : 0) : 1 - (n < 3 ? turn : 0)));
+    else pull(k, next, at - (n === 3 ? turn * REST * 3 : 0), next > n ? (turn - 0.5) * 2 : 1 - 0.9 * t - 0.1 * clamp(turn * 2),
+      (down ? 1 : -1) * (n < 3 ? 1 - 2 * turn : 1));
   }
   /* One place in the whole: which part it falls in, and how far through that is. */
   function show(k, p, unit) {
@@ -222,7 +223,7 @@
     k.cups.style.opacity = is === 'mix' ? Math.min(settle(t, 0, 0.06), 1 - settle(t, 0.94, 1)) : 0;
     if (is === 'mix') k.mix(t / 0.95);
     print(k, is === 'print' ? t : 0);
-    if (is === 'enter') pull(k, 0, mix(-REST * 1.6, REST, settle(t, 0, 1)), t, 1, 0);
+    if (is === 'enter') pull(k, 0, mix(-REST * 1.6, REST, settle(t, 0, 1)), t, 1);
     else if (is !== 'print') k.tool.hidden = true;
   }
   /* Where the scroll drives it, the scene glides to the reader's place, so a
