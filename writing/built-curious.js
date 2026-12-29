@@ -1,4 +1,4 @@
-/* built-curious.js -- the scenes on "Built because I was curious".
+/* built-curious.js -- the scenes on "Beginning again".
    The page is finished without this file: every step in a scene carries its
    own picture, and nothing waits to be revealed. From 64rem, for a reader who
    has not asked for less motion, the pictures move into one held stage beside
@@ -14,7 +14,6 @@
   /* ---- the chapter bar ---- */
   var links = [].slice.call(document.querySelectorAll('.bc-toc a'));
   var chapters = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
-  var flow = document.querySelector('[data-progress]');
   var queued = false;
   function clamp(n) { return Math.max(0, Math.min(1, n)); }
   function read() {
@@ -28,10 +27,6 @@
     links.forEach(function (a, i) {
       if (i === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
-    if (flow) {
-      var f = flow.getBoundingClientRect();
-      flow.style.setProperty('--read', clamp((window.innerHeight * 0.85 - f.top) / (window.innerHeight * 0.5)).toFixed(3));
-    }
     scenes.forEach(play);
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(read); } }
@@ -43,6 +38,7 @@
   var scenes = [].slice.call(document.querySelectorAll('.bc-scene')).map(function (el) {
     var steps = [].slice.call(el.querySelectorAll('.bc-step'));
     return {
+      marks: steps.map(function (s) { return s.querySelector('.bc-frame').firstElementChild.dataset.step; }),
       el: el, steps: steps, morph: el.dataset.scene === 'morph',
       words: steps.map(function (s) { return s.querySelector('.bc-step-text'); }),
       frames: steps.map(function (s) { return s.querySelector('.bc-frame'); })
@@ -60,7 +56,7 @@
       if (p > 0.5) now = i;
       if (!s.morph) s.frames[i].style.setProperty('--in', p.toFixed(3));
     });
-    if (s.morph) s.frames[0].firstElementChild.setAttribute('data-step', now);
+    if (s.morph) s.frames[0].firstElementChild.setAttribute('data-step', s.marks[now]);
   }
   function pin(s) {
     if (s.stage) return;
@@ -78,7 +74,7 @@
       f.style.removeProperty('--in');
       s.steps[i].appendChild(f);
     });
-    if (s.morph) s.frames[0].firstElementChild.setAttribute('data-step', 0);
+    if (s.morph) s.frames[0].firstElementChild.setAttribute('data-step', s.marks[0]);
     s.stage.remove();
     s.stage = null;
   }
