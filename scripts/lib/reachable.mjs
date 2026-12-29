@@ -96,7 +96,7 @@ export const REACHABLE = {
   /* The handover question on the feature (2026-12-29): two nights beside the
      one the page opens on. The words that answer each are display: none
      until their radio is checked. */
-  'writing/built-because-i-was-curious.html': [
+  'writing/beginning-again.html': [
     { name: 'the short note', press: ['#night-brief'] },
     { name: 'eleven days away', press: ['#night-away'] },
   ],
