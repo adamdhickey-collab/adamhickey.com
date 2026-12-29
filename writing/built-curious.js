@@ -170,13 +170,65 @@
      bottom, the next bottom to top over it. The ink is there wherever the blade
      has been. Between passes the blade rests in the margin while the next ink
      goes in front of it, and after the last it leaves the sheet. */
-  var PASS = 0.19, TURN = 0.05, REST = 5, RUN = 4800; // a pass and a turn, as parts of the whole; the margin, in % of the sheet; ms on a phone
+  var PASS = 0.19, TURN = 0.05, REST = 5; // a pass and a turn, as parts of the printing; the margin, in % of the sheet
+  /* What the sheet shows, in order: how long each part takes on a phone, in ms,
+     and how much scroll it gets where the sheet is held, in vh. */
+  var PARTS = [
+    { is: 'logo', ms: 900, vh: 20 },
+    { is: 'mix', ms: 2900, vh: 80 },
+    { is: 'enter', ms: 300, vh: 10 },
+    { is: 'print', ms: 4600, vh: 165 }
+  ];
+  function all(unit) { return PARTS.reduce(function (n, q) { return n + q[unit]; }, 0); }
   var inks = [].slice.call(document.querySelectorAll('[data-inks]')).map(function (el) {
+    el.style.setProperty('--bc-run', all('vh') + 'vh');
     var sheet = el.querySelector('.bc-sheet'), tool = document.createElement('div');
     tool.className = 'bc-squeegee'; tool.setAttribute('aria-hidden', 'true');
+    tool.innerHTML = '<svg viewBox="0 0 1000 50" preserveAspectRatio="none"><path class="bc-pool-lip"/><path/><path class="bc-pool-shine"/></svg>';
     sheet.appendChild(tool);
-    return { el: el, sheet: sheet, tool: tool, plates: [].slice.call(el.querySelectorAll('.bc-plate')) };
+    var open = document.createElement('div');
+    open.className = 'bc-open'; open.setAttribute('aria-hidden', 'true'); open.setAttribute('data-read-aloud', 'skip');
+    open.innerHTML = '<img src="../img/faunaform/faunaform-wordmark.svg" width="1049" height="114" alt=""><canvas></canvas>';
+    sheet.appendChild(open);
+    return { open: open, logo: open.children[0], cups: open.children[1], el: el, sheet: sheet, tool: tool, ink: [].slice.call(tool.querySelectorAll('path')), plates: [].slice.call(el.querySelectorAll('.bc-plate')) };
   });
+  /* The ink in front of the blade, 1000 wide and drawn as it sits: a few round
+     heaps run together, no two the same, which swell and sink as they are
+     pushed. A heap is [middle, half its width, how far it reaches]. `left` is
+     how much ink there is, and the last of it breaks into patches. */
+  var HEAPS = [
+    [[.13, .1, 34], [.27, .13, 58], [.43, .1, 40], [.56, .09, 50], [.7, .12, 36], [.85, .09, 46], [.92, .045, 26]],
+    [[.08, .05, 26], [.18, .1, 44], [.35, .12, 36], [.5, .08, 48], [.66, .14, 60], [.82, .09, 38], [.91, .05, 30]],
+    [[.1, .07, 42], [.22, .09, 32], [.38, .13, 46], [.54, .09, 34], [.69, .11, 62], [.83, .1, 48], [.93, .04, 24]],
+    [[.09, .06, 30], [.23, .13, 60], [.4, .1, 38], [.53, .07, 48], [.65, .09, 34], [.79, .11, 52], [.91, .06, 34]]
+  ];
+  function pool(k, n, at, left) {
+    var N = 180, heaps = HEAPS[n].map(function (h, i) { return [h[0] + 0.006 * Math.sin(at * 0.05 + i * 2.1), h[1], h[2] * (1 + 0.14 * Math.sin(at * 0.07 + i * 1.7 + n)) * left - (1 - left) * 7]; });
+    var deep = [], shine = [], i;
+    for (i = 0; i <= N; i++) {
+      var sum = 0, light = 0;
+      heaps.forEach(function (h, j) {
+        var a = (i / N - h[0]) / h[1], b = (i / N - h[0] + h[1] * (j % 2 ? 0.2 : 0.35)) / (h[1] * 0.42);
+        if (Math.abs(a) < 1 && h[2] > 0) sum += Math.pow(h[2] * Math.sqrt(1 - a * a), 3);
+        if (Math.abs(b) < 1 && h[2] > 32) light = Math.max(light, (1 - b * b) * Math.min(2.6, (h[2] - 32) / 6));
+      });
+      deep.push(Math.cbrt(sum)); shine.push(light);
+    }
+    /* where two heaps meet, the ink fills the notch */
+    for (var pass = 0; pass < 3; pass++) deep = deep.map(function (v, j) { return v && deep[j - 1] && deep[j + 1] ? Math.max(v, (deep[j - 1] + v + deep[j + 1]) / 3) : v; });
+    /* an edge through the middles of its points, so that it has no corners */
+    var edge = function (y, back) {
+      var d = '', q = deep.map(function (v, j) { return [j / N * 1000, 50 + y(v, shine[j])]; });
+      if (back) q.reverse();
+      for (var j = 1; j < N; j++) d += 'Q' + q[j].map(function (c) { return c.toFixed(1); }).join(' ') + ' ' + ((q[j][0] + q[j + 1][0]) / 2).toFixed(1) + ' ' + ((q[j][1] + q[j + 1][1]) / 2).toFixed(1);
+      return d;
+    };
+    var under = function (v) { return v > 0 ? v : -20; }, body = function (y) { return 'M0 25' + edge(y) + 'L1000 25Z'; };
+    k.ink[0].setAttribute('d', body(under));
+    k.ink[1].setAttribute('d', body(function (v) { return under(v - 3.2 - v * 0.05); }));
+    /* light along the shoulder of the bigger heaps */
+    k.ink[2].setAttribute('d', 'M0 25' + edge(function (v, l) { return v * 0.62 - l; }) + 'L1000 25' + edge(function (v, l) { return v * 0.62 + l; }, true) + 'Z');
+  }
   function print(k, p) {
     var n = Math.min(3, Math.floor(p / (PASS + TURN))), t = clamp((p - n * (PASS + TURN)) / PASS);
     t = t * t * (3 - 2 * t);
@@ -184,13 +236,81 @@
     k.plates.forEach(function (pl, i) {
       pl.style.clipPath = i < n || (i === n && t === 1) ? '' : i > n ? 'inset(0 0 100% 0)' : down ? 'inset(0 0 ' + (100 - at) + '% 0)' : 'inset(' + at + '% 0 0 0)';
     });
-    /* The bead of ink in front of the blade is used up by the end of a pass. */
+    /* The ink in front of the blade is used up by the end of a pass. */
     var next = turn > 0.5 && n < 3 ? n + 1 : n;
     k.tool.style.setProperty('--at', at - (n === 3 ? turn * REST * 2.4 : 0));
     k.tool.style.setProperty('--ahead', next % 2 === 0 ? 1 : -1);
-    k.tool.style.setProperty('--bead', next > n ? (turn - 0.5) * 2 : n === 0 && p < 0.02 ? 1 : 1 - 0.9 * t - 0.1 * clamp(turn * 2));
+    pool(k, next, at, next > n ? (turn - 0.5) * 2 : 1 - 0.9 * t - 0.1 * clamp(turn * 2));
     k.tool.style.color = getComputedStyle(k.plates[next]).color;
     k.tool.hidden = p >= 1;
+  }
+  /* The four cups, from above, in the order they print. Each step is a jar, how
+     much of it goes in, and the color the cup has turned once it is stirred.
+     They are the studio's own recipes for the hare. */
+  var JARS = { white: [250, 248, 243], yellow: [250, 201, 20], orange: [240, 106, 30], blue: [40, 56, 150], magenta: [208, 24, 122], black: [24, 24, 28] };
+  var CUPS = [
+    { base: 'white', add: [['magenta', 0.3, [222, 156, 190]], ['blue', 0.2, [190, 146, 184]], ['black', 0.12, [185, 138, 173]]] },
+    { base: 'white', add: [['yellow', 0.42, [246, 220, 138]], ['orange', 0.3, [242, 194, 122]]] },
+    { base: 'white', add: [['blue', 0.5, [88, 106, 178]], ['black', 0.2, [69, 82, 132]]] },
+    { base: 'blue', add: [['black', 0.42, [18, 23, 46]]] }
+  ];
+  function rgb(c) { return 'rgb(' + c.map(Math.round).join(',') + ')'; }
+  function drawCups(cv, t) {
+    var w = cv.clientWidth, d = Math.min(2, window.devicePixelRatio || 1), x = cv.getContext('2d');
+    if (!w) return;
+    if (cv.width !== Math.round(w * d)) cv.width = cv.height = Math.round(w * d);
+    x.setTransform(d * w / 100, 0, 0, d * w / 100, 0, 0); x.clearRect(0, 0, 100, 100);
+    CUPS.forEach(function (cup, i) {
+      var R = 15.5, u = clamp((t - 0.05 * i) / 0.82), cx = i % 2 ? 73 : 27, cy = i > 1 ? 73 : 27, n = cup.add.length;
+      var step = clamp((u - 0.12) / 0.88) * n, at = Math.min(n - 1, Math.floor(step)), into = step >= n ? 1 : step - at;
+      var now = at ? cup.add[at - 1][2] : JARS[cup.base], add = cup.add[at], pour = clamp(into / 0.28), stir = clamp((into - 0.22) / 0.78), done = settle(stir, 0, 1);
+      var turn = i * 1.4 + (at + stir) * 7.5, start = i * 1.4 + at * 7.5;
+      x.save(); x.translate(cx, cy); x.lineCap = 'round';
+      x.fillStyle = C.line; x.beginPath(); x.arc(0, 0, R + 1.5, 0, 7); x.fill();
+      x.strokeStyle = C.gray; x.lineWidth = 0.25; x.stroke();
+      x.fillStyle = C.white; x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill();
+      x.save(); x.beginPath(); x.arc(0, 0, R, 0, 7); x.clip();
+      /* the first jar fills the cup */
+      var wet = now.map(function (c, j) { return mix(c, add[2][j], done); });
+      x.fillStyle = rgb(wet);
+      x.beginPath(); x.arc(0, 0, R * 1.02 * Math.sqrt(clamp(u / 0.12)), 0, 7); x.fill();
+      /* the next lands off the middle, and the stirring draws it out and around */
+      if (pour > 0 && stir < 1) {
+        var fat = R * add[1] * Math.sqrt(pour), long = 7.5 * stir, k;
+        x.strokeStyle = rgb(JARS[add[0]].map(function (c, j) { return mix(c, wet[j], stir * stir); }));
+        for (k = 0; k <= 46; k++) {
+          var a = start + long * k / 46, b = start + long * Math.min(46, k + 1) / 46;
+          var ra = R * (0.5 + 0.3 * stir * Math.sin(a * 0.83)), rb = R * (0.5 + 0.3 * stir * Math.sin(b * 0.83));
+          x.lineWidth = Math.max(0.15, 2 * fat * (1 - 0.72 * Math.sqrt(stir)) * (0.35 + 0.65 * (stir ? Math.sin(Math.PI * (k + 4) / 54) : 1)));
+          x.beginPath(); x.moveTo(ra * Math.cos(a), ra * Math.sin(a)); x.lineTo(rb * Math.cos(b) + 0.001, rb * Math.sin(b)); x.stroke();
+          if (!stir) break;
+        }
+      }
+      x.restore();
+      /* light on the wet ink */
+      x.strokeStyle = C.white; x.globalAlpha = 0.4 * clamp(u / 0.12); x.lineWidth = 0.7;
+      x.beginPath(); x.arc(0, 0, R * 0.84, 3.5, 4.4); x.stroke(); x.globalAlpha = 1;
+      /* the stick, in while there is something to stir */
+      var held = Math.min(clamp((u - 0.12) / 0.08), clamp((1 - u) / 0.06));
+      if (held > 0) {
+        x.rotate(turn); x.globalAlpha = held; x.strokeStyle = C.text; x.lineWidth = 2; x.beginPath(); x.moveTo(R * 0.42, 0); x.lineTo(R * 1.36, 0); x.stroke();
+        x.strokeStyle = C.gray; x.lineWidth = 0.35; x.beginPath(); x.moveTo(R * 0.5, 0); x.lineTo(R * 1.3, 0); x.stroke();
+      }
+      x.restore();
+    });
+  }
+  /* One place in the whole: which part it falls in, and how far through that is. */
+  function show(k, p, unit) {
+    var left = p * all(unit), i = 0;
+    while (i < PARTS.length - 1 && left > PARTS[i][unit]) left -= PARTS[i++][unit];
+    var part = PARTS[i], t = clamp(left / part[unit]), is = part.is;
+    k.open.hidden = is === 'print' || is === 'enter';
+    k.logo.style.opacity = is === 'logo' ? 1 - settle(t, 0.65, 1) : 0;
+    k.cups.style.opacity = is === 'mix' ? Math.min(settle(t, 0, 0.06), 1 - settle(t, 0.94, 1)) : 0;
+    if (is === 'mix') drawCups(k.cups, t / 0.95);
+    print(k, is === 'print' ? t : 0);
+    if (is === 'enter') { k.tool.style.setProperty('--at', mix(-REST * 1.6, REST, settle(t, 0, 1))); pool(k, 0, REST, t); }
+    else if (is !== 'print') k.tool.hidden = true;
   }
   function run(k) {
     if (k.began) return;
@@ -198,8 +318,8 @@
     requestAnimationFrame(function first(from) {
       requestAnimationFrame(function step(now) {
         if (k.el.classList.contains('is-held') || calm.matches) { k.began = false; queue(); return; }
-        k.done = clamp((now - from) / RUN);
-        print(k, k.done);
+        k.done = clamp((now - from) / all('ms'));
+        show(k, k.done, 'ms');
         if (k.done < 1) requestAnimationFrame(step);
       });
     });
@@ -215,9 +335,9 @@
     });
     inks.forEach(function (k) {
       var r = k.el.getBoundingClientRect(), hold = k.sheet.getBoundingClientRect();
-      if (still) print(k, 1);
-      else if (k.el.classList.contains('is-held')) print(k, clamp((parseFloat(getComputedStyle(k.sheet.parentNode).top) - r.top) / ((r.height - hold.height) * 0.88)));
-      else if (!k.began) { print(k, 0); if (hold.top + hold.height * 0.6 < window.innerHeight) run(k); }
+      if (still) show(k, 1, 'ms');
+      else if (k.el.classList.contains('is-held')) show(k, clamp((parseFloat(getComputedStyle(k.sheet.parentNode).top) - r.top) / ((r.height - hold.height) * 0.94)), 'vh');
+      else if (!k.began) { show(k, 0, 'ms'); if (hold.top + hold.height * 0.6 < window.innerHeight) run(k); }
     });
   }
 
