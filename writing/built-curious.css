@@ -343,13 +343,8 @@
 .bc-plate.is-sky { color: #455284; }
 .bc-plate.is-sun { color: #f2c27a; }
 .bc-plate.is-deep { color: #12172e; }
-/* Seen from above: the handle along the blade, and in front of the blade the
-   ink it is pushing. */
-.bc-squeegee { position: absolute; left: 5.5%; right: 5.5%; top: calc(var(--at, 0) * 1%); height: 4.5%; margin-top: -2.25%; }
-.bc-squeegee svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: currentColor; scale: 1 var(--ahead, 1); }
-.bc-pool-lip { filter: brightness(0.82); }
-.bc-pool-shine { fill: var(--color-white); opacity: 0.45; }
-.bc-squeegee::after { content: ''; position: absolute; inset: 0; border-radius: 6px; background: linear-gradient( transparent 44%, var(--color-muted-gray) 44% 56%, transparent 56%), var(--color-charcoal); box-shadow: var(--shadow-card-raised); }
+/* The squeegee and its ink, drawn by built-curious-inks.js. */
+.bc-squeegee { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bc-squeegee[hidden], .bc-open[hidden] { display: none; }
 /* Before the printing: the studio's name, then its four cups. */
 .bc-open { position: absolute; inset: 0; display: grid; place-items: center; background: var(--color-white); }
@@ -370,6 +365,24 @@
 }
 
 /* ---------- the rule ---------- */
+/* The hallway, with the app it was tried on: over the door where there is room,
+   under the drawing where there isn't. The screens stand in a row behind the
+   glass, and --go is how far along it the reader is. */
+.bc-hall { position: relative; }
+.bc-hold { margin-top: var(--space-block); }
+.bc-hold > .bc-split { margin-top: 0; }
+/* Held while the steps go by, in a window tall enough to show all of it. */
+.bc-hold.is-held { height: calc(var(--tall) + 110vh); }
+.bc-hold.is-held > .bc-split { position: sticky; top: var(--at); }
+.bc-flow { width: min(15rem, 64%); margin: var(--space-xl) auto 0; }
+.bc-flow-view { position: relative; aspect-ratio: 390 / 844; overflow: clip; background: var(--color-white); border-radius: calc(var(--shell-radius) - var(--bezel)); }
+.bc .bc-flow-view img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; translate: calc((var(--i, 0) - var(--go, 0)) * 100%) 0; }
+.bc-flow-view img:nth-child(2) { --i: 1; }
+.bc-flow-view img:nth-child(3) { --i: 2; }
+.bc-flow-view img:nth-child(4) { --i: 3; }
+/* the press on Next */
+.bc-flow-view i { position: absolute; left: 73.5%; top: 94%; width: 16%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: var(--color-white); opacity: calc(var(--press, 0) * 0.45); scale: calc(1.3 - 0.4 * var(--press, 0)); }
+@media (min-width: 48rem) { .bc-flow { position: absolute; right: 2.2%; top: 0; width: 31%; margin: 3.6% 0 0; } }
 .bc-split.bc-rule-split { align-items: start; }
 .bc-rule-split a:not(.bc-go) { color: var(--color-accent-text); font-weight: var(--weight-semibold); text-decoration: underline; text-underline-offset: 0.25em; }
 @media (hover: hover) and (pointer: fine) { .bc-rule-split a:hover { color: var(--color-accent-hover); } }
@@ -390,3 +403,34 @@
 .bc-door-dek { max-width: var(--measure); font-size: var(--text-lg); line-height: var(--leading-reading); }
 @media (hover: hover) and (pointer: fine) { .bc-door-link:hover h2 { color: var(--color-accent-text); } }
 @media (min-width: 64rem) { .bc-door-link { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-4xl); } }
+
+/* ---- one thing at a time, on a phone ----
+   Everything stands in one column here, and a picture is between its own words
+   and the next ones. A line opens each piece of a chapter, with the same air on
+   both sides of it, and the words stay close to the picture they are about. */
+@media (max-width: 47.98rem) {
+  .bc-ch { --line: var(--rule-card); }
+  .bc-charcoal { --line: var(--rule-on-dark-strong); }
+  .bc-step + .bc-step,
+  .bc-head + :is(.bc-scene, .bc-demo, .bc-proj),
+  .bc-hold + .bc-models,
+  .bc-model + .bc-model,
+  .bc-cap--held + .bc-text,
+  .bc-demo + .bc-scene,
+  .bc-scene + .bc-text,
+  .bc-three > li,
+  .bc-proj + .bc-proj,
+  .bc-after,
+  .bc-answer { border-top: 1px solid var(--line); padding-top: var(--space-block); }
+  .bc :is(.bc-three, .bc-models, .bc-rule-split) { gap: var(--space-block); }
+  .bc .bc-three { margin-top: var(--space-block); }
+  .bc-step { gap: var(--space-lg); }
+  .bc-demo { margin-bottom: var(--space-block); }
+  .bc-proj + .bc-proj, .bc-after { margin-top: var(--space-block); }
+  .bc-models figcaption { margin-top: calc(var(--space-md) - var(--space-block)); }
+  /* words first, then their picture, the whole way down */
+  .bc-proj.is-dcf { gap: var(--space-xl); }
+  .bc-proj.is-dcf .bc-proj-media { order: 1; }
+  .bc-answer { display: flex; flex-direction: column; }
+  .bc-answer .bc-rule-art { order: 1; margin: var(--space-xl) 0 0; }
+}
