@@ -16,6 +16,12 @@
  *   requirements.webp  the user requirements the review step answers
  *   blocked.webp       one line that failed validation, Approve off
  *   allowed.webp       one low-confidence line, Approve still on
+ *   flag-<stop|merged|low|confirm>.webp, and -phone at 3x
+ *                      writing/beginning-again.html's four: one frame of
+ *                      750 x 500 (360 x 540 on a phone) that the dialog
+ *                      fills, so the screen holds still while its state
+ *                      changes. Four of the seven columns, and everything
+ *                      but the line in question is turned down.
  *
  * The last two are the comparison figure, since 2026-11-22. The client's
  * design states the rule in its legend ("Blocks approve") and never drew
@@ -172,7 +178,52 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
 .legend .grp{margin-bottom:16px}
 .legend ul{margin:12px 0 0;padding-left:18px;color:#d7ddd8;font-size:14px;line-height:1.6}
 .legend li span{color:var(--muted)}
+
+/* One screen, four states. No dimmed app around it: the dialog is the frame. */
+.flow{position:relative;width:750px;height:500px;padding:22px 24px;background:#121b15;display:flex;flex-direction:column;overflow:hidden}
+.flow .top{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap;margin-bottom:14px;font-size:14px;color:var(--soft)}
+.flow .top b{font-size:20px;color:var(--text)}
+.flow .dl{margin-bottom:14px}
+.flow .rt td{padding-top:12px;padding-bottom:12px}
+.flow .rt .caret{top:12px}
+.flow .rt td.flags>.flag{display:inline-flex}.flow .rt td.flags>.flag+.flag{margin:0 0 0 6px}
+.flow:not(.ph) .rt td:nth-child(3){padding-left:36px}
+.flow .actions{margin-top:auto}
+.flow .bad td:nth-child(3){color:var(--redsoft)}
+.flow .low>*{opacity:.38}
+.flow .veil{position:absolute;inset:0;background:rgba(8,11,9,.72)}
+.flow .modal{left:50%;top:50%;transform:translate(-50%,-50%);width:440px}
+.flow.ph{width:360px;height:540px;padding:20px 14px;--cell:6px;--gutter:14px;--indent:8px}
+.ph .top b{font-size:18px}.ph .top{margin-bottom:14px;font-size:13px}.ph .dl{margin-bottom:14px;padding:10px 12px;font-size:13px}
+.ph table{font-size:13px}.ph th{font-size:12px;height:38px}
+.ph .flag{padding:0 8px;gap:4px}.ph .flag svg{width:13px;height:13px}.ph .rt .caret{left:2px}.ph .rt .caret svg{width:12px}
+.flow.ph .rt td{padding-top:10px;padding-bottom:10px}.flow.ph .rt .caret{top:10px}
+.flow.ph .rt td.flags>.flag{display:flex}.flow.ph .rt td.flags>.flag+.flag{margin:6px 0 0}
+.flow.ph .modal{width:328px;padding:22px 18px 18px}.ph .modal .btn{padding:0 12px;font-size:14px}
 `;
+
+/* The four states above. on: which rows stay lit; the rest turn down. */
+const flowRow = ([code, qty, plant, flags, cls = ''], lit) =>
+  `<tr class="${cls}${lit ? '' : ' low'}"><td class="code">${cls === 'parent' ? `<span class="caret">${I.caret}</span>` : ''}${code}</td><td class="num">${qty}</td><td>${plant}</td><td class="flags">${flags}</td></tr>`;
+const MARTA = [['1000475', '1,200', '1PLB', HI], ['1000482', '3,200', '1PLB', MER + LO, 'parent'], ['1000482', '1,200', '1PLB', HI, 'child'], ['1000482', '2,000', '1PLB', LO, 'child'], ['1000540', '5,000', '1PLB', LO]];
+const LUCA = [['1000475', '600', '1PLB', HI], ['1000482', '1,400', '1PLB', HI], ['1000517', '800', '1PLZ', BAD, 'bad'], ['1000533', '2,400', '1PLB', HI], ['1000540', '1,000', '1PLB', HI]];
+const FLOW = {
+  stop: { who: 'Luca Ferrante', sum: '8 line items', rows: LUCA, on: [2], approve: 'off' },
+  merged: { who: 'Marta Ricci', sum: '42 line items &middot; 3 need review', rows: MARTA, on: [1, 2, 3], approve: 'pri' },
+  low: { who: 'Marta Ricci', sum: '42 line items &middot; 3 need review', rows: MARTA, on: [4], source: true, approve: 'pri' },
+  confirm: { who: 'Marta Ricci', sum: '42 line items &middot; 3 need review', rows: MARTA, on: [0, 1, 2, 3, 4], source: true, approve: 'pri', dialog: true },
+};
+const flow = (name, ph) => {
+  const f = FLOW[name], w = ph ? [78, 54, 48] : [170, 90, 140];
+  return `<section id="flag-${name}${ph ? '-phone' : ''}" class="flow${ph ? ' ph' : ''}"><div class="top"><b>STO request &middot; ${f.who}</b><span>${f.sum}</span></div>
+<div class="dl${f.source ? '' : ' low'}">${I.download}<span>Download original email</span></div>
+<div class="tablewrap"><table class="rt"><tr><th class="code" style="width:${w[0]}px">${ph ? 'Product' : 'Product code'}</th><th class="num" style="width:${w[1]}px">Qty</th><th style="width:${w[2]}px${ph ? '' : ';padding-left:36px'}">${ph ? 'To' : 'Destination'}</th><th>Flag</th></tr>
+${f.rows.map((r, i) => flowRow(r, f.on.includes(i))).join('\n')}</table></div>
+<div class="actions"><span class="btn dline">Reject</span><span class="btn ${f.approve}">Approve</span></div>${f.dialog ? `
+<div class="veil"></div><div class="modal"><h2>Approve STO</h2><p class="desc">This creates the STO in SAP and emails the original sender. Review the flags before you confirm.</p>
+<div class="summary">Marta Ricci &middot; 42 line items &middot; 2PLA to 1PLB<em>3 lines need review</em></div>
+<div class="actions"><span class="btn ghost">Cancel</span><span class="btn pri">Confirm approval</span></div></div>` : ''}</section>`;
+};
 
 const HTML = `<!doctype html>
 <html><head><meta charset="utf-8">
@@ -248,6 +299,7 @@ ${[['blocked', '1000517', '800', '1PLZ', BAD, 'off', 'bad'], ['allowed', '100054
 <li>Validation runs at intake, so flags are already present when the request is opened.&nbsp; <span>[FR025]</span></li>
 <li>Confirming creates the STO in SAP and emails the original sender with the STO number.&nbsp; <span>[FR029, FR032]</span></li>
 </ul></div></section>
+${Object.keys(FLOW).flatMap((n) => [flow(n), flow(n, true)]).join('\n')}
 </body></html>`;
 
 /* name: [selector, padding of dimmed screen around it, file] */
@@ -261,6 +313,7 @@ const SHOTS = {
   reqs: ['#reqs', 0, 'requirements'],
   blocked: ['#blocked', 0, 'blocked'],
   allowed: ['#allowed', 0, 'allowed'],
+  ...Object.fromEntries(Object.keys(FLOW).flatMap((n) => [`flag-${n}`, `flag-${n}-phone`]).map((n) => [n, [`#${n}`, 0, n]])),
 };
 
 const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
@@ -270,13 +323,18 @@ if (dump) { process.stdout.write(HTML); process.exit(0); }
 const chromium = loadChromium('sto-shots.mjs');
 const chromePath = findChrome();
 const browser = await chromium.launch(chromePath ? { executablePath: chromePath } : {});
-const page = await browser.newPage({ viewport: { width: 1500, height: 1000 }, deviceScaleFactor: 2 });
-await page.setContent(HTML, { waitUntil: 'networkidle' });
-await page.evaluate(() => document.fonts.ready);
-await page.waitForTimeout(300);
+const sheet = async (deviceScaleFactor) => {
+  const page = await browser.newPage({ viewport: { width: 1500, height: 1000 }, deviceScaleFactor });
+  await page.setContent(HTML, { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(300);
+  return page;
+};
+const [desk, phone] = await Promise.all([sheet(2), sheet(3)]);
 
 for (const [name, [sel, pad, file]] of Object.entries(SHOTS)) {
   if (only.length && !only.includes(name) && !only.includes(file)) continue;
+  const page = name.endsWith('-phone') ? phone : desk;
   const bb = await page.locator(sel).boundingBox();
   const png = await page.screenshot({ fullPage: true, clip: { x: bb.x - pad, y: bb.y - pad, width: bb.width + 2 * pad, height: bb.height + 2 * pad } });
   /* Chromium's own encoder, as every capture on the site; it is not
