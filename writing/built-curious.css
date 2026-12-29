@@ -44,6 +44,8 @@
 .bc ol:not(.container), .bc ul { margin-inline: 0; }
 .bc dl, .bc dd, .bc figure { margin: 0; }
 .bc img { width: 100%; height: auto; }
+/* Except the portrait in the Listen button, which keeps the size read-aloud.css gives it. */
+.bc .ra-me { width: 47px; height: 40px; }
 .bc figcaption, .bc p.bc-cap {
   margin-top: var(--space-md);
   max-width: var(--col-wide);
@@ -57,9 +59,11 @@
   max-width: var(--col-wide);
 }
 .bc .bc-hero-more { margin-block: var(--space-lg); }
+.bc .bc-hero-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md) var(--space-xl); }
 /* The studio photograph is shown whole, always: no height, no object-fit. */
 .bc .bc-hero-photo { margin-top: var(--space-block); }
-.bc-hero-photo img { display: block; }
+/* 16 by 9, cropped from the left: the sign and the table are on the right. */
+.bc-hero-photo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: right center; }
 @media (min-width: 64rem) {
   /* Two equal halves, words and picture. */
   .bc-hero > .container { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4xl); align-items: center; }
@@ -122,6 +126,8 @@
   --color-focus-ring: var(--color-accent-on-dark);
 }
 .bc-charcoal :is(h2, h3, h4, p, li) { color: var(--ink-on-dark); }
+/* The line under the sentence being read aloud, light enough for this ground. */
+.bc-charcoal ::highlight(read-aloud-segment) { text-decoration-color: var(--color-accent-on-dark); }
 .bc .bc-charcoal :is(figcaption, .bc-cap) { color: var(--ink-on-dark-secondary); }
 .bc-head { margin-bottom: var(--space-block); }
 /* The SAP case study's number: white on a solid sage circle. */
@@ -297,10 +303,15 @@
 .bc .bc-three { display: grid; gap: var(--space-3xl); margin-top: var(--space-3xl); }
 .bc-three h4 { font-family: var(--font-serif); font-weight: var(--weight-regular); font-size: var(--type-lede); line-height: var(--leading-tight); }
 .bc-three .bc-shot { margin-block: var(--space-md); }
-/* The screen goes on; its foot fades instead of cutting a line in half. */
-.bc-three img { width: 100%; -webkit-mask-image: linear-gradient(#000 84%, transparent 99%); mask-image: linear-gradient(#000 84%, transparent 99%); }
-@media (min-width: 48rem) { .bc-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xl); } }
-@media (min-width: 64rem) { .bc-three { gap: var(--space-3xl); } }
+.bc-three img { width: 100%; height: auto; }
+/* Three across only where the words in the screens can still be read. */
+@media (min-width: 30rem) and (max-width: 63.98rem) {
+  .bc-three li { display: grid; grid-template: 1fr 1fr / 22rem minmax(0, 1fr); column-gap: var(--space-2xl); }
+  .bc-three .bc-shot { grid-row: 1 / 3; margin: 0; }
+  .bc-three li > p { grid-column: 2; margin-top: var(--space-md); }
+  .bc-three h4 { grid-column: 2; align-self: end; }
+}
+@media (min-width: 64rem) { .bc-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3xl); } }
 .bc-after { display: grid; gap: var(--space-3xl); padding-top: var(--space-section); }
 @media (min-width: 64rem) {
   .bc-after { grid-template-columns: var(--bc-words) minmax(0, 1fr); gap: var(--bc-gap); }

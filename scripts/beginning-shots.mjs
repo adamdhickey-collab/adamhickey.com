@@ -5,9 +5,8 @@
  *   node scripts/beginning-shots.mjs [passdown|workbench|agent-review|inks]
  *
  *   passdown-<a|b|c>   the sample handover product in its three designs, on
- *       one night: the first thing each shows under the header they share,
- *       with the words that matter left to read and the rest drawn as lines.
- *       At a phone's width, since the page sets the three side by side
+ *       one night: each design's order, top to bottom, with the two facts the
+ *       next person has to connect picked out in the same color
  *   workbench-decision, workbench-brief  the Workbench's own two screens for
  *       recording a choice and handing it to a coding agent
  *   agent-review                         Agent Review's front door, from the
@@ -43,34 +42,61 @@ async function open(page, hash) {
 }
 
 if (!only || only === 'passdown') {
-  /* From under the header to below B's Accept button; the page fades the
-   * foot. KEEP is what stays readable: everything else is the product's own
-   * text, in its own place, drawn as lines. */
-  const FROM = 250, TO = 670;
-  const KEEP = ['Safety', 'Bypasses and inhibits', 'P-103 low-flow trip (FSL-103) is bypassed', 'From Owen Burke',
-    'P-103 has a noise I have not heard from it before', 'Accept the handover', 'Changed since your last shift'];
+  /* The whole of each design in one column, in its own order and its own
+   * words, read off the running product: the field names, the two facts, and
+   * the button. What a field holds is left out, and the fields nobody needs
+   * here share a row. The noise and the bypass sit on the product's own note
+   * color, so the distance between them is the picture. */
+  const WIDE = 372, TALL = 604;
   await Promise.all([['a', 'checklist'], ['b', 'note'], ['c', 'changes']].map(async ([letter, alt]) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 3, reducedMotion: 'reduce' });
     const page = await context.newPage();
     await open(page, `view=scenarios&alt=${alt}&scenario=default&route=${HANDOVER}`);
-    await page.addStyleTag({ content: '.wb-frame-box { width: 392px !important; height: 762px !important; }' });
+    await page.addStyleTag({ content: `.wb-frame-box { width: ${WIDE + 2}px !important; height: 900px !important; }` });
     await page.waitForTimeout(500);
     const app = page.frames().find((f) => f !== page.mainFrame());
-    await app.evaluate((keep) => {
-      const nodes = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      while (walk.nextNode()) if (walk.currentNode.data.trim() && !walk.currentNode.parentElement.closest('script, style')) nodes.push(walk.currentNode);
-      const line = (text) => Object.assign(document.createElement('span'), { className: 'as-line', textContent: text });
-      for (const n of nodes) {
-        const t = n.data.trim(); if (/^\d+$/.test(t)) continue;
-        const k = keep.find((s) => t === s || (s.length > 24 && t.startsWith(s)));
-        if (k && t === k) continue;
-        n.replaceWith(...(k ? [k + ' ', line(t.slice(k.length).trim())] : [line(t)]));
-      }
-      for (const s of document.querySelectorAll('svg')) if (!keep.some((k) => s.parentElement.textContent.includes(k))) s.style.color = '#d0d0c8';
-      document.head.append(Object.assign(document.createElement('style'), { textContent: '.as-line { color: transparent !important; background: linear-gradient(transparent 34%, #d0d0c8 34% 66%, transparent 66%); }' }));
-    }, KEEP);
+    const tall = await app.evaluate(([alt, TALL]) => {
+      const main = document.querySelector('main'), $ = (q) => main.querySelector(q);
+      const own = (q, from) => { const e = [...main.querySelectorAll(q)].find((x) => x.textContent.trim().startsWith(from)); if (!e) throw new Error(`${alt}: no "${from}"`); return e; };
+      const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const upTo = (t, end) => { const i = t.indexOf(end); if (i < 0) throw new Error(`${alt}: no "${end}"`); return t.slice(0, i + end.length) + '.'; };
+      const noise = upTo($('[data-heard]').textContent, 'not heard from it before');
+      const bypass = upTo($('[data-entry="byp-fsl103"] p:not(.pd-change-field)').textContent, 'is bypassed');
+      const head = (q, from) => { const c = own(q, from).cloneNode(true), n = c.querySelector('.pd-quiet'); const k = n ? n.textContent : ''; if (n) n.remove(); return `<h2>${esc(c.textContent.trim())}${k ? ` <i>${esc(k)}</i>` : ''}</h2>`; };
+      const row = (n, name, fact) => `<li${fact ? ' class="fact"' : ''}>${n ? `<b>${n}</b>` : ''}<span>${esc(name)}${fact ? `<em>${esc(fact)}</em>` : ''}</span></li>`;
+      const field = (n, fact) => { const l = [...main.querySelectorAll('.pd-field-label')].find((x) => x.firstElementChild.textContent === String(n)); if (!l) throw new Error(`${alt}: no field ${n}`); return row(n, l.lastElementChild.textContent, fact); };
+      const rest = (a, z) => `<li><span>Fields ${a} to ${z}</span></li>`;
+      const list = (...r) => `<ol>${r.join('')}</ol>`, note = `<ol><li class="fact"><span><em>${esc(noise)}</em></span></li></ol>`;
+      const act = own('.pd-btn--primary', 'Accept the handover').outerHTML;
+      const parts = {
+        checklist: () => [head('h2', 'Safety'), list(field(1), field(2, bypass), field(3), field(4), field(5), field(6), rest(7, 13), field(14, noise)), act],
+        note: () => [head('h2', 'From Owen Burke'), note, act, head('h2', 'The shift log'), list(field(1), field(2, bypass), field(3), field(4), field(5), rest(6, 13))],
+        changes: () => [head('h2', 'Changed since'), list(...[...main.querySelectorAll('.pd-change')].map((c) => row('', c.querySelector('.pd-change-field').textContent, c.dataset.entry === 'byp-fsl103' && bypass))), head('h2', 'Note from'), note, act]
+      };
+      const html = parts[alt]();
+      document.body.innerHTML = `<main class="as-one">${html.join('')}</main>`;
+      document.head.append(Object.assign(document.createElement('style'), { textContent: `
+        body { background: #fff !important; margin: 0; }
+        .as-one { display: flex; flex-direction: column; box-sizing: border-box; min-height: ${TALL}px; padding: 24px; gap: 12px; }
+        .as-one h2 { margin: 0; font-size: 18px; font-weight: 650; line-height: 24px; }
+        .as-one h2:not(:first-child) { margin-top: 12px; }
+        .as-one i { margin-left: 4px; font-style: normal; font-weight: 400; color: #5c6b68; }
+        .as-one ol { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
+        .as-one ol:has(li + li) { flex: 1; }
+        .as-one li:not(.fact) { flex: 1; align-items: center; }
+        .as-one li { display: flex; gap: 12px; padding: 11px 14px; font-size: 16px; line-height: 22px; color: #45524f; }
+        .as-one li + li:not(.fact) { border-top: 1px solid #e3e8e6; }
+        .as-one .fact + li:not(.fact) { border-top-color: transparent; }
+        .as-one li b { flex: none; width: 18px; font-weight: 400; color: #5c6b68; font-variant-numeric: tabular-nums; }
+        .as-one .fact { padding-block: 14px; border-radius: 10px; background: #f6e9d0; color: #1a2321; font-weight: 600; }
+        .as-one em { display: block; font-style: normal; font-weight: 600; line-height: 22px; text-wrap: balance; }
+        .as-one .fact span:has(em) { font-weight: 400; }
+        .as-one .pd-btn { margin: 0; width: 100%; box-sizing: border-box; min-height: 48px; font-size: 16px; border-radius: 8px; }` }));
+      return document.querySelector('.as-one').offsetHeight;
+    }, [alt, TALL]);
+    if (tall > TALL) throw new Error(`${alt} is ${tall} tall, over ${TALL}`);
     const b = await page.locator('.wb-frame-box').first().boundingBox();
-    await webp(await page.screenshot({ clip: { x: b.x + 1, y: b.y + 1 + FROM, width: 390, height: TO - FROM } }), `passdown-${letter}`);
+    await webp(await page.screenshot({ clip: { x: b.x + 1, y: b.y + 1, width: WIDE, height: TALL } }), `passdown-${letter}`);
     await context.close();
   }));
 }
