@@ -91,7 +91,15 @@
   margin-top: var(--space-xl); max-width: max(var(--measure), calc(var(--col-full) * 2 / 3));
   font-family: var(--font-serif); font-size: var(--type-subsection); line-height: var(--leading-tight);
 }
-.bc-text > p { font-size: var(--text-lg); line-height: var(--leading-reading); }
+.bc-text > p, .bc-intro-words > p:not(.bc-lede) { font-size: var(--text-lg); line-height: var(--leading-reading); }
+.bc-lede + p { margin-top: var(--space-xl); }
+/* A chapter opens across the page: its name on the logo's edge, what it says
+   beside it, on the same halves as .bc-split. */
+@media (min-width: 64rem) {
+  .bc-head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4xl); align-items: start; }
+  .bc-num { grid-column: 1 / -1; }
+  .bc .bc-head .bc-lede { margin-top: var(--space-xs); }
+}
 .bc-text > p + p { margin-top: var(--space-lg); }
 .bc-ch > .container > * + :is(.bc-text, .bc-scene, .bc-rules, .bc-industry):not(.bc-head + *) { margin-top: var(--space-block); }
 .bc p.bc-statement {
@@ -281,6 +289,15 @@
   .bc-designs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bc-design { grid-row: span 3; grid-template-rows: subgrid; }
 }
+/* The reading sits under the choice, where a phone can show both. From 64rem
+   the three designs fit between them on one screen, and it closes the row. */
+.bc-read + .bc-designs { margin-top: var(--space-2xl); }
+@media (min-width: 64rem) {
+  .bc-demo { display: flex; flex-direction: column; }
+  .bc-read + .bc-designs { margin-top: 0; }
+  .bc-demo .bc-read { order: 1; }
+  .bc-demo .bc-cap { order: 2; }
+}
 .bc-read { margin-top: var(--space-2xl); padding-top: var(--space-xl); border-top: 2px solid var(--color-accent-text); }
 .bc-read p { font-family: var(--font-serif); font-size: var(--type-lede); line-height: var(--leading-tight); max-width: var(--col-wide); }
 .bc-demo .when, .bc-demo .when-inline { display: none; }
@@ -338,11 +355,11 @@
 .is-lucy .bc-proj-media { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); align-items: end; }
 .is-lucy img, .is-wb img { box-shadow: var(--shadow-media); }
 .is-lucy img { border-radius: var(--radius-xl); }
-.is-fauna .bc-proj-media { display: flex; margin-inline: calc(-1 * var(--gutter)); overflow-x: auto; scroll-snap-type: x proximity; }
+.is-fauna .bc-proj-media { display: flex; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x proximity; }
 .is-fauna img { flex: 0 0 44%; scroll-snap-align: start; }
 @media (min-width: 64rem) {
   .is-dcf dl, .is-fauna dl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .is-fauna .bc-proj-media { width: 100vw; margin-inline: calc(50% - 50vw); overflow: hidden; }
+  .is-fauna .bc-proj-media { margin-inline: 0; padding-inline: 0; overflow: visible; }
   .is-fauna img { flex: 1 1 0; min-width: 0; }
   .is-lucy, .is-ar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4xl); align-items: center; }
   .is-wb { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-4xl); align-items: center; }
