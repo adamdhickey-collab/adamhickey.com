@@ -34,7 +34,7 @@
       if (i === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
     scenes.forEach(play);
-    loose();
+    loose(); flow();
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(read); } }
   window.addEventListener('scroll', queue, { passive: true });
@@ -175,59 +175,29 @@
      and how much scroll it gets where the sheet is held, in vh. */
   var PARTS = [
     { is: 'logo', ms: 900, vh: 20 },
-    { is: 'mix', ms: 2900, vh: 80 },
+    { is: 'mix', ms: 3800, vh: 95 },
     { is: 'enter', ms: 300, vh: 10 },
     { is: 'print', ms: 4600, vh: 165 }
   ];
   function all(unit) { return PARTS.reduce(function (n, q) { return n + q[unit]; }, 0); }
   var inks = [].slice.call(document.querySelectorAll('[data-inks]')).map(function (el) {
-    el.style.setProperty('--bc-run', all('vh') + 'vh');
-    var sheet = el.querySelector('.bc-sheet'), tool = document.createElement('div');
+    var sheet = el.querySelector('.bc-sheet'), tool = document.createElement('canvas'), open = document.createElement('div');
     tool.className = 'bc-squeegee'; tool.setAttribute('aria-hidden', 'true');
-    tool.innerHTML = '<svg viewBox="0 0 1000 50" preserveAspectRatio="none"><path class="bc-pool-lip"/><path/><path class="bc-pool-shine"/></svg>';
-    sheet.appendChild(tool);
-    var open = document.createElement('div');
     open.className = 'bc-open'; open.setAttribute('aria-hidden', 'true'); open.setAttribute('data-read-aloud', 'skip');
     open.innerHTML = '<img src="../img/faunaform/faunaform-wordmark.svg" width="1049" height="114" alt=""><canvas></canvas>';
-    sheet.appendChild(open);
-    return { open: open, logo: open.children[0], cups: open.children[1], el: el, sheet: sheet, tool: tool, ink: [].slice.call(tool.querySelectorAll('path')), plates: [].slice.call(el.querySelectorAll('.bc-plate')) };
+    sheet.appendChild(tool); sheet.appendChild(open);
+    var plates = [].slice.call(el.querySelectorAll('.bc-plate'));
+    /* A browser that can't draw the scenes well prints the inks without them. */
+    var stir = window.bcCups && window.bcCups(open.children[1]), press = stir && window.bcSqueegee(tool);
+    if (!press) PARTS = PARTS.filter(function (q) { return q.is === 'print'; });
+    el.style.setProperty('--bc-run', all('vh') + 'vh');
+    return { el: el, sheet: sheet, open: open, logo: open.children[0], cups: open.children[1], tool: tool, plates: plates,
+      colors: plates.map(function (pl) { return getComputedStyle(pl).color.match(/\d+/g).slice(0, 3).map(Number); }),
+      mix: stir, pull: press };
   });
-  /* The ink in front of the blade, 1000 wide and drawn as it sits: a few round
-     heaps run together, no two the same, which swell and sink as they are
-     pushed. A heap is [middle, half its width, how far it reaches]. `left` is
-     how much ink there is, and the last of it breaks into patches. */
-  var HEAPS = [
-    [[.13, .1, 34], [.27, .13, 58], [.43, .1, 40], [.56, .09, 50], [.7, .12, 36], [.85, .09, 46], [.92, .045, 26]],
-    [[.08, .05, 26], [.18, .1, 44], [.35, .12, 36], [.5, .08, 48], [.66, .14, 60], [.82, .09, 38], [.91, .05, 30]],
-    [[.1, .07, 42], [.22, .09, 32], [.38, .13, 46], [.54, .09, 34], [.69, .11, 62], [.83, .1, 48], [.93, .04, 24]],
-    [[.09, .06, 30], [.23, .13, 60], [.4, .1, 38], [.53, .07, 48], [.65, .09, 34], [.79, .11, 52], [.91, .06, 34]]
-  ];
-  function pool(k, n, at, left) {
-    var N = 180, heaps = HEAPS[n].map(function (h, i) { return [h[0] + 0.006 * Math.sin(at * 0.05 + i * 2.1), h[1], h[2] * (1 + 0.14 * Math.sin(at * 0.07 + i * 1.7 + n)) * left - (1 - left) * 7]; });
-    var deep = [], shine = [], i;
-    for (i = 0; i <= N; i++) {
-      var sum = 0, light = 0;
-      heaps.forEach(function (h, j) {
-        var a = (i / N - h[0]) / h[1], b = (i / N - h[0] + h[1] * (j % 2 ? 0.2 : 0.35)) / (h[1] * 0.42);
-        if (Math.abs(a) < 1 && h[2] > 0) sum += Math.pow(h[2] * Math.sqrt(1 - a * a), 3);
-        if (Math.abs(b) < 1 && h[2] > 32) light = Math.max(light, (1 - b * b) * Math.min(2.6, (h[2] - 32) / 6));
-      });
-      deep.push(Math.cbrt(sum)); shine.push(light);
-    }
-    /* where two heaps meet, the ink fills the notch */
-    for (var pass = 0; pass < 3; pass++) deep = deep.map(function (v, j) { return v && deep[j - 1] && deep[j + 1] ? Math.max(v, (deep[j - 1] + v + deep[j + 1]) / 3) : v; });
-    /* an edge through the middles of its points, so that it has no corners */
-    var edge = function (y, back) {
-      var d = '', q = deep.map(function (v, j) { return [j / N * 1000, 50 + y(v, shine[j])]; });
-      if (back) q.reverse();
-      for (var j = 1; j < N; j++) d += 'Q' + q[j].map(function (c) { return c.toFixed(1); }).join(' ') + ' ' + ((q[j][0] + q[j + 1][0]) / 2).toFixed(1) + ' ' + ((q[j][1] + q[j + 1][1]) / 2).toFixed(1);
-      return d;
-    };
-    var under = function (v) { return v > 0 ? v : -20; }, body = function (y) { return 'M0 25' + edge(y) + 'L1000 25Z'; };
-    k.ink[0].setAttribute('d', body(under));
-    k.ink[1].setAttribute('d', body(function (v) { return under(v - 3.2 - v * 0.05); }));
-    /* light along the shoulder of the bigger heaps */
-    k.ink[2].setAttribute('d', 'M0 25' + edge(function (v, l) { return v * 0.62 - l; }) + 'L1000 25' + edge(function (v, l) { return v * 0.62 + l; }, true) + 'Z');
+  function pull(k, n, at, left, ahead, tilt) {
+    k.tool.hidden = !k.pull;
+    if (k.pull) k.pull({ at: at, n: n, color: k.colors[n], left: left, ahead: ahead, tilt: tilt });
   }
   function print(k, p) {
     var n = Math.min(3, Math.floor(p / (PASS + TURN))), t = clamp((p - n * (PASS + TURN)) / PASS);
@@ -238,66 +208,9 @@
     });
     /* The ink in front of the blade is used up by the end of a pass. */
     var next = turn > 0.5 && n < 3 ? n + 1 : n;
-    k.tool.style.setProperty('--at', at - (n === 3 ? turn * REST * 2.4 : 0));
-    k.tool.style.setProperty('--ahead', next % 2 === 0 ? 1 : -1);
-    pool(k, next, at, next > n ? (turn - 0.5) * 2 : 1 - 0.9 * t - 0.1 * clamp(turn * 2));
-    k.tool.style.color = getComputedStyle(k.plates[next]).color;
-    k.tool.hidden = p >= 1;
-  }
-  /* The four cups, from above, in the order they print. Each step is a jar, how
-     much of it goes in, and the color the cup has turned once it is stirred.
-     They are the studio's own recipes for the hare. */
-  var JARS = { white: [250, 248, 243], yellow: [250, 201, 20], orange: [240, 106, 30], blue: [40, 56, 150], magenta: [208, 24, 122], black: [24, 24, 28] };
-  var CUPS = [
-    { base: 'white', add: [['magenta', 0.3, [222, 156, 190]], ['blue', 0.2, [190, 146, 184]], ['black', 0.12, [185, 138, 173]]] },
-    { base: 'white', add: [['yellow', 0.42, [246, 220, 138]], ['orange', 0.3, [242, 194, 122]]] },
-    { base: 'white', add: [['blue', 0.5, [88, 106, 178]], ['black', 0.2, [69, 82, 132]]] },
-    { base: 'blue', add: [['black', 0.42, [18, 23, 46]]] }
-  ];
-  function rgb(c) { return 'rgb(' + c.map(Math.round).join(',') + ')'; }
-  function drawCups(cv, t) {
-    var w = cv.clientWidth, d = Math.min(2, window.devicePixelRatio || 1), x = cv.getContext('2d');
-    if (!w) return;
-    if (cv.width !== Math.round(w * d)) cv.width = cv.height = Math.round(w * d);
-    x.setTransform(d * w / 100, 0, 0, d * w / 100, 0, 0); x.clearRect(0, 0, 100, 100);
-    CUPS.forEach(function (cup, i) {
-      var R = 15.5, u = clamp((t - 0.05 * i) / 0.82), cx = i % 2 ? 73 : 27, cy = i > 1 ? 73 : 27, n = cup.add.length;
-      var step = clamp((u - 0.12) / 0.88) * n, at = Math.min(n - 1, Math.floor(step)), into = step >= n ? 1 : step - at;
-      var now = at ? cup.add[at - 1][2] : JARS[cup.base], add = cup.add[at], pour = clamp(into / 0.28), stir = clamp((into - 0.22) / 0.78), done = settle(stir, 0, 1);
-      var turn = i * 1.4 + (at + stir) * 7.5, start = i * 1.4 + at * 7.5;
-      x.save(); x.translate(cx, cy); x.lineCap = 'round';
-      x.fillStyle = C.line; x.beginPath(); x.arc(0, 0, R + 1.5, 0, 7); x.fill();
-      x.strokeStyle = C.gray; x.lineWidth = 0.25; x.stroke();
-      x.fillStyle = C.white; x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill();
-      x.save(); x.beginPath(); x.arc(0, 0, R, 0, 7); x.clip();
-      /* the first jar fills the cup */
-      var wet = now.map(function (c, j) { return mix(c, add[2][j], done); });
-      x.fillStyle = rgb(wet);
-      x.beginPath(); x.arc(0, 0, R * 1.02 * Math.sqrt(clamp(u / 0.12)), 0, 7); x.fill();
-      /* the next lands off the middle, and the stirring draws it out and around */
-      if (pour > 0 && stir < 1) {
-        var fat = R * add[1] * Math.sqrt(pour), long = 7.5 * stir, k;
-        x.strokeStyle = rgb(JARS[add[0]].map(function (c, j) { return mix(c, wet[j], stir * stir); }));
-        for (k = 0; k <= 46; k++) {
-          var a = start + long * k / 46, b = start + long * Math.min(46, k + 1) / 46;
-          var ra = R * (0.5 + 0.3 * stir * Math.sin(a * 0.83)), rb = R * (0.5 + 0.3 * stir * Math.sin(b * 0.83));
-          x.lineWidth = Math.max(0.15, 2 * fat * (1 - 0.72 * Math.sqrt(stir)) * (0.35 + 0.65 * (stir ? Math.sin(Math.PI * (k + 4) / 54) : 1)));
-          x.beginPath(); x.moveTo(ra * Math.cos(a), ra * Math.sin(a)); x.lineTo(rb * Math.cos(b) + 0.001, rb * Math.sin(b)); x.stroke();
-          if (!stir) break;
-        }
-      }
-      x.restore();
-      /* light on the wet ink */
-      x.strokeStyle = C.white; x.globalAlpha = 0.4 * clamp(u / 0.12); x.lineWidth = 0.7;
-      x.beginPath(); x.arc(0, 0, R * 0.84, 3.5, 4.4); x.stroke(); x.globalAlpha = 1;
-      /* the stick, in while there is something to stir */
-      var held = Math.min(clamp((u - 0.12) / 0.08), clamp((1 - u) / 0.06));
-      if (held > 0) {
-        x.rotate(turn); x.globalAlpha = held; x.strokeStyle = C.text; x.lineWidth = 2; x.beginPath(); x.moveTo(R * 0.42, 0); x.lineTo(R * 1.36, 0); x.stroke();
-        x.strokeStyle = C.gray; x.lineWidth = 0.35; x.beginPath(); x.moveTo(R * 0.5, 0); x.lineTo(R * 1.3, 0); x.stroke();
-      }
-      x.restore();
-    });
+    if (p >= 1) k.tool.hidden = true;
+    else pull(k, next, at - (n === 3 ? turn * REST * 3 : 0), next > n ? (turn - 0.5) * 2 : 1 - 0.9 * t - 0.1 * clamp(turn * 2), next % 2 === 0 ? 1 : -1,
+      0.62 * (down ? (n < 3 ? turn : 0) : 1 - (n < 3 ? turn : 0)));
   }
   /* One place in the whole: which part it falls in, and how far through that is. */
   function show(k, p, unit) {
@@ -307,10 +220,27 @@
     k.open.hidden = is === 'print' || is === 'enter';
     k.logo.style.opacity = is === 'logo' ? 1 - settle(t, 0.65, 1) : 0;
     k.cups.style.opacity = is === 'mix' ? Math.min(settle(t, 0, 0.06), 1 - settle(t, 0.94, 1)) : 0;
-    if (is === 'mix') drawCups(k.cups, t / 0.95);
+    if (is === 'mix') k.mix(t / 0.95);
     print(k, is === 'print' ? t : 0);
-    if (is === 'enter') { k.tool.style.setProperty('--at', mix(-REST * 1.6, REST, settle(t, 0, 1))); pool(k, 0, REST, t); }
+    if (is === 'enter') pull(k, 0, mix(-REST * 1.6, REST, settle(t, 0, 1)), t, 1, 0);
     else if (is !== 'print') k.tool.hidden = true;
+  }
+  /* Where the scroll drives it, the scene glides to the reader's place, so a
+     wheel's clicks don't show in the ink. */
+  function glide(k, goal) {
+    k.goal = goal;
+    if (k.at === undefined) { k.at = goal; show(k, goal, 'vh'); }
+    if (k.gliding || k.at === goal) return;
+    k.gliding = true;
+    requestAnimationFrame(function first(from) {
+      requestAnimationFrame(function step(now) {
+        if (calm.matches || !k.el.classList.contains('is-held')) { k.gliding = false; k.at = undefined; queue(); return; }
+        k.at += (k.goal - k.at) * (1 - Math.exp((from - now) / 90)); from = now;
+        if (Math.abs(k.goal - k.at) < 0.0004) k.at = k.goal;
+        show(k, k.at, 'vh');
+        if (k.at === k.goal) k.gliding = false; else requestAnimationFrame(step);
+      });
+    });
   }
   function run(k) {
     if (k.began) return;
@@ -336,8 +266,45 @@
     inks.forEach(function (k) {
       var r = k.el.getBoundingClientRect(), hold = k.sheet.getBoundingClientRect();
       if (still) show(k, 1, 'ms');
-      else if (k.el.classList.contains('is-held')) show(k, clamp((parseFloat(getComputedStyle(k.sheet.parentNode).top) - r.top) / ((r.height - hold.height) * 0.94)), 'vh');
+      else if (k.el.classList.contains('is-held')) glide(k, clamp((parseFloat(getComputedStyle(k.sheet.parentNode).top) - r.top) / ((r.height - hold.height) * 0.94)));
       else if (!k.began) { show(k, 0, 'ms'); if (hold.top + hold.height * 0.6 < window.innerHeight) run(k); }
+    });
+  }
+
+  /* The app in the hallway: one step to the next as the drawing comes up the
+     window. A screen holds, Next is pressed, and the following one slides in. */
+  var flows = [].slice.call(document.querySelectorAll('[data-flow]')).map(function (el) { return { el: el, hold: el.closest('[data-hold]'), n: el.querySelectorAll('img').length - 1 }; });
+  function hold() {
+    flows.forEach(function (f) {
+      var tall = f.hold.firstElementChild.offsetHeight, room = window.innerHeight - BARS;
+      f.held = fits.matches && tall <= room;
+      f.hold.classList.toggle('is-held', f.held);
+      f.hold.style.setProperty('--tall', tall + 'px');
+      f.top = Math.round(BARS + (room - tall) / 2); f.over = window.innerHeight * 1.1;
+      f.hold.style.setProperty('--at', f.top + 'px');
+    });
+  }
+  window.addEventListener('resize', hold);
+  function step(f) {
+    var part = Math.min(f.n - 1, Math.floor(f.at)), into = f.at - part;
+    f.el.style.setProperty('--go', (part + (calm.matches ? Math.round(into) : settle(into, 0.45, 0.9))).toFixed(4));
+    f.el.style.setProperty('--press', calm.matches ? 0 : Math.min(settle(into, 0.2, 0.38), 1 - settle(into, 0.42, 0.6)).toFixed(3));
+  }
+  function flow() {
+    flows.forEach(function (f) {
+      var r = f.el.getBoundingClientRect(), mid = r.top + r.height / 2, from = window.innerHeight - r.height * 0.42;
+      f.goal = f.n * clamp(f.held ? (f.top - f.hold.getBoundingClientRect().top) / f.over * 1.08 : (from - mid) / (from - BARS - r.height * 0.38));
+      if (f.at === undefined || calm.matches) { f.at = f.goal; step(f); }
+      if (f.going || f.at === f.goal) return;
+      f.going = true;
+      requestAnimationFrame(function first(from) {
+        requestAnimationFrame(function next(now) {
+          f.at += (f.goal - f.at) * (1 - Math.exp((from - now) / 110)); from = now;
+          if (Math.abs(f.goal - f.at) < 0.002) f.at = f.goal;
+          step(f);
+          if (f.at === f.goal) f.going = false; else requestAnimationFrame(next);
+        });
+      });
     });
   }
 
@@ -382,6 +349,7 @@
   function set() {
     scenes.forEach(fits.matches ? pin : unpin);
     inks.forEach(function (k) { k.el.classList.toggle('is-held', fits.matches); });
+    hold();
     read();
   }
   set();
