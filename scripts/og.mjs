@@ -105,7 +105,9 @@ const CARDS = {
      (2026-11-16; until then each card showed a chapter's engraving). */
   /* Writing since 2026-12-02: the hub's card names both courses; The Shift's
      landing took the card the index had, under its own slug. */
-  'writing': { kicker: 'Adam Hickey', title: 'Short courses on designing with AI', sub: 'Two series of twelve short lessons', image: 'img/writing/ux-training/social/chapter-1.webp' },
+  'writing': { kicker: 'Adam Hickey', title: 'Writing on designing with AI', sub: 'One feature and two short courses', image: 'img/writing/ux-training/social/chapter-1.webp' },
+  /* The feature above the courses, 2026-12-29: the studio its story starts in. */
+  'built-because-i-was-curious': { kicker: 'Adam Hickey', title: 'Built because I was curious', sub: 'A designer’s return to building with AI', image: 'img/site/pixel-farm-building.webp', position: '22% center' },
   'the-shift': { kicker: 'Adam Hickey', title: 'The Shift: Product Design After the Interface', sub: 'Twelve short lessons on designing products with AI agents', image: 'img/writing/shift/product-systems/social/chapter-1.webp' },
   /* UX Training (2026-12-02), in writing/ux-training/: the slug is the
      page's own, prefixed, because img/og/ is one folder for the site. */
