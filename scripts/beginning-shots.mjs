@@ -55,14 +55,15 @@ if (!only || only === 'passdown') {
   await page.waitForTimeout(500);
   const app = page.frames().find((f) => f !== page.mainFrame());
   /* In the Workbench's own colors rather than Passdown's, so the three screens
-   * and the prototype they come from read as one thing. */
+   * and the prototype they come from read as one thing. The two facts sit on
+   * its gray, not its violet. */
   const theme = await page.evaluate((map) => {
     const from = getComputedStyle(document.documentElement);
     return Object.entries(map).map(([to, wb]) => {
       const v = from.getPropertyValue(`--wb-${wb}`).trim(); if (!v) throw new Error(`no --wb-${wb}`);
       return `--pd-${to}: ${v};`;
     }).join(' ');
-  }, { canvas: 'ground', surface: 'surface', ink: 'ink', muted: 'muted', line: 'line', 'line-strong': 'line-control', accent: 'accent', 'accent-hover': 'accent-hover', 'on-accent': 'on-accent', 'accent-soft': 'accent-soft', 'note-bg': 'accent-soft', focus: 'accent' });
+  }, { canvas: 'ground', surface: 'surface', ink: 'ink', muted: 'muted', line: 'line', 'line-strong': 'line-control', accent: 'accent', 'accent-hover': 'accent-hover', 'on-accent': 'on-accent', 'accent-soft': 'accent-soft', 'note-bg': 'line', focus: 'accent' });
   await app.addStyleTag({ content: `html[data-theme="dark"] { ${theme} }` });
   const [tall, shots] = await app.evaluate(([RATTLE, SHUTOFF]) => {
     const main = document.querySelector('main');
