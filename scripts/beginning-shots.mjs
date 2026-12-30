@@ -4,9 +4,9 @@
  *
  *   node scripts/beginning-shots.mjs [passdown|workbench|agent-review|inks]
  *
- *   passdown-<a|b|c>   the sample handover product in its three designs, on
- *       one night: each design's order, top to bottom, with the two facts the
- *       next person has to connect picked out in the same color
+ *   passdown-<a|b|keep>  the sample handover product, pared down: designs A
+ *       and B and the order the page would keep, in the product's own parts,
+ *       with only the two facts the next person needs written in
  *   workbench-decision, workbench-brief  the Workbench's own two screens for
  *       recording a choice and handing it to a coding agent
  *   agent-review                         Agent Review's front door, from the
@@ -42,63 +42,54 @@ async function open(page, hash) {
 }
 
 if (!only || only === 'passdown') {
-  /* The whole of each design in one column, in its own order and its own
-   * words, read off the running product: the field names, the two facts, and
-   * the button. What a field holds is left out, and the fields nobody needs
-   * here share a row. The noise and the bypass sit on the product's own note
-   * color, so the distance between them is the picture. */
-  const WIDE = 372, TALL = 604;
-  await Promise.all([['a', 'checklist'], ['b', 'note'], ['c', 'changes']].map(async ([letter, alt]) => {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 3, reducedMotion: 'reduce' });
-    const page = await context.newPage();
-    await open(page, `view=scenarios&alt=${alt}&scenario=default&route=${HANDOVER}`);
-    await page.addStyleTag({ content: `.wb-frame-box { width: ${WIDE + 2}px !important; height: 900px !important; }` });
-    await page.waitForTimeout(500);
-    const app = page.frames().find((f) => f !== page.mainFrame());
-    const tall = await app.evaluate(([alt, TALL]) => {
-      const main = document.querySelector('main'), $ = (q) => main.querySelector(q);
-      const own = (q, from) => { const e = [...main.querySelectorAll(q)].find((x) => x.textContent.trim().startsWith(from)); if (!e) throw new Error(`${alt}: no "${from}"`); return e; };
-      const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-      const upTo = (t, end) => { const i = t.indexOf(end); if (i < 0) throw new Error(`${alt}: no "${end}"`); return t.slice(0, i + end.length) + '.'; };
-      const noise = upTo($('[data-heard]').textContent, 'not heard from it before');
-      const bypass = upTo($('[data-entry="byp-fsl103"] p:not(.pd-change-field)').textContent, 'is bypassed');
-      const head = (q, from) => { const c = own(q, from).cloneNode(true), n = c.querySelector('.pd-quiet'); const k = n ? n.textContent : ''; if (n) n.remove(); return `<h2>${esc(c.textContent.trim())}${k ? ` <i>${esc(k)}</i>` : ''}</h2>`; };
-      const row = (n, name, fact) => `<li${fact ? ' class="fact"' : ''}>${n ? `<b>${n}</b>` : ''}<span>${esc(name)}${fact ? `<em>${esc(fact)}</em>` : ''}</span></li>`;
-      const field = (n, fact) => { const l = [...main.querySelectorAll('.pd-field-label')].find((x) => x.firstElementChild.textContent === String(n)); if (!l) throw new Error(`${alt}: no field ${n}`); return row(n, l.lastElementChild.textContent, fact); };
-      const rest = (a, z) => `<li><span>Fields ${a} to ${z}</span></li>`;
-      const list = (...r) => `<ol>${r.join('')}</ol>`, note = `<ol><li class="fact"><span><em>${esc(noise)}</em></span></li></ol>`;
-      const act = own('.pd-btn--primary', 'Accept the handover').outerHTML;
-      const parts = {
-        checklist: () => [head('h2', 'Safety'), list(field(1), field(2, bypass), field(3), field(4), field(5), field(6), rest(7, 13), field(14, noise)), act],
-        note: () => [head('h2', 'From Owen Burke'), note, act, head('h2', 'The shift log'), list(field(1), field(2, bypass), field(3), field(4), field(5), rest(6, 13))],
-        changes: () => [head('h2', 'Changed since'), list(...[...main.querySelectorAll('.pd-change')].map((c) => row('', c.querySelector('.pd-change-field').textContent, c.dataset.entry === 'byp-fsl103' && bypass))), head('h2', 'Note from'), note, act]
-      };
-      const html = parts[alt]();
-      document.body.innerHTML = `<main class="as-one">${html.join('')}</main>`;
-      document.head.append(Object.assign(document.createElement('style'), { textContent: `
-        body { background: #fff !important; margin: 0; }
-        .as-one { display: flex; flex-direction: column; box-sizing: border-box; min-height: ${TALL}px; padding: 24px; gap: 12px; }
-        .as-one h2 { margin: 0; font-size: 18px; font-weight: 650; line-height: 24px; }
-        .as-one h2:not(:first-child) { margin-top: 12px; }
-        .as-one i { margin-left: 4px; font-style: normal; font-weight: 400; color: #5c6b68; }
-        .as-one ol { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
-        .as-one ol:has(li + li) { flex: 1; }
-        .as-one li:not(.fact) { flex: 1; align-items: center; }
-        .as-one li { display: flex; gap: 12px; padding: 11px 14px; font-size: 16px; line-height: 22px; color: #45524f; }
-        .as-one li + li:not(.fact) { border-top: 1px solid #e3e8e6; }
-        .as-one .fact + li:not(.fact) { border-top-color: transparent; }
-        .as-one li b { flex: none; width: 18px; font-weight: 400; color: #5c6b68; font-variant-numeric: tabular-nums; }
-        .as-one .fact { padding-block: 14px; border-radius: 10px; background: #f6e9d0; color: #1a2321; font-weight: 600; }
-        .as-one em { display: block; font-style: normal; font-weight: 600; line-height: 22px; text-wrap: balance; }
-        .as-one .fact span:has(em) { font-weight: 400; }
-        .as-one .pd-btn { margin: 0; width: 100%; box-sizing: border-box; min-height: 48px; font-size: 16px; border-radius: 8px; }` }));
-      return document.querySelector('.as-one').offsetHeight;
-    }, [alt, TALL]);
-    if (tall > TALL) throw new Error(`${alt} is ${tall} tall, over ${TALL}`);
+  /* The running product with its fields emptied. The header, the title, the
+   * field names, the note, and the button are its own; the two facts are in
+   * the page's plain words, on the product's note color, so the distance
+   * between them is the picture. The fields nobody needs here share a row. */
+  const WIDE = 390, RATTLE = 'The pump has a rattle I have not heard before.', SHUTOFF = 'The pump’s automatic shutoff is off.';
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 3, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await open(page, `view=scenarios&alt=checklist&scenario=default&route=${HANDOVER}`);
+  await page.addStyleTag({ content: `.wb-frame-box { width: ${WIDE + 2}px !important; height: 900px !important; }` });
+  await page.waitForTimeout(500);
+  const app = page.frames().find((f) => f !== page.mainFrame());
+  const [tall, shots] = await app.evaluate(([RATTLE, SHUTOFF]) => {
+    const main = document.querySelector('main');
+    const button = [...main.querySelectorAll('.pd-btn--primary')].find((x) => x.textContent.trim() === 'Accept the handover').outerHTML;
+    const top = document.querySelector('.pd-top'); top.querySelector('.pd-nav').remove();
+    const title = `<div class="pd-head">${main.querySelector('h1').outerHTML}</div>`;
+    const label = (n) => { const l = [...main.querySelectorAll('.pd-field-label')].find((x) => x.firstElementChild.textContent === String(n)); if (!l) throw new Error(`no field ${n}`); return l.outerHTML; };
+    const field = (n, fact) => `<div class="pd-field${fact ? ' is-fact' : ''}">${label(n)}${fact ? `<p>${fact}</p>` : ''}</div>`;
+    const rest = (a, z) => `<div class="pd-field is-rest">Fields ${a} to ${z}</div>`;
+    const form = (name, ...rows) => `<section class="pd-section"><h2>${name}</h2><div class="pd-fields">${rows.join('')}</div></section>`;
+    const note = `<section class="pd-section"><h2>From Owen Burke</h2><blockquote class="pd-note"><p>${RATTLE}</p></blockquote></section>`;
+    const log = (z) => form('The shift log', field(1), field(2, SHUTOFF), field(3), rest(4, z));
+    const shots = {
+      a: title + form('The shift log', field(1), field(2, SHUTOFF), field(3), rest(4, 13), field(14, RATTLE)) + button,
+      b: title + note + button + log(13),
+      keep: title + note + log(14) + button
+    };
+    document.head.append(Object.assign(document.createElement('style'), { textContent: `
+      .pd-app { min-height: 0; } .pd-main { gap: 18px; padding: 20px 16px; }
+      .pd-top .pd-user { margin-left: auto; }
+      .pd-field { gap: 4px; padding-block: 11px; } .pd-field-label { font-size: 15px; font-weight: 400; color: var(--pd-muted); }
+      .is-rest { padding-left: 44px; font-size: 15px; color: var(--pd-muted); }
+      .is-fact { background: var(--pd-note-bg); } .is-fact .pd-field-label { color: var(--pd-ink); }
+      .is-fact p { padding-left: 28px; } .is-fact p, .pd-note p { font-size: 17px; line-height: 1.4; font-weight: 600; }
+      .pd-main > .pd-btn { width: 100%; min-height: 46px; font-size: 16px; }` }));
+    window.__show = (k) => { main.innerHTML = shots[k]; };
+    const heights = Object.keys(shots).map((k) => { window.__show(k); return document.querySelector('.pd-app').offsetHeight; });
+    main.style.minHeight = Math.max(...heights) - top.offsetHeight + 'px';
+    return [Math.max(...heights), Object.keys(shots)];
+  }, [RATTLE, SHUTOFF]);
+  if (tall > 860) throw new Error(`passdown is ${tall} tall`);
+  for (const k of shots) {
+    await app.evaluate((k) => window.__show(k), k);
+    await page.waitForTimeout(150);
     const b = await page.locator('.wb-frame-box').first().boundingBox();
-    await webp(await page.screenshot({ clip: { x: b.x + 1, y: b.y + 1, width: WIDE, height: TALL } }), `passdown-${letter}`);
-    await context.close();
-  }));
+    await webp(await page.screenshot({ clip: { x: b.x + 1, y: b.y + 1, width: WIDE, height: tall } }), `passdown-${k}`);
+  }
+  await context.close();
 }
 
 if (!only || only === 'workbench') {
