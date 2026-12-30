@@ -121,7 +121,12 @@ vec4 scene(vec2 at) {
   for (int j = 0; j < 4; j++) if (uA[j].z > 0.) {
     float k = uA[j].z; vec2 w = at - seat(j) - 6. * vec2(cos(uA[j].y), sin(uA[j].y) * .82) - (1. - k) * vec2(5., -5.);
     float lean = -.785 + .10 * cos(uA[j].y), c = cos(lean), s = sin(lean); w = vec2(c * w.x + s * w.y, -s * w.x + c * w.y);
-    w.x -= 11.3; col = mix(col, wood(w, float(j) * 7. + 3.), fill(bar(w, vec2(13., 1.7), 1.7)) * min(1., k * 2.));
+    w.x -= 11.3;
+    /* the stick goes in at a slant, so the ink cuts it off at one: under that line it shows through a little and is gone.
+       The line stays put on the ink, so a stick on its way out draws its own rounded end up through it. */
+    float under = (-11.3 - (1. - k) * 7.07 + .55 * w.y - w.x) / 1.14, on = fill(under);
+    on = max(on, .30 * (1. - smoothstep(0., 2.6, under)));
+    col = mix(col, wood(w, float(j) * 7. + 3.), fill(bar(w, vec2(14.5, 1.7), 1.7)) * on * min(1., k * 2.));
   }
   return vec4(col, 1.);
 }`.replace('REFLECT', '.42');
