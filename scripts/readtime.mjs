@@ -17,7 +17,9 @@
  *     list, the contact ask, the "Continue reading" foot, anything visually
  *     hidden and anything aria-hidden (a pull quote repeats a line already
  *     counted). A closed disclosure is not counted, because a reader opens it
- *     or does not; innerText leaves it out on its own.
+ *     or does not; innerText leaves it out on its own. The Listen button is
+ *     out too: its label is a word longer when a page has a recording that
+ *     matches it, and that word once moved a page from 5 minutes to 6.
  *   - 238 is silent reading of non-fiction (Brysbaert, 2019), and it is the
  *     rate #355 set every label to on 2026-10-02.
  *   - A picture is an <img> with alt text, so a screenshot, a photograph or a
@@ -60,7 +62,7 @@ const SPECIMENS = new Set(['design-system/index.html']);
 /* What a reader does not read, inside <main>. */
 const SKIP = [
   'nav.site-nav', 'nav.case-toc', 'nav.related',
-  'footer', '.case-ask',
+  'footer', '.case-ask', '.ra-listen',
   '.visually-hidden', '.sr-only', '[aria-hidden="true"]',
 ].join(', ');
 
