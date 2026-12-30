@@ -137,6 +137,12 @@ in the loop figure.
 print lower on that page, and not a status color: 5.98 on warm, where it sits.
 Nothing else takes it.
 
+**The screen worth keeping stands on its tags' green.** Under "What I'd keep"
+on the same page, the ground is `#ebf2ea`: the green of the "From A" and "From B"
+tags, `--color-accent-on-dark` `#9dbe95`, at 20% on white. It is declared on
+`.bc-keep` in `writing/built-curious.css` since 2026-12-30, and was warm
+before. Charcoal on it 13.45. It is that card's ground and nothing else's.
+
 **A stop for a person is the caution ink's third use**, and only the ink:
 the Agent Review write-up's "Pauses for a person" lane (until 2026-10-27, "Stops for a person"), its bracket, and the
 mark and "Who acts" answer on the two cards under it, against the sage of

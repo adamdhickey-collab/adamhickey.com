@@ -339,10 +339,11 @@
 }
 @media (min-width: 64rem) { .bc .bc-three { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-2xl); padding-right: calc(var(--space-3xl) + var(--space-xl)); } }
 /* The third screen is the result of the first two, not another choice: A and
-   B stand on the page, and it stands on the light tan. The ground reaches
-   past the screen, so all three screens stay one size and their words match. */
-.bc-keep { position: relative; isolation: isolate; margin-top: var(--space-2xl); --keep-pad: var(--space-md); }
-.bc-keep::before { content: ''; position: absolute; z-index: -1; inset: calc(-1 * var(--space-xl)) calc(-1 * var(--keep-pad)); border-radius: var(--radius-xl); background: var(--color-warm); }
+   B stand on the page, and it stands on the green of its "From" tags,
+   --color-accent-on-dark, at 20% on white. The ground reaches past the screen,
+   so all three screens stay one size and their words match. */
+.bc-keep { position: relative; isolation: isolate; margin-top: var(--space-2xl); --keep-pad: var(--space-md); --keep-ground: #ebf2ea; }
+.bc-keep::before { content: ''; position: absolute; z-index: -1; inset: calc(-1 * var(--space-xl)) calc(-1 * var(--keep-pad)); border-radius: var(--radius-xl); background: var(--keep-ground); }
 @media (min-width: 64rem) {
   .bc-keep { --keep-pad: var(--space-xl); margin-top: 0; margin-left: var(--space-3xl); margin-right: calc(-1 * var(--space-3xl)); }
 }
@@ -357,7 +358,7 @@
    Accept lands last. Each waiting screen holds its place, so nothing on the
    page moves. Without the script, or with less motion, all three just stand. */
 .is-building { --screen: #1b1e24; /* the Workbench's ground, which the pictures are drawn on */ }
-.is-building :is(li:nth-child(2), .bc-keep) .bc-shot { background: linear-gradient(var(--screen), var(--screen)) bottom / 100% calc(var(--in, 0) * 100%) no-repeat var(--color-warm); }
+.is-building :is(li:nth-child(2), .bc-keep) .bc-shot { background: linear-gradient(var(--screen), var(--screen)) bottom / 100% calc(var(--in, 0) * 100%) no-repeat var(--keep-ground, var(--color-warm)); }
 .is-building :is(li:nth-child(2), .bc-keep) .bc-shot > img { clip-path: inset(calc((1 - var(--in, 0)) * 100%) 0 0 0 round var(--radius-xl)); }
 .is-building .bc-three .bc-keep .bc-shot { overflow: visible; }
 .is-building:not(.is-built) .bc-three .bc-keep .bc-shot > img { clip-path: inset(calc((1 - var(--in, 0)) * 100%) 0 79% 0 round var(--radius-xl) var(--radius-xl) 0 0); }
