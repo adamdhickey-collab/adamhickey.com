@@ -339,15 +339,12 @@
 }
 @media (min-width: 64rem) { .bc .bc-three { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-2xl); padding-right: calc(var(--space-3xl) + var(--space-xl)); } }
 /* The third screen is the result of the first two, not another choice: A and
-   B stand on the page, and it stands on a ground of its own with an arrow
-   leading in. The ground reaches past the screen, so all three screens stay
-   one size and their words match. */
+   B stand on the page, and it stands on the light tan. The ground reaches
+   past the screen, so all three screens stay one size and their words match. */
 .bc-keep { position: relative; isolation: isolate; margin-top: var(--space-2xl); --keep-pad: var(--space-md); }
-.bc-keep::before { content: ''; position: absolute; z-index: -1; inset: calc(-1 * var(--space-xl)) calc(-1 * var(--keep-pad)); border-radius: var(--radius-xl); background: var(--color-tea-light); }
-.bc-keep-arrow { position: absolute; z-index: 1; top: calc(-1 * var(--space-xl)); left: 50%; width: 44px; height: 44px; padding: 10px; border-radius: var(--radius-pill); background: var(--color-accent-text); color: var(--color-white); transform: translate(-50%, -50%) rotate(90deg); }
+.bc-keep::before { content: ''; position: absolute; z-index: -1; inset: calc(-1 * var(--space-xl)) calc(-1 * var(--keep-pad)); border-radius: var(--radius-xl); background: var(--color-warm); }
 @media (min-width: 64rem) {
   .bc-keep { --keep-pad: var(--space-xl); margin-top: 0; margin-left: var(--space-3xl); margin-right: calc(-1 * var(--space-3xl)); }
-  .bc-keep-arrow { top: 50%; left: calc(-1 * var(--keep-pad)); transform: translate(-50%, -50%); }
 }
 /* Where each part came from, on the line of the heading it names. The places
    are measured on passdown-keep.webp: a retake that moves a heading moves these. */
