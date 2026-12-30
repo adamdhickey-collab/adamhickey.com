@@ -50,7 +50,7 @@ if (!only || only === 'passdown') {
   const WIDE = 390, RATTLE = 'The pump has a rattle I have not heard before.', SHUTOFF = 'The pump’s automatic shutoff is off.';
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 3, reducedMotion: 'reduce' });
   const page = await context.newPage();
-  await open(page, `view=scenarios&alt=checklist&scenario=default&route=${HANDOVER}`);
+  await open(page, `view=scenarios&theme=dark&alt=checklist&scenario=default&route=${HANDOVER}`);
   await page.addStyleTag({ content: `.wb-frame-box { width: ${WIDE + 2}px !important; height: 900px !important; }` });
   await page.waitForTimeout(500);
   const app = page.frames().find((f) => f !== page.mainFrame());
