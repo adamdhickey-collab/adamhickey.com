@@ -186,14 +186,23 @@
     open.className = 'bc-open'; open.setAttribute('aria-hidden', 'true'); open.setAttribute('data-read-aloud', 'skip');
     open.innerHTML = '<img src="../img/faunaform/faunaform-wordmark.svg" width="1049" height="114" alt=""><canvas></canvas>';
     sheet.appendChild(tool); sheet.appendChild(open);
+    /* Where the print runs by itself, a way to see it again. It holds its place
+       from the start, so nothing moves when it shows, and it stays once shown,
+       so it keeps the focus. */
+    var again = document.createElement('button');
+    again.type = 'button'; again.className = 'bc-replay'; again.setAttribute('data-read-aloud', 'skip');
+    again.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5v5h5M4.6 9.5a8 8 0 1 1-.6 4"/></svg>Replay<span class="visually-hidden"> the printing</span>';
+    sheet.parentNode.insertBefore(again, sheet.nextSibling);
     var plates = [].slice.call(el.querySelectorAll('.bc-plate'));
     /* Without the scenes' own script, the inks print by themselves. */
     var stir = window.bcCups && window.bcCups(open.children[1]), press = stir && window.bcSqueegee(tool);
     if (!press) PARTS = PARTS.filter(function (q) { return q.is === 'print'; });
     el.style.setProperty('--bc-run', all('vh') + 'vh');
-    return { el: el, sheet: sheet, open: open, logo: open.children[0], cups: open.children[1], tool: tool, plates: plates,
+    var k = { el: el, sheet: sheet, again: again, open: open, logo: open.children[0], cups: open.children[1], tool: tool, plates: plates,
       colors: plates.map(function (pl) { return getComputedStyle(pl).color.match(/\d+/g).slice(0, 3).map(Number); }),
       mix: stir, pull: press };
+    again.addEventListener('click', function () { k.began = false; run(k); });
+    return k;
   });
   /* side is 1 with the blade facing down the sheet, -1 facing up, and between as it turns over */
   function pull(k, n, at, left, side) {
@@ -246,12 +255,15 @@
   function run(k) {
     if (k.began) return;
     k.began = true;
+    /* a newer run, from the button, ends this one */
+    var turn = k.turn = (k.turn || 0) + 1;
     requestAnimationFrame(function first(from) {
       requestAnimationFrame(function step(now) {
+        if (k.turn !== turn) return;
         if (k.el.classList.contains('is-held') || calm.matches) { k.began = false; queue(); return; }
         k.done = clamp((now - from) / all('ms'));
         show(k, k.done, 'ms');
-        if (k.done < 1) requestAnimationFrame(step);
+        if (k.done < 1) requestAnimationFrame(step); else k.again.dataset.on = '';
       });
     });
   }
