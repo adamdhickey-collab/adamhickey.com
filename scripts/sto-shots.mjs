@@ -22,7 +22,10 @@
  *                      fills, so the screen holds still while its state
  *                      changes. Four of the seven columns, and everything
  *                      but what the step's note talks about is out of
- *                      focus.
+ *                      focus. The three on the page (stop, low, confirm)
+ *                      have a -clear twin with nothing out of focus, which
+ *                      the page shows first, and the run prints where
+ *                      their marks go, in % of the picture.
  *
  * The last two are the comparison figure, since 2026-11-22. The client's
  * design states the rule in its legend ("Blocks approve") and never drew
@@ -196,6 +199,7 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
 .flow th.low>span{display:inline-block}
 .flow .low>*{opacity:.5;filter:blur(3px)}
 .flow.ph .low>*{filter:blur(2.5px)}
+.clear .flow .low>*{opacity:1;filter:none}
 .flow .veil{position:absolute;inset:0;background:rgba(8,11,9,.72)}
 .flow .modal{left:50%;top:50%;transform:translate(-50%,-50%);width:440px}
 .flow.ph{width:360px;height:540px;padding:20px 14px;--cell:6px;--gutter:14px;--indent:8px}
@@ -209,16 +213,17 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
 
 /* The four states above. on: the rows in focus, source: the email
  * too, act: the Approve button too, dialog: the confirm dialog, whole.
- * Everything else blurs. */
+ * Everything else blurs. marks: what the page frames and names, each with
+ * the space the frame leaves around it, in px. */
 const flowRow = ([code, qty, plant, flags, cls = ''], lit) =>
   `<tr class="${cls}${lit ? '' : ' low'}"><td class="code">${cls === 'parent' ? `<span class="caret">${I.caret}</span>` : ''}${code}</td><td class="num">${qty}</td><td>${plant}</td><td class="flags">${flags}</td></tr>`;
 const MARTA = [['1000475', '1,200', '1PLB', HI], ['1000482', '3,200', '1PLB', MER + LO, 'parent'], ['1000482', '1,200', '1PLB', HI, 'child'], ['1000482', '2,000', '1PLB', LO, 'child'], ['1000540', '5,000', '1PLB', LO]];
 const LUCA = [['1000475', '600', '1PLB', HI], ['1000482', '1,400', '1PLB', HI], ['1000517', '800', '1PLZ', BAD, 'bad'], ['1000533', '2,400', '1PLB', HI], ['1000540', '1,000', '1PLB', HI]];
 const FLOW = {
-  stop: { who: 'Luca Ferrante', sum: '8 line items', rows: LUCA, on: [2], act: true, approve: 'off' },
+  stop: { who: 'Luca Ferrante', sum: '8 line items', rows: LUCA, on: [2], act: true, approve: 'off', marks: [['tr:nth-child(4)', 0], ['.actions .off', 5]] },
   merged: { who: 'Marta Ricci', sum: '42 line items &middot; 3 need review', rows: MARTA, on: [1, 2, 3], approve: 'pri' },
-  low: { who: 'Marta Ricci', sum: '42 line items &middot; 3 need review', rows: MARTA, on: [4], source: true, approve: 'pri' },
-  confirm: { who: 'Marta Ricci', sum: '42 line items &middot; 3 need review', rows: MARTA, on: [], approve: 'pri', dialog: true },
+  low: { who: 'Marta Ricci', sum: '42 line items &middot; 3 need review', rows: MARTA, on: [4], source: true, approve: 'pri', marks: [['tr:nth-child(6)', 0], ['.dl', 5]] },
+  confirm: { who: 'Marta Ricci', sum: '42 line items &middot; 3 need review', rows: MARTA, on: [], approve: 'pri', dialog: true, marks: [['.summary', 5]] },
 };
 const flow = (name, ph) => {
   const f = FLOW[name], w = ph ? [78, 54, 48] : [170, 90, 140];
@@ -339,9 +344,8 @@ const sheet = async (deviceScaleFactor) => {
 };
 const [desk, phone] = await Promise.all([sheet(2), sheet(3)]);
 
-for (const [name, [sel, pad, file]] of Object.entries(SHOTS)) {
-  if (only.length && !only.includes(name) && !only.includes(file)) continue;
-  const page = name.endsWith('-phone') ? phone : desk;
+const wanted = (...names) => !only.length || names.some((n) => only.includes(n));
+const shoot = async (page, sel, pad, file) => {
   const bb = await page.locator(sel).boundingBox();
   const png = await page.screenshot({ fullPage: true, clip: { x: bb.x - pad, y: bb.y - pad, width: bb.width + 2 * pad, height: bb.height + 2 * pad } });
   /* Chromium's own encoder, as every capture on the site; it is not
@@ -353,5 +357,19 @@ for (const [name, [sel, pad, file]] of Object.entries(SHOTS)) {
   }, png.toString('base64'));
   fs.writeFileSync(path.join(OUT, `${file}.webp`), Buffer.from(b64, 'base64'));
   console.log(`img/sto/${file}.webp ${w}x${h}`);
+};
+for (const [name, [sel, pad, file]] of Object.entries(SHOTS)) {
+  const page = name.endsWith('-phone') ? phone : desk;
+  const { marks } = FLOW[name.replace(/^flag-|-phone$/g, '')] || {};
+  if (wanted(name, file)) await shoot(page, sel, pad, file);
+  if (!marks || !wanted(`${name}-clear`)) continue;
+  await page.evaluate(() => document.body.classList.add('clear'));
+  await shoot(page, sel, pad, `${file}-clear`);
+  await page.evaluate(() => document.body.classList.remove('clear'));
+  for (const [what, out] of marks) console.log(`  ${what}  ` + await page.evaluate(([s, w, o]) => {
+    const f = document.querySelector(s).getBoundingClientRect(), b = document.querySelector(`${s} ${w}`).getBoundingClientRect();
+    const pc = (n, of) => `${+(n / of * 100).toFixed(2)}%`;
+    return `left: ${pc(b.left - o - f.left, f.width)}; top: ${pc(b.top - o - f.top, f.height)}; width: ${pc(b.width + 2 * o, f.width)}; height: ${pc(b.height + 2 * o, f.height)}`;
+  }, [sel, what, out]));
 }
 await browser.close();
