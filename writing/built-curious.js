@@ -170,14 +170,14 @@
      bottom, the next bottom to top over it. The ink is there wherever the blade
      has been. Between passes the blade rests in the margin while the next ink
      goes in front of it, and after the last it leaves the sheet. */
-  var PASS = 0.19, TURN = 0.05, REST = 5; // a pass and a turn, as parts of the printing; the margin, in % of the sheet
+  var PASS = 0.2, TURN = 0.04, REST = 5; // a pass and a turn, as parts of the printing; the margin, in % of the sheet
   /* What the sheet shows, in order: how long each part takes on a phone, in ms,
      and how much scroll it gets where the sheet is held, in vh. */
   var PARTS = [
-    { is: 'logo', ms: 1350, vh: 30 },
-    { is: 'mix', ms: 5700, vh: 142 },
-    { is: 'enter', ms: 450, vh: 15 },
-    { is: 'print', ms: 6900, vh: 248 }
+    { is: 'logo', ms: 1000, vh: 22 },
+    { is: 'mix', ms: 7800, vh: 195 },
+    { is: 'enter', ms: 400, vh: 14 },
+    { is: 'print', ms: 9600, vh: 344 }
   ];
   function all(unit) { return PARTS.reduce(function (n, q) { return n + q[unit]; }, 0); }
   var inks = [].slice.call(document.querySelectorAll('[data-inks]')).map(function (el) {
