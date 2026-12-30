@@ -9,6 +9,7 @@
                  scroll: one, then a crowd, then a grid
    "Which would you keep?" holds its three screens and builds them: A stands,
    B comes up, and the third is put together out of the two.
+   Each attempt in the hallway is stamped as its words are read.
    Lower down, a squeegee prints a hare in four passes, one ink each, top to
    bottom and then bottom to top. On a phone nothing is held: each picture
    moves as it passes through the window, and the hare prints itself once.
@@ -319,11 +320,27 @@
     });
   }
 
+  /* The stamps on the three attempts. Each comes down once, when its words
+     reach the middle of the window, where the line beside them marks the step.
+     One already passed on arrival is just there. */
+  var stamps = [].slice.call(document.querySelectorAll('.bc-stamp'));
+  function stamp() {
+    stamps = stamps.filter(function (el) {
+      var r = el.parentNode.getBoundingClientRect(), waiting = el.classList.contains('is-waiting');
+      var reached = r.top + r.height / 2 < (window.innerHeight + BARS) / 2 + window.innerHeight * 0.05;
+      if (!calm.matches && !reached) { if (!waiting) el.classList.add('is-waiting'); return true; }
+      el.classList.remove('is-waiting');
+      if (waiting && !calm.matches && r.bottom > 0) el.classList.add('is-stamped');
+      return false;
+    });
+  }
+
   /* The then-and-now rows: real use moves up from last to third. */
   var now = document.querySelector('.bc-model.is-now');
   function loose() {
     var still = calm.matches;
     build.forEach(assemble);
+    stamp();
     if (now) now.style.setProperty('--late', still ? 0 : (1 - settle(passed(now), 0.2, 0.75)).toFixed(4));
     scenes.forEach(function (s) {
       if (!s.apps || s.stage) return;
