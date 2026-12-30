@@ -293,6 +293,19 @@
 .bc-apps[data-step="2"] i { --head: var(--color-accent-text); --act: var(--color-accent-text); }
 .bc-apps[data-step="2"] i:nth-child(n) { transition-delay: 0s; }
 
+/* ---------- the app, before the attempts ----------
+   The Lucy Learns case study's first three phones, in its own frame
+   (.build-flow in style.css), on the page's two edges from 80rem. Narrower
+   than that the column beside the words would draw a phone under 200px wide,
+   so the row goes under them. 314px is the widest a 620px capture is drawn.
+   Below 600px it is the case study's sideways strip, and gets back the bleed
+   that .bc ol takes off. */
+@media (max-width: 79.98rem) { .bc .bc-app { grid-template-columns: minmax(0, 1fr); } }
+.bc .bc-flow .build-flow-row { max-width: none; }
+@media (min-width: 600px) { .bc .bc-flow .build-flow-row { grid-template-columns: repeat(3, minmax(0, 314px)); justify-content: space-between; } }
+@media (max-width: 599.98px) { .bc .bc-flow .build-flow-row { margin-inline: calc(var(--gutter) * -1); padding: 0 var(--gutter) var(--space-sm); } }
+.bc-app + .bc-scene { margin-top: var(--space-block); }
+
 /* ---------- two models ---------- */
 /* Same five places in both rows, so the one solid block can be compared by
    position. In the second row it starts where the first row leaves it, last,
@@ -515,6 +528,7 @@
   .bc-charcoal { --line: var(--rule-on-dark-strong); }
   .bc-step + .bc-step,
   .bc-head + :is(.bc-scene, .bc-demo, .bc-proj),
+  .bc-app + .bc-scene,
   .bc-text + .bc-models,
   .bc-model + .bc-model,
   .bc-cap--held + .bc-text,
