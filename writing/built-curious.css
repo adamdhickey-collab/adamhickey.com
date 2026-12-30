@@ -4,8 +4,9 @@
 
    Tokens only, from color.css, shell.css, and type.css. The static page is
    the design; .is-pinned (built-curious.js, from 64rem, with motion allowed)
-   holds a scene's picture beside its steps. No text ever waits at opacity 0
-   for a scroll: only the pictures change.
+   holds a scene's picture beside its steps. Text doesn't wait for a scroll,
+   only the pictures change, but for the two answers under B and the keep in
+   "which one would you keep": those arrive with the screen they are about.
    ========================================================================== */
 .bc {
   --bc-bar: 3rem;
@@ -330,6 +331,42 @@
 .bc-from { position: absolute; right: 4.1%; transform: translateY(-50%); padding: var(--space-2xs) var(--space-xs); background: var(--color-accent-on-dark); color: var(--color-charcoal); font-size: var(--text-xs); font-weight: var(--weight-semibold); line-height: var(--leading-ui); }
 .bc-from--note { top: 24.1%; }
 .bc-from--list { top: 45.7%; }
+/* ---- built by the scroll (built-curious.js, "which one would you keep") ----
+   A stands from the start. B comes up beside it, then the third screen is put
+   together out of them: the note slides over from B, the checklist from A, and
+   Accept lands last. Each waiting screen holds its place, so nothing on the
+   page moves. Without the script, or with less motion, all three just stand. */
+.is-building { --screen: #1b1e24; /* the Workbench's ground, which the pictures are drawn on */ }
+.is-building :is(li:nth-child(2), .bc-keep) .bc-shot { background: linear-gradient(var(--screen), var(--screen)) bottom / 100% calc(var(--in, 0) * 100%) no-repeat var(--color-warm); }
+.is-building :is(li:nth-child(2), .bc-keep) .bc-shot > img { clip-path: inset(calc((1 - var(--in, 0)) * 100%) 0 0 0 round var(--radius-xl)); }
+.is-building .bc-three .bc-keep .bc-shot { overflow: visible; }
+.is-building:not(.is-built) .bc-three .bc-keep .bc-shot > img { clip-path: inset(calc((1 - var(--in, 0)) * 100%) 0 79% 0 round var(--radius-xl) var(--radius-xl) 0 0); }
+/* Three pieces cut from the same picture, edged in the green of their "From"
+   tags while they travel. --y and --h are where each is on passdown-keep.webp,
+   in % of its height, with the cuts between its parts. */
+.bc-piece { position: absolute; top: calc(var(--y) * 1%); left: 2.5%; width: 95%; height: calc(var(--h) * 1%); overflow: hidden; visibility: hidden; }
+.bc-piece img { position: absolute; top: calc(var(--y) / var(--h) * -100%); left: calc(2.5% / -0.95); width: calc(100% / 0.95); max-width: none; }
+.bc-piece--note { --y: 21; --h: 21; }
+.bc-piece--list { --y: 42.6; --h: 44.2; }
+.bc-piece--accept { --y: 87.4; --h: 10.4; }
+.bc-piece[data-on] { visibility: visible; }
+.bc-piece[data-away] { box-shadow: 0 0 0 2px var(--color-accent-on-dark), var(--shadow-device); }
+.is-built .bc-piece { visibility: hidden; }
+@media screen {
+  .is-building :is(li:nth-child(2), .bc-keep) > p, .is-building .bc-from { transition: opacity var(--motion-enter) var(--ease); }
+  :root:not(.is-reading) .is-building :is(li:nth-child(2), .bc-keep):not([data-said]) > p,
+  .is-building .bc-from:not([data-on]) { opacity: 0; }
+}
+/* Held: all three fit under the bars, so a short window gets smaller screens,
+   and one too short to read them in is not held: they build as they pass. */
+@media (min-width: 64rem) {
+  .bc-hold.is-held { --bc-top: calc(var(--nav-height) + var(--bc-bar)); }
+  .bc-hold.is-held::after { content: ''; display: block; height: 220vh; }
+  .bc .is-held .bc-three {
+    position: sticky; top: calc(var(--bc-top) + var(--space-3xl)); justify-content: space-between; column-gap: 0;
+    grid-template-columns: repeat(3, min((100% - 2 * var(--space-2xl)) / 3, (100vh - var(--bc-top) - 13.5rem) * 1170 / 1761));
+  }
+}
 .bc-after { display: grid; gap: var(--space-3xl); padding-top: var(--space-section); }
 @media (min-width: 64rem) {
   .bc-after { grid-template-columns: var(--bc-words) minmax(0, 1fr); gap: var(--bc-gap); }
