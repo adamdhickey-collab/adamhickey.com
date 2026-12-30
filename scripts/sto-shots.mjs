@@ -21,7 +21,8 @@
  *                      750 x 500 (360 x 540 on a phone) that the dialog
  *                      fills, so the screen holds still while its state
  *                      changes. Four of the seven columns, and everything
- *                      but the line in question is turned down.
+ *                      but what the step's note talks about is out of
+ *                      focus.
  *
  * The last two are the comparison figure, since 2026-11-22. The client's
  * design states the rule in its legend ("Blocks approve") and never drew
@@ -190,7 +191,9 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
 .flow:not(.ph) .rt td:nth-child(3){padding-left:36px}
 .flow .actions{margin-top:auto}
 .flow .bad td:nth-child(3){color:var(--redsoft)}
-.flow .low>*{opacity:.38}
+.flow th.low>span{display:inline-block}
+.flow .low>*{opacity:.5;filter:blur(3px)}
+.flow.ph .low>*{filter:blur(2.5px)}
 .flow .veil{position:absolute;inset:0;background:rgba(8,11,9,.72)}
 .flow .modal{left:50%;top:50%;transform:translate(-50%,-50%);width:440px}
 .flow.ph{width:360px;height:540px;padding:20px 14px;--cell:6px;--gutter:14px;--indent:8px}
@@ -202,27 +205,28 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
 .flow.ph .modal{width:328px;padding:22px 18px 18px}.ph .modal .btn{padding:0 12px;font-size:14px}
 `;
 
-/* The four states above. on: which rows stay lit; the rest turn down. */
+/* The four states above. on: the rows in focus, source: the email
+ * too, act: the Approve button too. Everything else blurs. */
 const flowRow = ([code, qty, plant, flags, cls = ''], lit) =>
   `<tr class="${cls}${lit ? '' : ' low'}"><td class="code">${cls === 'parent' ? `<span class="caret">${I.caret}</span>` : ''}${code}</td><td class="num">${qty}</td><td>${plant}</td><td class="flags">${flags}</td></tr>`;
 const MARTA = [['1000475', '1,200', '1PLB', HI], ['1000482', '3,200', '1PLB', MER + LO, 'parent'], ['1000482', '1,200', '1PLB', HI, 'child'], ['1000482', '2,000', '1PLB', LO, 'child'], ['1000540', '5,000', '1PLB', LO]];
 const LUCA = [['1000475', '600', '1PLB', HI], ['1000482', '1,400', '1PLB', HI], ['1000517', '800', '1PLZ', BAD, 'bad'], ['1000533', '2,400', '1PLB', HI], ['1000540', '1,000', '1PLB', HI]];
 const FLOW = {
-  stop: { who: 'Luca Ferrante', sum: '8 line items', rows: LUCA, on: [2], approve: 'off' },
+  stop: { who: 'Luca Ferrante', sum: '8 line items', rows: LUCA, on: [2], act: true, approve: 'off' },
   merged: { who: 'Marta Ricci', sum: '42 line items &middot; 3 need review', rows: MARTA, on: [1, 2, 3], approve: 'pri' },
   low: { who: 'Marta Ricci', sum: '42 line items &middot; 3 need review', rows: MARTA, on: [4], source: true, approve: 'pri' },
-  confirm: { who: 'Marta Ricci', sum: '42 line items &middot; 3 need review', rows: MARTA, on: [0, 1, 2, 3, 4], source: true, approve: 'pri', dialog: true },
+  confirm: { who: 'Marta Ricci', sum: '42 line items &middot; 3 need review', rows: MARTA, on: [], approve: 'pri', dialog: true },
 };
 const flow = (name, ph) => {
   const f = FLOW[name], w = ph ? [78, 54, 48] : [170, 90, 140];
-  return `<section id="flag-${name}${ph ? '-phone' : ''}" class="flow${ph ? ' ph' : ''}"><div class="top"><b>STO request &middot; ${f.who}</b><span>${f.sum}</span></div>
+  return `<section id="flag-${name}${ph ? '-phone' : ''}" class="flow${ph ? ' ph' : ''}"><div class="top low"><b>STO request &middot; ${f.who}</b><span>${f.sum}</span></div>
 <div class="dl${f.source ? '' : ' low'}">${I.download}<span>Download original email</span></div>
-<div class="tablewrap"><table class="rt"><tr><th class="code" style="width:${w[0]}px">${ph ? 'Product' : 'Product code'}</th><th class="num" style="width:${w[1]}px">Qty</th><th style="width:${w[2]}px${ph ? '' : ';padding-left:36px'}">${ph ? 'To' : 'Destination'}</th><th>Flag</th></tr>
+<div class="tablewrap"><table class="rt"><tr><th class="code low" style="width:${w[0]}px"><span>${ph ? 'Product' : 'Product code'}</span></th><th class="num low" style="width:${w[1]}px"><span>Qty</span></th><th class="low" style="width:${w[2]}px${ph ? '' : ';padding-left:36px'}"><span>${ph ? 'To' : 'Destination'}</span></th><th class="low"><span>Flag</span></th></tr>
 ${f.rows.map((r, i) => flowRow(r, f.on.includes(i))).join('\n')}</table></div>
-<div class="actions"><span class="btn dline">Reject</span><span class="btn ${f.approve}">Approve</span></div>${f.dialog ? `
-<div class="veil"></div><div class="modal"><h2>Approve STO</h2><p class="desc">This creates the STO in SAP and emails the original sender. Review the flags before you confirm.</p>
+<div class="actions"><span class="low"><span class="btn dline">Reject</span></span><span${f.act ? '' : ' class="low"'}><span class="btn ${f.approve}">Approve</span></span></div>${f.dialog ? `
+<div class="veil"></div><div class="modal"><h2>Approve STO</h2><div class="low"><p class="desc">This creates the STO in SAP and emails the original sender. Review the flags before you confirm.</p></div>
 <div class="summary">Marta Ricci &middot; 42 line items &middot; 2PLA to 1PLB<em>3 lines need review</em></div>
-<div class="actions"><span class="btn ghost">Cancel</span><span class="btn pri">Confirm approval</span></div></div>` : ''}</section>`;
+<div class="actions low"><span class="btn ghost">Cancel</span><span class="btn pri">Confirm approval</span></div></div>` : ''}</section>`;
 };
 
 const HTML = `<!doctype html>
