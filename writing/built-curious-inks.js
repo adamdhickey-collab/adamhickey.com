@@ -1,7 +1,7 @@
 /* The Faunaform print's two scenes, drawn flat and seen from straight above:
    the four cups the inks are mixed in, and the squeegee that prints them.
-   Solid colors and no shadows. The ink is the one thing that isn't a plain
-   shape: it folds and pools unevenly, and a window's reflection bends in it.
+   Solid colors and no shadows. The wood has a flat grain, and the ink is the
+   one thing that isn't a plain shape: it folds and pools unevenly, and a window's reflection bends in it.
 
    bcCups(canvas)      -> draw(t), t from 0 to 1
    bcSqueegee(canvas)  -> draw({ at, n, color, left, side })
@@ -40,13 +40,23 @@
 precision highp float;
 uniform vec2 uRes; uniform int uAA;
 out vec4 outColor;
-const vec3 WOOD = vec3(222, 190, 144) / 255., RUBBER = vec3(92, 98, 98) / 255., GLASS = vec3(222, 226, 224) / 255.;
+const vec3 WOOD = vec3(222, 190, 144) / 255., GRAIN = vec3(186, 145, 96) / 255., RUBBER = vec3(92, 98, 98) / 255., GLASS = vec3(222, 226, 224) / 255.;
 float px;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 /* 1 inside a shape and 0 outside it, from the distance to its edge */
 float fill(float d) { return clamp(.5 - d / px, 0., 1.); }
 float bar(vec2 p, vec2 half_, float r) { vec2 q = abs(p) - half_ + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+/* the grain of a popsicle stick, flat: thin lines the length of the wood, each
+   its own width, wandering a little and fading in and out. p is measured from
+   the middle of the piece, x along it, so the grain moves and turns with the
+   wood and is the same size on a stick and on the squeegee's handle. */
+vec3 wood(vec2 p, float seed) {
+  float y = p.y + .55 * noise(vec2(p.x * .07, seed)) + .12 * noise(vec2(p.x * .31, seed + 9.)), row = floor(y / .62);
+  float one = hash(vec2(row, seed)), two = hash(vec2(seed, row + 5.)), d = abs(y - (row + .35 + .3 * one) * .62);
+  float here = smoothstep(.22, .55, noise(vec2(p.x * .12 + one * 40., row * 3. + seed)));
+  return mix(WOOD, GRAIN, fill(d - .035 - .065 * two) * here * (.55 + .45 * one));
+}
 vec4 scene(vec2 p);
 void main() {
   vec4 col = vec4(0.); px = 100. / uRes.x;
@@ -111,7 +121,7 @@ vec4 scene(vec2 at) {
   for (int j = 0; j < 4; j++) if (uA[j].z > 0.) {
     float k = uA[j].z; vec2 w = at - seat(j) - 6. * vec2(cos(uA[j].y), sin(uA[j].y) * .82) - (1. - k) * vec2(5., -5.);
     float lean = -.785 + .10 * cos(uA[j].y), c = cos(lean), s = sin(lean); w = vec2(c * w.x + s * w.y, -s * w.x + c * w.y);
-    col = mix(col, WOOD, fill(bar(w - vec2(11.3, 0.), vec2(13., 1.7), 1.7)) * min(1., k * 2.));
+    w.x -= 11.3; col = mix(col, wood(w, float(j) * 7. + 3.), fill(bar(w, vec2(13., 1.7), 1.7)) * min(1., k * 2.));
   }
   return vec4(col, 1.);
 }`.replace('REFLECT', '.42');
@@ -146,7 +156,8 @@ vec4 scene(vec2 at) {
   }
   /* the blade shows on the side it is printing toward, and the handle covers it */
   float s = abs(uSide); col = over(col, RUBBER, fill(bar(p - vec2(50., s * .6), vec2(43.5, s * .6), 0.)) * step(.01, s));
-  return over(col, WOOD, fill(bar(p - vec2(50., -s * 2.2), vec2(44.5, 2.2), .9)));
+  /* the grain is read in the sheet's own direction, so it doesn't jump as the blade turns over */
+  return over(col, wood(vec2(at.x - 50., at.y - uAt + uSide * 2.2), 31.), fill(bar(p - vec2(50., -s * 2.2), vec2(44.5, 2.2), .9)));
 }`;
   function clamp(n) { return Math.max(0, Math.min(1, n)); }
   function ease(n) { n = clamp(n); return n * n * (3 - 2 * n); }
