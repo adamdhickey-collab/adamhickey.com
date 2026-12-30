@@ -84,7 +84,7 @@ const line = (code, qty, flags, cls = '') =>
 const CSS = `
 :root{--bg:#1e2521;--side:#18201b;--panel:#121a15;--panel2:#1b231e;--line:#2c3630;--text:#e9ede9;--soft:#a4ada6;--muted:#7f8a82;--lime:#c3e48a;--amber:#f2c94c;--red:#d9363e;--redsoft:#f07a7f;--green:#2f9e57;--orange:#f08a4b;
   --cell:16px;--gutter:22px;--indent:20px;--flag-h:24px}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,sans-serif;color:var(--text);background:#0e1110;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}body{margin:0;padding-bottom:20px;font-family:Inter,sans-serif;color:var(--text);background:#0e1110;-webkit-font-smoothing:antialiased}
 .screen{width:1440px;height:900px;position:relative;overflow:hidden;background:var(--bg)}
 .screen.dim{background:#0e1110}
 .app{display:grid;grid-template-columns:288px 1fr;height:100%}
@@ -191,6 +191,8 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
 .flow:not(.ph) .rt td:nth-child(3){padding-left:36px}
 .flow .actions{margin-top:auto}
 .flow .bad td:nth-child(3){color:var(--redsoft)}
+/* The value in doubt takes its flag's color, as the bad plant does above. */
+.flow[id^=flag-low] tr:not(.low) td.num{color:var(--amber)}
 .flow th.low>span{display:inline-block}
 .flow .low>*{opacity:.5;filter:blur(3px)}
 .flow.ph .low>*{filter:blur(2.5px)}
@@ -206,7 +208,8 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
 `;
 
 /* The four states above. on: the rows in focus, source: the email
- * too, act: the Approve button too. Everything else blurs. */
+ * too, act: the Approve button too, dialog: the confirm dialog, whole.
+ * Everything else blurs. */
 const flowRow = ([code, qty, plant, flags, cls = ''], lit) =>
   `<tr class="${cls}${lit ? '' : ' low'}"><td class="code">${cls === 'parent' ? `<span class="caret">${I.caret}</span>` : ''}${code}</td><td class="num">${qty}</td><td>${plant}</td><td class="flags">${flags}</td></tr>`;
 const MARTA = [['1000475', '1,200', '1PLB', HI], ['1000482', '3,200', '1PLB', MER + LO, 'parent'], ['1000482', '1,200', '1PLB', HI, 'child'], ['1000482', '2,000', '1PLB', LO, 'child'], ['1000540', '5,000', '1PLB', LO]];
@@ -224,9 +227,9 @@ const flow = (name, ph) => {
 <div class="tablewrap"><table class="rt"><tr><th class="code low" style="width:${w[0]}px"><span>${ph ? 'Product' : 'Product code'}</span></th><th class="num low" style="width:${w[1]}px"><span>Qty</span></th><th class="low" style="width:${w[2]}px${ph ? '' : ';padding-left:36px'}"><span>${ph ? 'To' : 'Destination'}</span></th><th class="low"><span>Flag</span></th></tr>
 ${f.rows.map((r, i) => flowRow(r, f.on.includes(i))).join('\n')}</table></div>
 <div class="actions"><span class="low"><span class="btn dline">Reject</span></span><span${f.act ? '' : ' class="low"'}><span class="btn ${f.approve}">Approve</span></span></div>${f.dialog ? `
-<div class="veil"></div><div class="modal"><h2>Approve STO</h2><div class="low"><p class="desc">This creates the STO in SAP and emails the original sender. Review the flags before you confirm.</p></div>
+<div class="veil"></div><div class="modal"><h2>Approve STO</h2><p class="desc">This creates the STO in SAP and emails the original sender. Review the flags before you confirm.</p>
 <div class="summary">Marta Ricci &middot; 42 line items &middot; 2PLA to 1PLB<em>3 lines need review</em></div>
-<div class="actions low"><span class="btn ghost">Cancel</span><span class="btn pri">Confirm approval</span></div></div>` : ''}</section>`;
+<div class="actions"><span class="btn ghost">Cancel</span><span class="btn pri">Confirm approval</span></div></div>` : ''}</section>`;
 };
 
 const HTML = `<!doctype html>
