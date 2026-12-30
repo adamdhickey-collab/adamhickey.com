@@ -54,6 +54,16 @@ if (!only || only === 'passdown') {
   await page.addStyleTag({ content: `.wb-frame-box { width: ${WIDE + 2}px !important; height: 900px !important; }` });
   await page.waitForTimeout(500);
   const app = page.frames().find((f) => f !== page.mainFrame());
+  /* In the Workbench's own colors rather than Passdown's, so the three screens
+   * and the prototype they come from read as one thing. */
+  const theme = await page.evaluate((map) => {
+    const from = getComputedStyle(document.documentElement);
+    return Object.entries(map).map(([to, wb]) => {
+      const v = from.getPropertyValue(`--wb-${wb}`).trim(); if (!v) throw new Error(`no --wb-${wb}`);
+      return `--pd-${to}: ${v};`;
+    }).join(' ');
+  }, { canvas: 'ground', surface: 'surface', ink: 'ink', muted: 'muted', line: 'line', 'line-strong': 'line-control', accent: 'accent', 'accent-hover': 'accent-hover', 'on-accent': 'on-accent', 'accent-soft': 'accent-soft', 'note-bg': 'accent-soft', focus: 'accent' });
+  await app.addStyleTag({ content: `html[data-theme="dark"] { ${theme} }` });
   const [tall, shots] = await app.evaluate(([RATTLE, SHUTOFF]) => {
     const main = document.querySelector('main');
     const button = [...main.querySelectorAll('.pd-btn--primary')].find((x) => x.textContent.trim() === 'Accept the handover').outerHTML;
