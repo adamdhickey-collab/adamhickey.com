@@ -7,6 +7,8 @@
      swap, wipe  one picture a step, uncovered from below or from the left
      apps        one drawing of forty screens, redrawn at every point of the
                  scroll: one, then a crowd, then a grid
+   "Which would you keep?" holds its three screens and builds them: A stands,
+   B comes up, and the third is put together out of the two.
    Lower down, a squeegee prints a hare in four passes, one ink each, top to
    bottom and then bottom to top. On a phone nothing is held: each picture
    moves as it passes through the window, and the hare prints itself once.
@@ -267,10 +269,61 @@
       });
     });
   }
+  /* ---- which one would you keep ----
+     B comes up beside A. Then the third screen opens with nothing on it, the
+     note slides over from B, the checklist from A, and Accept lands last. Held,
+     it runs over the length of the hold. On a phone the screens are already
+     one after another, so only the third builds, from below, as it passes. */
+  var build = [].slice.call(document.querySelectorAll('.bc-hold')).map(function (el) {
+    var shots = [].slice.call(el.querySelectorAll('.bc-shot')), keep = el.querySelector('.bc-keep'), from = el.querySelectorAll('.bc-from');
+    var parts = [
+      { is: 'note', of: 1, up: 0, t: [0.46, 0.6], tag: from[0] },
+      { is: 'list', of: 0, up: 0.216, t: [0.62, 0.78], tag: from[1] }, // the checklist sits this much higher on A
+      { is: 'accept', t: [0.8, 0.88] }
+    ];
+    parts.forEach(function (q) {
+      var im = document.createElement('img');
+      q.el = document.createElement('div'); q.el.className = 'bc-piece bc-piece--' + q.is; q.el.setAttribute('aria-hidden', 'true');
+      im.alt = ''; q.el.appendChild(im);
+      im.width = 1170; im.height = 1761; im.loading = 'lazy'; im.src = shots[2].querySelector('img').src;
+      shots[2].insertBefore(q.el, from[0]);
+    });
+    return { el: el, b: el.querySelector('li:nth-child(2)'), keep: keep, shots: shots, parts: parts };
+  });
+  var roomy = window.matchMedia('(min-width: 64rem) and (min-height: 47rem) and (prefers-reduced-motion: no-preference)');
+  var across = window.matchMedia('(min-width: 64rem)');
+  function put(el, name, on) { if (el.hasAttribute(name) !== on) el.toggleAttribute(name, on); }
+  function assemble(k) {
+    var held = k.el.classList.contains('is-held'), wide = across.matches, t;
+    k.el.classList.toggle('is-building', !calm.matches);
+    if (calm.matches) return;
+    if (held) {
+      var three = k.keep.parentNode, r = k.el.getBoundingClientRect();
+      t = clamp((parseFloat(getComputedStyle(three).top) - r.top) / (r.height - three.offsetHeight));
+    } else t = wide ? passed(k.shots[2]) : 0.3 + 0.7 * passed(k.shots[2]);
+    var b = wide ? settle(t, 0.06, 0.24) : 1;
+    k.b.style.setProperty('--in', b.toFixed(4));
+    k.keep.style.setProperty('--in', settle(t, 0.34, 0.45).toFixed(4));
+    put(k.b, 'data-said', b > 0.9);
+    put(k.keep, 'data-said', t >= 0.88);
+    k.el.classList.toggle('is-built', t >= 0.88);
+    var home = k.shots[2].getBoundingClientRect();
+    k.parts.forEach(function (q) {
+      var p = settle(t, q.t[0], q.t[1]), x = 0, y = home.height * 0.02;
+      if (wide && q.tag) { x = k.shots[q.of].getBoundingClientRect().left - home.left; y = -q.up * home.height; }
+      q.el.style.transform = 'translate(' + (x * (1 - p)).toFixed(1) + 'px,' + (y * (1 - p)).toFixed(1) + 'px)';
+      q.el.style.opacity = wide && q.tag ? 1 : p.toFixed(3);
+      put(q.el, 'data-on', p > 0);
+      put(q.el, 'data-away', wide && !!q.tag && p > 0 && p < 1);
+      if (q.tag) put(q.tag, 'data-on', p === 1);
+    });
+  }
+
   /* The then-and-now rows: real use moves up from last to third. */
   var now = document.querySelector('.bc-model.is-now');
   function loose() {
     var still = calm.matches;
+    build.forEach(assemble);
     if (now) now.style.setProperty('--late', still ? 0 : (1 - settle(passed(now), 0.2, 0.75)).toFixed(4));
     scenes.forEach(function (s) {
       if (!s.apps || s.stage) return;
@@ -325,10 +378,12 @@
   function set() {
     scenes.forEach(fits.matches ? pin : unpin);
     inks.forEach(function (k) { k.el.classList.toggle('is-held', fits.matches); });
+    build.forEach(function (k) { k.el.classList.toggle('is-held', roomy.matches); });
     read();
   }
   set();
   fits.addEventListener('change', set);
+  roomy.addEventListener('change', set);
   calm.addEventListener('change', queue);
 
   /* Holding a scene makes the page taller, so an address with a chapter in it
