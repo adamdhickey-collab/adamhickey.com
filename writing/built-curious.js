@@ -174,10 +174,10 @@
   /* What the sheet shows, in order: how long each part takes on a phone, in ms,
      and how much scroll it gets where the sheet is held, in vh. */
   var PARTS = [
-    { is: 'logo', ms: 900, vh: 20 },
-    { is: 'mix', ms: 3800, vh: 95 },
-    { is: 'enter', ms: 300, vh: 10 },
-    { is: 'print', ms: 4600, vh: 165 }
+    { is: 'logo', ms: 1350, vh: 30 },
+    { is: 'mix', ms: 5700, vh: 142 },
+    { is: 'enter', ms: 450, vh: 15 },
+    { is: 'print', ms: 6900, vh: 248 }
   ];
   function all(unit) { return PARTS.reduce(function (n, q) { return n + q[unit]; }, 0); }
   var inks = [].slice.call(document.querySelectorAll('[data-inks]')).map(function (el) {
