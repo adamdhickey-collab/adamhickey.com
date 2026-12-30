@@ -10,6 +10,7 @@
    "Which would you keep?" holds its three screens and builds them: A stands,
    B comes up, and the third is put together out of the two.
    Each attempt in the hallway is stamped as its words are read.
+   Each order screen opens sharp, then goes soft around what matters.
    Lower down, a squeegee prints a hare in four passes, one ink each, top to
    bottom and then bottom to top. On a phone nothing is held: each picture
    moves as it passes through the window, and the hare prints itself once.
@@ -335,12 +336,38 @@
     });
   }
 
+  /* The order screens. The picture on the page is the focused one; a clear copy
+     goes over it here, and built-curious.css takes the copy away once the
+     screen on show nears the middle of the window. Each plays once. */
+  var looks = [].slice.call(document.querySelectorAll('.bc-scene--order .bc-shot')).map(function (shot) {
+    var pic = shot.querySelector('picture'), clear = pic.cloneNode(true), im = clear.querySelector('img');
+    [].forEach.call(clear.children, function (c) {
+      var at = c === im ? 'src' : 'srcset';
+      c.setAttribute(at, c.getAttribute(at).replace(/\.webp.*$/, '-clear.webp?v=1'));
+    });
+    im.alt = ''; clear.className = 'bc-clear'; clear.setAttribute('aria-hidden', 'true');
+    shot.insertBefore(clear, pic.nextSibling);
+    return { shot: shot, frame: shot.parentNode, im: im };
+  });
+  function look() {
+    looks = looks.filter(function (k) {
+      var next = k.frame.nextElementSibling, held = k.frame.parentNode.classList.contains('bc-stage');
+      if (held && (!k.frame.hasAttribute('data-on') || (next && next.hasAttribute('data-on')))) return true;
+      var r = k.shot.getBoundingClientRect();
+      if (!k.im.complete || r.top + r.height / 2 > window.innerHeight * 0.7) return true;
+      k.shot.classList.add('is-focused');
+      return false;
+    });
+  }
+  looks.forEach(function (k) { k.im.addEventListener('load', queue); });
+
   /* The then-and-now rows: real use moves up from last to third. */
   var now = document.querySelector('.bc-model.is-now');
   function loose() {
     var still = calm.matches;
     build.forEach(assemble);
     stamp();
+    look();
     if (now) now.style.setProperty('--late', still ? 0 : (1 - settle(passed(now), 0.2, 0.75)).toFixed(4));
     scenes.forEach(function (s) {
       if (!s.apps || s.stage) return;
