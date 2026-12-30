@@ -43,13 +43,14 @@ async function open(page, hash) {
 
 if (!only || only === 'passdown') {
   /* The running product with its fields emptied. The header, the title, the
-   * field names, the note, and the button are its own; the two facts are in
+   * field names, and the button are its own; the two headings say checklist
+   * and note, as the page names the designs, and the two facts are in
    * the page's plain words, on the product's note color, so the distance
    * between them is the picture. The fields nobody needs here share a row. */
   const WIDE = 390, RATTLE = 'The pump has a rattle I have not heard before.', SHUTOFF = 'The pump’s automatic shutoff is off.';
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 3, reducedMotion: 'reduce' });
   const page = await context.newPage();
-  await open(page, `view=scenarios&alt=checklist&scenario=default&route=${HANDOVER}`);
+  await open(page, `view=scenarios&theme=dark&alt=checklist&scenario=default&route=${HANDOVER}`);
   await page.addStyleTag({ content: `.wb-frame-box { width: ${WIDE + 2}px !important; height: 900px !important; }` });
   await page.waitForTimeout(500);
   const app = page.frames().find((f) => f !== page.mainFrame());
@@ -62,10 +63,10 @@ if (!only || only === 'passdown') {
     const field = (n, fact) => `<div class="pd-field${fact ? ' is-fact' : ''}">${label(n)}${fact ? `<p>${fact}</p>` : ''}</div>`;
     const rest = (a, z) => `<div class="pd-field is-rest">Fields ${a} to ${z}</div>`;
     const form = (name, ...rows) => `<section class="pd-section"><h2>${name}</h2><div class="pd-fields">${rows.join('')}</div></section>`;
-    const note = `<section class="pd-section"><h2>From Owen Burke</h2><blockquote class="pd-note"><p>${RATTLE}</p></blockquote></section>`;
-    const log = (z) => form('The shift log', field(1), field(2, SHUTOFF), field(3), rest(4, z));
+    const note = `<section class="pd-section"><h2>Note from Owen Burke</h2><blockquote class="pd-note"><p>${RATTLE}</p></blockquote></section>`;
+    const log = (z) => form('The shift checklist', field(1), field(2, SHUTOFF), field(3), rest(4, z));
     const shots = {
-      a: title + form('The shift log', field(1), field(2, SHUTOFF), field(3), rest(4, 13), field(14, RATTLE)) + button,
+      a: title + form('The shift checklist', field(1), field(2, SHUTOFF), field(3), rest(4, 13), field(14, RATTLE)) + button,
       b: title + note + button + log(13),
       keep: title + note + log(14) + button
     };
