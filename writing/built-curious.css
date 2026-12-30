@@ -408,19 +408,20 @@
 /* In the dialog the line above is sharp, so the name takes the empty corner inside. */
 .bc-mark > .is-in { bottom: -2px; }
 @media (min-width: 48rem) and (max-width: 63.98rem) { .bc-mark > .is-in { padding-block: 0; } }
-/* Each screen opens whole and sharp. The reader gets --look to take it in, then
-   a clear copy laid over the picture dissolves, so everything but the point
-   goes soft and what stays sharp never moves; then each mark closes in, one
-   after another. It plays once. Without the script, or with less motion, the
-   picture is in focus and marked from the start. */
+/* Each screen opens whole and sharp. A little further down the page, set by the
+   reader's scroll in built-curious.js, a clear copy laid over the picture
+   dissolves, so everything but the point goes soft and what stays sharp never
+   moves; then each mark closes in, one after another. Scrolling back up clears
+   it. Without the script, or with less motion, the picture is in focus and
+   marked from the start. */
 .bc-shot .bc-clear { display: none; }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .bc-shot .bc-clear { display: block; position: absolute; inset: 0; }
+  .bc-shot .bc-clear { display: block; position: absolute; inset: 0; transition: opacity var(--motion-enter) var(--ease); }
   .bc-clear img { width: 100%; height: 100%; }
-  .is-focused { --look: calc(2 * var(--motion-ambient)); }
-  .is-focused .bc-clear { opacity: 0; transition: opacity var(--motion-ambient) var(--ease) var(--look); }
-  .is-focused .bc-mark { --after: calc(var(--look) + var(--motion-enter)); transition: opacity var(--motion-enter) var(--ease) var(--after), scale var(--motion-enter) var(--ease-enter) var(--after); }
-  .is-focused .bc-mark + .bc-mark { --after: calc(var(--look) + var(--motion-ambient) + var(--motion-enter)); }
+  .is-focused .bc-clear { opacity: 0; }
+  .bc-clear ~ .bc-marks-on .bc-mark { transition: opacity var(--motion-move) var(--ease), scale var(--motion-move) var(--ease-enter); }
+  .is-focused .bc-clear ~ .bc-marks-on .bc-mark { transition-delay: var(--motion-state); }
+  .is-focused .bc-clear ~ .bc-marks-on .bc-mark + .bc-mark { transition-delay: var(--motion-enter); }
   .bc-shot:not(.is-focused) > .bc-clear ~ .bc-marks-on .bc-mark { opacity: 0; scale: var(--motion-lift); }
 }
 

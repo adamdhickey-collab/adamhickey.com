@@ -10,7 +10,8 @@
    "Which would you keep?" holds its three screens and builds them: A stands,
    B comes up, and the third is put together out of the two.
    Each attempt in the hallway is stamped as its words are read.
-   Each order screen opens sharp, then goes soft around what matters.
+   Each order screen opens sharp, then goes soft around what matters as the
+   reader scrolls on.
    Lower down, a squeegee prints a hare in four passes, one ink each, top to
    bottom and then bottom to top. On a phone nothing is held: each picture
    moves as it passes through the window, and the hare prints itself once.
@@ -337,9 +338,11 @@
   }
 
   /* The order screens. The picture on the page is the focused one; a clear copy
-     goes over it here, and built-curious.css takes the copy away once the
-     screen on show nears the middle of the window. Each plays once. */
-  var looks = [].slice.call(document.querySelectorAll('.bc-scene--order .bc-shot')).map(function (shot) {
+     goes over it here, and the reader's scroll takes the copy away: once a
+     screen is whole and they have scrolled a little further. Scrolling back up
+     clears it again. */
+  var LOOK = 0.16; // how much scroll a held screen stays clear for, in windows
+  var looks = [].slice.call(document.querySelectorAll('.bc-scene--order .bc-shot')).map(function (shot, i) {
     var pic = shot.querySelector('picture'), clear = pic.cloneNode(true), im = clear.querySelector('img');
     [].forEach.call(clear.children, function (c) {
       var at = c === im ? 'src' : 'srcset';
@@ -347,19 +350,20 @@
     });
     im.alt = ''; clear.className = 'bc-clear'; clear.setAttribute('aria-hidden', 'true');
     shot.insertBefore(clear, pic.nextSibling);
-    return { shot: shot, frame: shot.parentNode, im: im };
+    return { shot: shot, first: i === 0, words: shot.closest('.bc-step').querySelector('.bc-step-text') };
   });
   function look() {
-    looks = looks.filter(function (k) {
-      var next = k.frame.nextElementSibling, held = k.frame.parentNode.classList.contains('bc-stage');
-      if (held && (!k.frame.hasAttribute('data-on') || (next && next.hasAttribute('data-on')))) return true;
-      var r = k.shot.getBoundingClientRect();
-      if (!k.im.complete || r.top + r.height / 2 > window.innerHeight * 0.7) return true;
-      k.shot.classList.add('is-focused');
-      return false;
+    looks.forEach(function (k) {
+      var h = window.innerHeight, on;
+      if (k.shot.closest('.bc-stage')) {
+        /* The first is whole when the stage takes hold, with its words in the
+           middle of the window; the others when play() brings them up. */
+        var r = k.words.getBoundingClientRect();
+        on = r.top + r.height / 2 <= (k.first ? (h + BARS) / 2 : h * 0.8) - h * LOOK;
+      } else on = passed(k.shot) === 1;
+      k.shot.classList.toggle('is-focused', on);
     });
   }
-  looks.forEach(function (k) { k.im.addEventListener('load', queue); });
 
   /* The then-and-now rows: real use moves up from last to third. */
   var now = document.querySelector('.bc-model.is-now');
