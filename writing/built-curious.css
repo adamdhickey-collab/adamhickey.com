@@ -35,7 +35,7 @@
 .bc :is(.bc-demo, .bc-text, .bc-proj, .bc-inks, .bc-step-text) h3 { font-size: var(--type-subsection); line-height: var(--leading-heading); }
 .bc .bc-model h3,
 .bc :is(.bc-dek, .bc-lede, .bc-answer-lead) { font-family: var(--font-serif); font-size: var(--type-lede); line-height: var(--leading-tight); }
-.bc :is(.bc-hero-asks li, .bc-text > p:not(.bc-cap), .bc-intro-words > p:not(.bc-lede), .bc-step-text p:not(.bc-years), .bc-demo > p, .bc-three p, .bc-answer-more) { font-size: var(--text-lg); line-height: var(--leading-reading); }
+.bc :is(.bc-hero-asks li, .bc-text > p:not(.bc-cap), .bc-intro-words > p:not(.bc-lede), .bc-step-text p:not(.bc-years, .bc-stamp), .bc-demo > p, .bc-three p, .bc-answer-more) { font-size: var(--text-lg); line-height: var(--leading-reading); }
 .bc :is(.bc-proj-name, .bc-model b, .bc-model span) { font-size: var(--text-base); line-height: var(--leading-ui); }
 .bc :is(.bc-hero, .bc-text, .bc-links, .bc-cap:not(.bc-cap--held), .bc-cta) .bc-go { font-size: var(--text-base); line-height: var(--leading-ui); }
 .bc .container > * { max-width: none; }
@@ -162,6 +162,29 @@
 .bc-step-text h3 + p { margin-top: var(--space-md); }
 /* The homepage's .about-beat, on a light ground. */
 .bc-step-text .bc-years { margin-bottom: var(--space-xs); font-size: var(--text-xs); font-weight: var(--weight-semibold); line-height: var(--leading-ui); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-accent-text); }
+/* The verdict on each attempt at the hallway: a rubber stamp, the last line
+   of its words, so it is read after them and covers nothing. The red is the
+   stamp's ink and is used nowhere else. The mask is the wear in the rubber.
+   built-curious.js holds a stamp back until the reader gets to it, then
+   brings it down once; without the script, or with less motion asked for, it
+   is simply there. */
+.bc-stamp {
+  --stamp-ink: #b3261e; /* warm 5.98 */
+  width: fit-content; margin-block: var(--space-xl) var(--space-xs); padding: var(--space-xs) var(--space-md);
+  border: 3px solid var(--stamp-ink); color: var(--stamp-ink);
+  font-size: var(--text-2xl); font-weight: var(--weight-bold); line-height: var(--leading-ui);
+  rotate: -6deg; transform-origin: center;
+  -webkit-mask: url("../img/writing/beginning/stamp-wear.svg") center / 100% 100% no-repeat;
+  mask: url("../img/writing/beginning/stamp-wear.svg") center / 100% 100% no-repeat;
+}
+.bc-step:nth-child(2) .bc-stamp { rotate: 4deg; }
+.bc-stamp.is-waiting { opacity: 0; }
+.bc-stamp.is-stamped { animation: bc-stamp var(--motion-enter) var(--ease); }
+@keyframes bc-stamp {
+  0% { opacity: 0; scale: 2.2; }
+  45% { opacity: 1; scale: 0.92; }
+  100% { opacity: 1; scale: 1; }
+}
 @media (min-width: 48rem) {
   .bc-scene:not(.is-pinned) .bc-step { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-4xl); align-items: center; }
   /* A held picture's caption starts on the picture's edge, not the words'. */
