@@ -59,16 +59,25 @@
 .bc .bc-dek {
   max-width: var(--col-wide);
 }
-.bc .bc-hero-asks { margin-block: var(--space-lg); }
+.bc .bc-hero-asks { margin-block: var(--space-lg) var(--space-xl); }
 .bc .bc-hero-act { display: flex; }
+/* A line across the words' column, between what the page asks and the button
+   that reads it. It comes with the button: the script adds both or neither. */
+.bc .bc-hero-act:has(.ra-listen) { padding-top: var(--space-xl); border-top: 1px solid var(--rule-strong); }
 /* The studio photograph is shown whole, always: no height, no object-fit. */
 .bc .bc-hero-photo { margin-top: var(--space-block); }
 /* 16 by 9, cropped from the left: the sign and the table are on the right. */
 .bc-hero-photo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: right center; }
 @media (min-width: 64rem) {
-  /* Two equal halves, words and picture. */
-  .bc-hero > .container { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4xl); align-items: center; }
-  .bc .bc-hero-photo { margin-top: 0; }
+  /* The picture is the wider one: 684px beside 484px of words in the full
+     frame, and the same shares in a narrower one. Two rows share one line: the
+     picture's bottom edge stands on the rule over the button, and its caption
+     and the button start under it. */
+  .bc-hero { padding-bottom: var(--space-block); }
+  .bc-hero > .container { display: grid; grid-template: auto auto / minmax(0, 17fr) minmax(0, 24fr); column-gap: var(--space-4xl); align-items: end; }
+  .bc .bc-hero-act { grid-area: 2 / 1; align-self: start; }
+  .bc .bc-hero-photo { grid-area: 1 / 2 / 3 / 3; align-self: stretch; margin-top: 0; display: grid; grid-template-rows: subgrid; }
+  .bc-hero-photo img { align-self: end; }
 }
 
 /* ---------- the chapter bar ----------
