@@ -10,8 +10,7 @@
    "Which would you keep?" holds its three screens and builds them: A stands,
    B comes up, and the third is put together out of the two.
    Each attempt in the hallway is stamped as its words are read.
-   Each order screen opens sharp, then goes soft around what matters as the
-   reader scrolls on.
+   Each order screen arrives plain; a moment later its marks fade in.
    Lower down, a squeegee prints a hare in four passes, one ink each, top to
    bottom and then bottom to top. On a phone nothing is held: each picture
    moves as it passes through the window, and the hare prints itself once.
@@ -339,19 +338,10 @@
     });
   }
 
-  /* The order screens. The picture on the page is the focused one; a clear copy
-     goes over it here, and the reader's scroll takes the copy away: once a
-     screen is whole and they have scrolled a little further. Scrolling back up
-     clears it again. */
-  var LOOK = 0.16; // how much scroll a held screen stays clear for, in windows
+  /* The order screens. Each arrives plain, and once it is whole its marks fade
+     in after a pause, which built-curious.css times. Scrolling back up takes
+     them off, so they come in again. */
   var looks = [].slice.call(document.querySelectorAll('.bc-scene--order .bc-shot')).map(function (shot, i) {
-    var pic = shot.querySelector('picture'), clear = pic.cloneNode(true), im = clear.querySelector('img');
-    [].forEach.call(clear.children, function (c) {
-      var at = c === im ? 'src' : 'srcset';
-      c.setAttribute(at, c.getAttribute(at).replace(/\.webp.*$/, '-clear.webp?v=1'));
-    });
-    im.alt = ''; clear.className = 'bc-clear'; clear.setAttribute('aria-hidden', 'true');
-    shot.insertBefore(clear, pic.nextSibling);
     return { shot: shot, first: i === 0, words: shot.closest('.bc-step').querySelector('.bc-step-text') };
   });
   function look() {
@@ -361,9 +351,9 @@
         /* The first is whole when the stage takes hold, with its words in the
            middle of the window; the others when play() brings them up. */
         var r = k.words.getBoundingClientRect();
-        on = r.top + r.height / 2 <= (k.first ? (h + BARS) / 2 : h * 0.8) - h * LOOK;
+        on = r.top + r.height / 2 <= (k.first ? (h + BARS) / 2 : h * 0.62);
       } else on = passed(k.shot) === 1;
-      k.shot.classList.toggle('is-focused', on);
+      k.shot.classList.toggle('is-unmarked', !on);
     });
   }
 
