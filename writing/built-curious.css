@@ -34,7 +34,7 @@
 .bc-head h2 { font-size: var(--type-section); line-height: var(--leading-heading); }
 .bc :is(.bc-demo, .bc-text, .bc-proj, .bc-inks, .bc-step-text) h3 { font-size: var(--type-subsection); line-height: var(--leading-heading); }
 .bc .bc-model h3,
-.bc :is(.bc-dek, .bc-lede, .bc-answer-lead) { font-family: var(--font-serif); font-size: var(--type-lede); line-height: var(--leading-tight); }
+.bc :is(.bc-dek, .bc-lede, .bc-answer-lead, .bc-toc-top p) { font-family: var(--font-serif); font-size: var(--type-lede); line-height: var(--leading-tight); }
 .bc :is(.bc-hero-asks li, .bc-text > p:not(.bc-cap), .bc-intro-words > p:not(.bc-lede), .bc-step-text p:not(.bc-years, .bc-stamp), .bc-demo > p, .bc-three p, .bc-answer-more) { font-size: var(--text-lg); line-height: var(--leading-reading); }
 .bc :is(.bc-proj-name, .bc-model b, .bc-model span) { font-size: var(--text-base); line-height: var(--leading-ui); }
 .bc :is(.bc-hero, .bc-text, .bc-links, .bc-cap:not(.bc-cap--held), .bc-cta) .bc-go { font-size: var(--text-base); line-height: var(--leading-ui); }
@@ -85,6 +85,10 @@
    when it is reached, and the names stay readable the whole way. Under 64rem
    only the current name fits, so the others keep their numbers. */
 .bc { --bc-bar: 3.75rem; }
+/* Its title sits above it, not in it, so it scrolls away and the bar that
+   sticks stays one line tall. */
+.bc-toc-top { padding: var(--space-xl) var(--gutter) var(--space-sm); background: var(--color-white); text-align: center; }
+.bc .bc-toc-top p { margin-inline: auto; }
 .bc-toc {
   position: sticky; top: var(--nav-height); z-index: 20;
   background: var(--color-white);
