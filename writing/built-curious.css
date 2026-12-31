@@ -374,11 +374,12 @@
 .bc-from--list { top: 45.7%; }
 /* ---- built by the scroll (built-curious.js, "which one would you keep") ----
    A stands from the start. B comes up beside it, then the third screen is put
-   together out of them: the note slides over from B, the checklist from A, and
-   Accept lands last. Each waiting screen holds its place, so nothing on the
-   page moves. Without the script, or with less motion, all three just stand. */
+   together out of them: its screen comes up, the green comes in behind it, the
+   note slides over from B, the checklist from A, and Accept lands last. Each
+   waiting screen holds its place, so nothing on the page moves. Without the
+   script, or with less motion, all three just stand. */
 .is-building { --screen: #1b1e24; /* the Workbench's ground, which the pictures are drawn on */ }
-.is-building :is(li:nth-child(2), .bc-keep) .bc-shot { background: linear-gradient(var(--screen), var(--screen)) bottom / 100% calc(var(--in, 0) * 100%) no-repeat var(--keep-ground, var(--color-warm)); }
+.is-building :is(li:nth-child(2), .bc-keep) .bc-shot { background: linear-gradient(var(--screen), var(--screen)) bottom / 100% calc(var(--in, 0) * 100%) no-repeat var(--color-warm); }
 .is-building :is(li:nth-child(2), .bc-keep) .bc-shot > img { clip-path: inset(calc((1 - var(--in, 0)) * 100%) 0 0 0 round var(--radius-xl)); }
 .is-building .bc-three .bc-keep .bc-shot { overflow: visible; }
 .is-building:not(.is-built) .bc-three .bc-keep .bc-shot > img { clip-path: inset(calc((1 - var(--in, 0)) * 100%) 0 79% 0 round var(--radius-xl) var(--radius-xl) 0 0); }
@@ -394,8 +395,9 @@
 .bc-piece[data-away] { box-shadow: 0 0 0 2px var(--color-accent-on-dark), var(--shadow-device); }
 .is-built .bc-piece { visibility: hidden; }
 @media screen {
-  .is-building :is(li:nth-child(2), .bc-keep) > p, .is-building .bc-from { transition: opacity var(--motion-enter) var(--ease); }
+  .is-building :is(li:nth-child(2), .bc-keep) > p, .is-building .bc-from, .is-building .bc-keep::before { transition: opacity var(--motion-enter) var(--ease); }
   :root:not(.is-reading) .is-building :is(li:nth-child(2), .bc-keep):not([data-said]) > p,
+  .is-building .bc-keep:not([data-ground])::before,
   .is-building .bc-from:not([data-on]) { opacity: 0; }
 }
 /* Held: all three fit under the bars, so a short window gets smaller screens,
