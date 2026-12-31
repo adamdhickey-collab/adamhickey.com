@@ -10,7 +10,6 @@
    "Which would you keep?" holds its three screens and builds them: A stands,
    B comes up, and the third is put together out of the two.
    Each attempt in the hallway is stamped as its words are read.
-   Each order screen arrives plain; a moment later its marks fade in.
    Lower down, a squeegee prints a hare in four passes, one ink each, top to
    bottom and then bottom to top. On a phone nothing is held: each picture
    moves as it passes through the window, and the hare prints itself once.
@@ -338,32 +337,12 @@
     });
   }
 
-  /* The order screens. Each arrives plain, and once it is whole its marks fade
-     in after a pause, which built-curious.css times. Scrolling back up takes
-     them off, so they come in again. */
-  var looks = [].slice.call(document.querySelectorAll('.bc-scene--order .bc-shot')).map(function (shot, i) {
-    return { shot: shot, first: i === 0, words: shot.closest('.bc-step').querySelector('.bc-step-text') };
-  });
-  function look() {
-    looks.forEach(function (k) {
-      var h = window.innerHeight, on;
-      if (k.shot.closest('.bc-stage')) {
-        /* The first is whole when the stage takes hold, with its words in the
-           middle of the window; the others when play() brings them up. */
-        var r = k.words.getBoundingClientRect();
-        on = r.top + r.height / 2 <= (k.first ? (h + BARS) / 2 : h * 0.62);
-      } else on = passed(k.shot) === 1;
-      k.shot.classList.toggle('is-unmarked', !on);
-    });
-  }
-
   /* The then-and-now rows: real use moves up from last to third. */
   var now = document.querySelector('.bc-model.is-now');
   function loose() {
     var still = calm.matches;
     build.forEach(assemble);
     stamp();
-    look();
     if (now) now.style.setProperty('--late', still ? 0 : (1 - settle(passed(now), 0.2, 0.75)).toFixed(4));
     scenes.forEach(function (s) {
       if (!s.apps || s.stage) return;

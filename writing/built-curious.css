@@ -428,7 +428,8 @@
    its name on a block over the top right corner. The boxes are % of the picture, printed by
    scripts/sto-shots.mjs, one set for each capture, switched where the
    <picture> switches. The words beside the picture say the same, so the marks
-   are hidden from assistive technology. */
+   are hidden from assistive technology. They are on the picture from the
+   start and arrive with it. */
 .bc-marks-on { position: absolute; inset: 0; pointer-events: none; }
 .bc-marks-on.is-phone { display: none; }
 @media (max-width: 63.98rem) { .bc-marks-on.is-wide { display: none; } .bc-marks-on.is-phone { display: block; } }
@@ -440,14 +441,6 @@
 .bc-mark > .is-in { bottom: -2px; }
 .bc-mark > .is-under { top: 100%; bottom: auto; }
 .bc-mark > .is-between { padding-block: 0; translate: 0 50%; }
-/* Each screen arrives plain. Once it is whole (built-curious.js) it holds for a
-   beat, then each mark fades in with its name, one after another. Without the
-   script, or with less motion, the marks are there from the start. */
-@media screen and (prefers-reduced-motion: no-preference) {
-  .bc-scene--order .bc-mark { transition: opacity var(--motion-move) var(--ease) var(--motion-ambient); }
-  .bc-scene--order .bc-mark + .bc-mark { transition-delay: calc(var(--motion-ambient) + var(--motion-move)); }
-  .bc-scene--order .is-unmarked .bc-mark { opacity: 0; transition-delay: 0s; }
-}
 
 /* ---------- outside work: a picture across, a question, a story ---------- */
 .bc-proj { display: grid; gap: var(--space-2xl); }
