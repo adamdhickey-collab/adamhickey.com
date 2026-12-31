@@ -130,12 +130,13 @@ in the loop figure.
 | `--color-slate` `#56718c` | 5.08 | 4.64 | 4.27 | 4.01 | 3.02 — never |
 | `--color-available` `#6bb700` | 2.50 — never | 2.29 — never | 2.10 — never | 1.97 — never | 6.13 — never |
 
-**A rubber stamp's red is the stamp's own ink.** The three attempts in
-`writing/beginning-again.html` are stamped "Fail," "Fail," and "Maybe?" in
-`#b3261e`, declared on `.bc-stamp` in `writing/built-curious.css` since
-2026-12-30. It is an ink in a picture of a thing, like the four on the hare
-print lower on that page, and not a status color: 5.98 on warm, where it sits.
-Nothing else takes it.
+**A rubber stamp's red is the stamp's own ink.** Three attempts in
+`writing/beginning-again.html` are stamped "Fail," "Fail," and "Maybe?" The
+two failures are `#b3261e`, declared on `.bc-stamp` in
+`writing/built-curious.css` since 2026-12-30. It is an ink in a picture of a
+thing, like the four on the hare print lower on that page, and not a status
+color: 5.98 on warm, where it sits. Nothing else takes it. "Maybe?" is
+stamped in the site's green, `--color-accent-text`.
 
 **The screen worth keeping stands on its tags' green.** Under "What I'd keep"
 on the same page, the ground is `#ebf2ea`: the green of the "From A" and "From B"
