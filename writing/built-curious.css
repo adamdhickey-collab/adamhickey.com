@@ -143,11 +143,13 @@
 /* The line under the sentence being read aloud, light enough for this ground. */
 .bc-charcoal ::highlight(read-aloud-segment) { text-decoration-color: var(--color-accent-on-dark); }
 .bc .bc-charcoal :is(figcaption, .bc-cap) { color: var(--ink-on-dark-secondary); }
-.bc-head { margin-bottom: var(--space-block); }
+/* The number and the chapter's name share a line; the words start under both. */
+.bc-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-md); margin-bottom: var(--space-block); }
+.bc-head > .bc-intro-words { grid-column: 1 / -1; }
 /* The SAP case study's number: white on a solid sage circle. */
 .bc .bc-num {
   display: flex; align-items: center; justify-content: center;
-  width: 2.5rem; height: 2.5rem; border-radius: 50%; margin-bottom: var(--space-lg);
+  width: 2.5rem; height: 2.5rem; border-radius: 50%;
   background: var(--color-accent-text); color: var(--color-white);
   font-family: var(--font-sans); font-size: var(--text-lg); font-weight: var(--weight-semibold); line-height: 1;
 }
