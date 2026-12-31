@@ -273,9 +273,10 @@
     });
   }
   /* ---- which one would you keep ----
-     B comes up beside A. Then the third screen opens with nothing on it, the
-     note slides over from B, the checklist from A, and Accept lands last. Held,
-     it runs over the length of the hold. On a phone the screens are already
+     B comes up beside A. Then the third screen opens with nothing on it, its
+     green card comes in once that screen is whole, the note slides over from B,
+     the checklist from A, and Accept lands last. Held, it runs over the length
+     of the hold. On a phone the screens are already
      one after another, so only the third builds, from below, as it passes. */
   var build = [].slice.call(document.querySelectorAll('.bc-hold')).map(function (el) {
     var shots = [].slice.call(el.querySelectorAll('.bc-shot')), keep = el.querySelector('.bc-keep'), from = el.querySelectorAll('.bc-from');
@@ -304,9 +305,10 @@
       var three = k.keep.parentNode, r = k.el.getBoundingClientRect();
       t = clamp((parseFloat(getComputedStyle(three).top) - r.top) / (r.height - three.offsetHeight));
     } else t = wide ? passed(k.shots[2]) : 0.3 + 0.7 * passed(k.shots[2]);
-    var b = wide ? settle(t, 0.06, 0.24) : 1;
+    var b = wide ? settle(t, 0.06, 0.24) : 1, screen = settle(t, 0.3, 0.39);
     k.b.style.setProperty('--in', b.toFixed(4));
-    k.keep.style.setProperty('--in', settle(t, 0.34, 0.45).toFixed(4));
+    k.keep.style.setProperty('--in', screen.toFixed(4));
+    put(k.keep, 'data-ground', screen === 1);
     put(k.b, 'data-said', b > 0.9);
     put(k.keep, 'data-said', t >= 0.88);
     k.el.classList.toggle('is-built', t >= 0.88);
